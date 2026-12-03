@@ -48,7 +48,7 @@
 
 :root {
   --drd-font: "Vazir FD", Tahoma, Arial, sans-serif;
-  --drd-accent: #1d4ed8;
+  --drd-accent: #08734f;
 }
 
 html, body, input, textarea, select, button {
@@ -81,11 +81,11 @@ input[type="email"], input[type="password"], [data-money], [data-jalali] {
 }
 
 :root[data-theme="dark"] {
-  --drd-accent: #91b4ff;
+  --drd-accent: #55dfab;
 }
 
 @media (prefers-color-scheme: dark) {
   :root[data-theme="system"] {
-    --drd-accent: #91b4ff;
+    --drd-accent: #55dfab;
   }
 }

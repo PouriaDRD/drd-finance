@@ -1,11 +1,16 @@
 {% if rows.has_other_pages %}
-  <nav class="pagination" aria-label="صفحه‌بندی">
-    {% if rows.has_previous %}
-      <a href="{% querystring page=rows.previous_page_number %}">{% include "components/icon.html" with icon="arrow" only %} قبلی</a>
-    {% endif %}
-    <span>{{ rows.number }} / {{ rows.paginator.num_pages }}</span>
-    {% if rows.has_next %}
-      <a href="{% querystring page=rows.next_page_number %}">{% include "components/icon.html" with icon="arrow" only %} بعدی</a>
-    {% endif %}
+  <nav class="pagination pagination-refined" aria-label="صفحه‌بندی">
+    <p class="pagination-range muted">نمایش {{ rows.start_index }} تا {{ rows.end_index }} از {{ rows.paginator.count }} مورد</p>
+    <div class="pagination-controls">
+      {% if rows.has_previous %}
+        <a class="pagination-edge" href="{% querystring page=1 %}" aria-label="صفحه اول">اول</a>
+        <a href="{% querystring page=rows.previous_page_number %}" rel="prev" aria-label="صفحه قبلی"><span aria-hidden="true">›</span> قبلی</a>
+      {% else %}<span class="pagination-disabled" aria-disabled="true">قبلی</span>{% endif %}
+      <span class="pagination-current" aria-current="page">صفحه {{ rows.number }} از {{ rows.paginator.num_pages }}</span>
+      {% if rows.has_next %}
+        <a href="{% querystring page=rows.next_page_number %}" rel="next" aria-label="صفحه بعدی">بعدی <span aria-hidden="true">‹</span></a>
+        <a class="pagination-edge" href="{% querystring page=rows.paginator.num_pages %}" aria-label="صفحه آخر">آخر</a>
+      {% else %}<span class="pagination-disabled" aria-disabled="true">بعدی</span>{% endif %}
+    </div>
   </nav>
 {% endif %}

@@ -157,5 +157,5 @@ class AccountManagementTests(TestCase):
         self.assertIn("noindex", shell)
         self.assertNotIn("csrfmiddlewaretoken", shell)
         worker = self.client.get(reverse("service_worker"))
-        self.assertContains(worker, "drd-finance-public-v3")
+        self.assertContains(worker, "drd-finance-public-v4")
         self.assertContains(worker, "skipWaiting")

@@ -4,7 +4,7 @@
 {% block extrahead %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/reporting.css' %}">{% endblock %}
 {% block content %}
 <div class="report-workspace">
-  <header class="page-heading report-heading"><div><h1>داشبورد مالی</h1><p>نمای کلی حساب شما · {{ user.name|default:"حساب شخصی" }}</p><p class="dashboard-today" data-dashboard-today>{% include "components/icon.html" with icon="calendar" only %} امروز: <time datetime="{{ today|date:'Y-m-d' }}"><bdi>{{ today|jalali }}</bdi></time> <span>· به وقت تهران</span></p></div><a class="button" data-modal href="{% url 'transaction_new' %}">{% include "components/icon.html" with icon="plus" only %} تراکنش جدید</a></header>
+  <header class="page-heading report-heading"><div><h1>داشبورد مالی</h1><p>نمای کلی حساب شما · {{ user.name|default:"حساب شخصی" }}</p><p class="dashboard-today" data-dashboard-today>{% include "components/icon.html" with icon="calendar" only %} امروز: <time datetime="{{ today|date:'Y-m-d' }}"><bdi>{{ today|jalali }}</bdi></time> <span>· به وقت تهران</span></p></div><div class="dashboard-heading-actions"><a class="button" data-modal href="{% url 'transaction_new' %}">{% include "components/icon.html" with icon="plus" only %} تراکنش جدید</a>{% include "components/logout_button.html" %}</div></header>
   <div class="report-section-heading"><div><h2>خلاصه کل حساب</h2><p class="muted">همه تراکنش‌های ثبت‌شده، مستقل از سال نمودار · تومان</p></div><span class="muted">{{ summary.count }} تراکنش</span></div>
   <section class="dashboard-summary" data-summary-scope="lifetime">{% include "components/metrics.html" %}</section>
   <section class="panel report-panel dashboard-month" data-summary-scope="current-month">

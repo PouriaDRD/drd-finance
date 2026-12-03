@@ -1,5 +1,5 @@
 {% load finance_format login_activity %}
-<div class="table-wrap activity-table"><table><thead><tr><th scope="col">زمان ورود</th><th scope="col">مرورگر</th><th scope="col">نتیجه</th></tr></thead><tbody>
+<div class="table-wrap activity-table" tabindex="0" role="region" aria-label="تاریخچه ورود"><table><thead><tr><th scope="col">زمان ورود</th><th scope="col">مرورگر</th><th scope="col">نتیجه</th></tr></thead><tbody>
 {% for row in events %}<tr><td><time datetime="{{ row.created_at|date:'c' }}"><strong><bdi>{{ row.created_at|jalali }}</bdi></strong><small class="muted"><bdi>{{ row.created_at|date:'H:i:s' }}</bdi></small></time></td><td><bdi>{{ row|browser_label }}</bdi></td><td>{% if row.is_successful %}<span class="activity-result success">{% include "components/icon.html" with icon="check" only %} موفق</span>{% else %}<span class="activity-result failure">{% include "components/icon.html" with icon="close" only %} ناموفق</span>{% endif %}</td></tr>
 {% empty %}<tr><td colspan="3" class="empty-state">هنوز سابقه ورود ثبت نشده است.</td></tr>{% endfor %}
 </tbody></table></div>

@@ -1,7 +1,7 @@
 "use strict";
 
 // Only the explicitly listed static, anonymous offline shell assets are cached.
-const cacheName = "drd-finance-public-v3";
+const cacheName = "drd-finance-public-v4";
 const offline = "/static/offline.html";
 const assets = new Set([
   offline,

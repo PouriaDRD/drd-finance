@@ -1,8 +1,8 @@
 /* Shared light/dark scrollbars, including Django admin and customizable select pickers. */
-:root { --drd-scroll-thumb: #a7b3c2; --drd-scroll-hover: #78889b; --drd-scroll-track: #e9eef4; }
-:root[data-theme="dark"] { --drd-scroll-thumb: #46566b; --drd-scroll-hover: #65778e; --drd-scroll-track: #101824; }
+:root { --drd-scroll-thumb: #a6bcb1; --drd-scroll-hover: #718e80; --drd-scroll-track: #e4eee8; }
+:root[data-theme="dark"] { --drd-scroll-thumb: #3e5b4e; --drd-scroll-hover: #648375; --drd-scroll-track: #0b1513; }
 @media (prefers-color-scheme: dark) {
-  :root[data-theme="system"], :root[data-theme="auto"] { --drd-scroll-thumb: #46566b; --drd-scroll-hover: #65778e; --drd-scroll-track: #101824; }
+  :root[data-theme="system"], :root[data-theme="auto"] { --drd-scroll-thumb: #3e5b4e; --drd-scroll-hover: #648375; --drd-scroll-track: #0b1513; }
 }
 * { scrollbar-width: thin; scrollbar-color: var(--drd-scroll-thumb) var(--drd-scroll-track); }
 *::-webkit-scrollbar { width: 8px; height: 8px; }

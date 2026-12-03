@@ -1,0 +1,17 @@
+<nav class="mobile-nav" aria-label="ناوبری اصلی موبایل" data-mobile-nav>
+  {% with route=request.resolver_match.url_name %}
+    <a href="{% url 'dashboard' %}" {% if route == 'dashboard' %}aria-current="page"{% endif %}>{% include "components/icon.html" with icon="dashboard" only %}<span>داشبورد</span></a>
+    <a href="{% url 'transactions' %}" {% if route == 'transactions' or route == 'transaction_new' or route == 'transaction_edit' or route == 'transaction_delete' or route == 'transaction_bulk' %}aria-current="page"{% endif %}>{% include "components/icon.html" with icon="wallet" only %}<span>تراکنش‌ها</span></a>
+    <a href="{% url 'categories' %}" {% if route == 'categories' or route == 'category_new' or route == 'category_edit' or route == 'category_bulk' %}aria-current="page"{% endif %}>{% include "components/icon.html" with icon="layers" only %}<span>دسته‌بندی‌ها</span></a>
+    <a href="{% url 'reports' %}" {% if route == 'reports' %}aria-current="page"{% endif %}>{% include "components/icon.html" with icon="chart" only %}<span>گزارش‌ها</span></a>
+    <button type="button" data-mobile-more-open aria-haspopup="dialog" aria-controls="mobile-more-dialog" aria-expanded="false"{% if route == 'import_file' or route == 'export_center' or route == 'profile' or route == 'password_change' or route == 'panel_guide' %} class="mobile-more-current"{% endif %}>{% include "components/icon.html" with icon="menu" only %}<span>بیشتر</span></button>
+    <a class="mobile-more-fallback" href="{% url 'profile' %}">{% include "components/icon.html" with icon="user" only %}<span>بیشتر</span></a>
+  {% endwith %}
+</nav>
+<dialog id="mobile-more-dialog" class="action-dialog mobile-more-dialog" aria-labelledby="mobile-more-title">
+  <header class="dialog-head"><h2 id="mobile-more-title">بیشتر</h2><button type="button" class="icon-button" data-mobile-more-close aria-label="بستن" autofocus>{% include "components/icon.html" with icon="close" only %}</button></header>
+  <div class="mobile-more-body">
+    {% include "components/mobile_more_links.html" %}
+  </div>
+</dialog>
+<noscript><div class="mobile-noscript-links">{% include "components/mobile_more_links.html" %}</div></noscript>

@@ -5,6 +5,8 @@
   try { const saved = localStorage.getItem("drd-theme"); if (["system", "light", "dark"].includes(saved)) theme = saved; } catch { /* Optional storage. */ }
   const apply = () => {
     document.documentElement.dataset.theme = theme;
+    const darkMode = theme === "dark" || (theme === "system" && media.matches);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", darkMode ? "#0b1513" : "#f3f7f5");
     document.querySelectorAll("[data-theme-toggle]").forEach((button) => {
       const dark = theme === "dark" || (theme === "system" && media.matches);
       button.setAttribute("aria-pressed", String(dark));

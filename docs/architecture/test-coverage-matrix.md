@@ -28,3 +28,7 @@ Coverage is evidence, not proof of correctness. A successful local candidate is 
 - Browser: delete cancel/final confirmation, compact preview with retained File and replacement invalidation, RTL profile alignment and current-month mobile layout.
 
 Expected exact inventories: 236 normal Django tests and 14 explicit browser tests. Existing security, restore, migration, production and benchmark gates remain mandatory. Real coverage totals must be reviewed from `coverage_by_app.json`, `coverage.json` and `coverage_report.log`; no claim of complete coverage is implied by count alone.
+
+### I03-C release candidate
+
+Expected inventory: 271 Django tests and 18 explicit real-browser tests. New coverage: compact ledger, offline source snapshot, workbook reconciliation, full media encryption/restore, interruption recovery, reachable Git history. Linux two-worker HTTP load and actual legacy reconciliation are optional tools, not prerequisites for this release. Synthetic migration and recovery QA remain mandatory. RC2 additionally covers same-line history scanning, mobile navigation, green theme, pagination, logout and landing metadata. RC2.1 uses CSP-compatible locator assertions plus measured sidebar geometry. Coverage gaps remain visible; test count is not a guarantee of complete coverage.

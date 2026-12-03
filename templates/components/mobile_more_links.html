@@ -1,0 +1,8 @@
+<nav class="mobile-more-links" aria-label="گزینه‌های بیشتر">
+  <a href="{% url 'import_file' %}">{% include "components/icon.html" with icon="download" only %} ورود و خروجی اطلاعات</a>
+  <a href="{% url 'panel_guide' %}">{% include "components/icon.html" with icon="help" only %} راهنما</a>
+  <a href="{% url 'profile' %}">{% include "components/icon.html" with icon="user" only %} حساب کاربری</a>
+  {% if can_manage_system %}<a href="{% url 'admin:index' %}">{% include "components/icon.html" with icon="shield" only %} مدیریت سامانه</a>{% endif %}
+</nav>
+{% include "components/logout_button.html" %}
+<p class="mobile-version muted">DRD Finance · <bdi>v{{ app_version }}</bdi></p>

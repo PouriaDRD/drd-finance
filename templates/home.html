@@ -1,90 +1,41 @@
 {% extends "base.html" %}
-{% block title %}مدیریت مالی شخصی | DRD Finance{% endblock %}
+{% load static %}
+{% block title %}DRD Finance | مدیریت مالی شخصی و ثبت درآمد و هزینه{% endblock %}
 {% block content %}
-  <div class="landing">
-    <section class="landing-hero" aria-labelledby="landing-title">
-      <div class="landing-copy">
-        <p class="landing-kicker">{% include "components/icon.html" with icon="wallet" only %} مدیریت مالی شخصی</p>
-        <h1 id="landing-title">پول‌تان را بهتر <span>بشناسید.</span></h1>
-        <p class="landing-lead">درآمد و هزینه‌های روزمره‌تان را یک‌جا ثبت کنید، جریان مالی‌تان را ببینید و با گزارش‌های مالی، تصمیم‌های آگاهانه‌تری بگیرید.</p>
-        <div class="landing-actions">
-          {% if user.is_authenticated %}
-            <a class="button primary-action" href="{% url 'dashboard' %}">داشبورد من {% include "components/icon.html" with icon="arrow" only %}</a>
-          {% else %}
-            {% if seo.registration %}
-              <a class="button primary-action" href="{% url 'register' %}">شروع مدیریت مالی {% include "components/icon.html" with icon="arrow" only %}</a>
-            {% endif %}
-            <a class="button secondary" href="{% url 'login' %}">{% include "components/icon.html" with icon="login" only %} ورود به حساب</a>
-          {% endif %}
-        </div>
-        <p class="landing-note">{% include "components/icon.html" with icon="shield" only %} اطلاعات مالی شخصی شما فقط در حساب کاربری خودتان نمایش داده می‌شود.</p>
+<div class="brand-landing">
+  <section class="brand-hero" aria-labelledby="landing-title">
+    <div class="brand-hero-copy">
+      <div class="brand-eyebrow"><img src="{% static 'brand/icon.svg' %}" width="36" height="36" alt="نشان DRD Finance"><span>DRD FINANCE</span><span class="brand-eyebrow-divider"></span><span>مدیریت مالی شخصی</span></div>
+      <h1 id="landing-title">پول شما.<br><span>تصویر روشن‌تر.</span></h1>
+      <p class="brand-lead">درآمد و هزینه‌های خود را ثبت کنید، بدانید پولتان کجا می‌رود و با گزارش‌های ماهانه و سالانه، تصمیم‌های مالی آگاهانه‌تری بگیرید.</p>
+      <div class="brand-hero-actions">
+        {% if user.is_authenticated %}<a class="button" href="{% url 'dashboard' %}">ورود به فضای مالی {% include "components/icon.html" with icon="arrow" only %}</a>
+        {% else %}{% if seo.registration %}<a class="button" href="{% url 'register' %}">ایجاد حساب {% include "components/icon.html" with icon="arrow" only %}</a>{% endif %}<a class="button{% if seo.registration %} secondary{% endif %}" href="{% url 'login' %}">ورود به حساب {% include "components/icon.html" with icon="login" only %}</a>{% endif %}
+        <a class="brand-guide-link" href="{% url 'guide' %}">راهنمای استفاده</a>
       </div>
-      <div class="demo-board" aria-label="پیش‌نمایش داشبورد با داده نمونه">
-        <div class="demo-head"><span class="icon-label">{% include "components/icon.html" with icon="dashboard" only %} نمای کلی مالی</span><span class="demo-tag">داده نمونه</span></div>
-        <div class="demo-balance"><span>مانده این ماه</span><strong>۱۸٬۵۰۰٬۰۰۰ <small>تومان</small></strong></div>
-        <div class="demo-stats">
-          <div><span class="icon-label income">{% include "components/icon.html" with icon="income" only %} درآمد</span><strong>۳۰٬۰۰۰٬۰۰۰</strong></div>
-          <div><span class="icon-label expense">{% include "components/icon.html" with icon="expense" only %} هزینه</span><strong>۱۱٬۵۰۰٬۰۰۰</strong></div>
-        </div>
-        <div class="demo-chart-title"><span>روند مالی</span><small>شش ماه اخیر · نمونه</small></div>
-        <svg class="demo-chart" viewBox="0 0 340 112" role="img" aria-label="نمودار نمایشی روند درآمد و هزینه">
-          <path d="M0 25H340M0 62H340M0 99H340" fill="none" stroke="var(--line)" stroke-dasharray="4 5"/>
-          <path d="M0 91 57 70 114 79 171 43 228 54 285 25 340 12" stroke="var(--primary)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
-          <path d="M0 102 57 89 114 96 171 76 228 83 285 61 340 69" stroke="var(--income)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
-        </svg>
-        <div class="demo-entry"><span class="demo-icon">{% include "components/icon.html" with icon="wallet" only %}</span><span>خرید روزانه<small>نمونه تراکنش</small></span><strong class="expense">−۳۲۰٬۰۰۰</strong></div>
-      </div>
-    </section>
-    <section class="landing-section" aria-labelledby="features-title">
-      <p class="landing-kicker">ابزارهای مورد نیاز شما</p>
-      <h2 id="features-title">همه امور مالی، در یک محیط.</h2>
-      <p class="muted">بدون فایل‌های پراکنده؛ از ثبت یک هزینه کوچک تا گزارش سالانه.</p>
-      <div class="feature-grid">
-        <article class="feature-card">
-          <span class="feature-icon">{% include "components/icon.html" with icon="wallet" only %}</span>
-          <h3>ثبت درآمد و هزینه</h3>
-          <p>تراکنش‌ها را با مبلغ تومانی، تاریخ و توضیحات ثبت و مدیریت کنید.</p>
-        </article>
-        <article class="feature-card">
-          <span class="feature-icon">{% include "components/icon.html" with icon="layers" only %}</span>
-          <h3>دسته‌بندی شخصی</h3>
-          <p>برای هر نوع درآمد و هزینه، دسته‌بندی متناسب با زندگی خود بسازید.</p>
-        </article>
-        <article class="feature-card">
-          <span class="feature-icon">{% include "components/icon.html" with icon="chart" only %}</span>
-          <h3>گزارش‌های مالی</h3>
-          <p>خلاصه ماهانه و سالانه را ببینید و درآمد، هزینه و مانده را مقایسه کنید.</p>
-        </article>
-        <article class="feature-card">
-          <span class="feature-icon">{% include "components/icon.html" with icon="calendar" only %}</span>
-          <h3>طراحی فارسی</h3>
-          <p>تاریخ، اعداد خوانا و نمایش استاندارد مبلغ به تومان.</p>
-        </article>
-        <article class="feature-card">
-          <span class="feature-icon">{% include "components/icon.html" with icon="download" only %}</span>
-          <h3>ورود و خروج اطلاعات</h3>
-          <p>اطلاعات مالی را با فایل‌های Excel و CSV مدیریت کنید.</p>
-        </article>
-        <article class="feature-card">
-          <span class="feature-icon">{% include "components/icon.html" with icon="phone" only %}</span>
-          <h3>همراه شما</h3>
-          <p>رابط واکنش‌گرا، حالت روشن و تاریک و قابلیت نصب وب‌اپ روی دستگاه‌های سازگار.</p>
-        </article>
-      </div>
-    </section>
-    <section class="landing-flow" aria-labelledby="flow-title">
-      <div><p class="landing-kicker">سه قدم ساده</p><h2 id="flow-title">از ثبت تا تحلیل</h2><p class="muted">روال مالی روزانه، بدون پیچیدگی اضافه.</p></div>
-      <div class="flow-steps">
-        <div><span>۰۱</span>{% include "components/icon.html" with icon="layers" only %}<h3>دسته‌بندی بسازید</h3></div>
-        <div><span>۰۲</span>{% include "components/icon.html" with icon="plus" only %}<h3>تراکنش ثبت کنید</h3></div>
-        <div><span>۰۳</span>{% include "components/icon.html" with icon="chart" only %}<h3>گزارش را ببینید</h3></div>
-      </div>
-    </section>
-    <section class="landing-section" aria-labelledby="guide-title"><h2 id="guide-title">از کجا شروع کنم؟</h2><p class="muted">راهنمای ساده ساخت دسته‌بندی، ثبت تراکنش، گزارش‌گیری و انتقال اطلاعات.</p><a class="button secondary" href="{% url 'guide' %}">{% include "components/icon.html" with icon="help" only %} راهنمای استفاده</a></section>
-    <section class="landing-cta">
-      <span class="feature-icon">{% include "components/icon.html" with icon="shield" only %}</span>
-      <div><h2>مدیریت مالی از یک تصمیم کوچک شروع می‌شود.</h2><p>حساب شخصی‌تان را باز کنید و تصویر روشنی از امور مالی‌تان داشته باشید.</p></div>
-      {% if user.is_authenticated %}<a class="button" href="{% url 'dashboard' %}">داشبورد {% include "components/icon.html" with icon="arrow" only %}</a>{% elif seo.registration %}<a class="button" href="{% url 'register' %}">ایجاد حساب {% include "components/icon.html" with icon="arrow" only %}</a>{% else %}<a class="button" href="{% url 'login' %}">ورود {% include "components/icon.html" with icon="arrow" only %}</a>{% endif %}
-    </section>
-  </div>
+      <div class="brand-trust">{% include "components/icon.html" with icon="shield" only %}<span>اطلاعات مالی هر حساب، جدا از حساب‌های دیگر.</span></div>
+    </div>
+    <div class="brand-demo" aria-label="پیش‌نمایش مالی با داده نمونه">
+      <header><span>نمای کلی مالی</span><span class="brand-demo-label">داده نمونه</span></header>
+      <div class="brand-demo-balance"><span>مانده ماه جاری</span><strong>۱۸٬۵۰۰٬۰۰۰ <small>تومان</small></strong></div>
+      <div class="brand-demo-metrics"><div><span>درآمد</span><strong class="demo-income">۳۰٬۰۰۰٬۰۰۰</strong></div><div><span>هزینه</span><strong class="demo-expense">۱۱٬۵۰۰٬۰۰۰</strong></div></div>
+      <div class="brand-demo-chart-title"><span>درآمد و هزینه</span><small>نمونه · میلیون تومان</small></div>
+      <svg class="brand-demo-chart" viewBox="0 0 360 150" role="img" aria-labelledby="demo-chart-title demo-chart-desc" direction="ltr"><title id="demo-chart-title">نمونه نمودار درآمد و هزینه</title><desc id="demo-chart-desc">چهار دوره آزمایشی با دو ستون درآمد سبز و هزینه قرمز؛ اطلاعات واقعی کاربر نیست.</desc><g fill="none" stroke="#375147"><path d="M22 18H350M22 53H350M22 88H350M22 123H350"/></g><g fill="#a4b9b2" font-size="10"><text x="0" y="22">30</text><text x="0" y="57">20</text><text x="0" y="92">10</text><text x="8" y="127">0</text></g><g fill="#34d399"><rect x="41" y="67" width="19" height="56" rx="3"/><rect x="121" y="44" width="19" height="79" rx="3"/><rect x="201" y="30" width="19" height="93" rx="3"/><rect x="281" y="18" width="19" height="105" rx="3"/></g><g fill="#f87171"><rect x="64" y="87" width="19" height="36" rx="3"/><rect x="144" y="73" width="19" height="50" rx="3"/><rect x="224" y="63" width="19" height="60" rx="3"/><rect x="304" y="83" width="19" height="40" rx="3"/></g></svg>
+      <div class="brand-demo-entry"><span class="demo-entry-icon">{% include "components/icon.html" with icon="wallet" only %}</span><div><strong>خرید روزانه</strong><small>نمونه تراکنش</small></div><bdi class="demo-expense">−۳۲۰٬۰۰۰</bdi></div>
+    </div>
+  </section>
+  <section class="brand-features" aria-labelledby="features-title">
+    <header><p class="brand-section-kicker">ابزارهای مالی</p><h2 id="features-title">همه‌چیز برای نظم مالی، در یک جا.</h2><p class="muted">بدون فایل‌های پراکنده؛ از هزینه کوچک تا گزارش سالانه.</p></header>
+    <div class="brand-feature-grid">
+      <article><span>{% include "components/icon.html" with icon="wallet" only %}</span><h3>ثبت درآمد و هزینه</h3><p>مبلغ تومانی، تاریخ و توضیحات تراکنش‌ها را مدیریت کنید.</p></article>
+      <article><span>{% include "components/icon.html" with icon="layers" only %}</span><h3>دسته‌بندی شخصی</h3><p>درآمد و هزینه را با دسته‌بندی‌های متناسب با زندگی خود مرتب کنید.</p></article>
+      <article><span>{% include "components/icon.html" with icon="chart" only %}</span><h3>گزارش مالی</h3><p>روند ماهانه و سالانه و سهم هر دسته از کل هزینه یا درآمد را ببینید.</p></article>
+      <article><span>{% include "components/icon.html" with icon="calendar" only %}</span><h3>تقویم شمسی و تومان</h3><p>دوره‌های مالی و اعداد را به شیوه آشنا و خوانا دنبال کنید.</p></article>
+      <article><span>{% include "components/icon.html" with icon="download" only %}</span><h3>انتقال داده‌ها</h3><p>ورود و خروج فایل Excel و CSV، با پیش‌نمایش قبل از ثبت.</p></article>
+      <article><span>{% include "components/icon.html" with icon="phone" only %}</span><h3>همراه شما</h3><p>رابط موبایل، تم روشن و تاریک و امکان نصب وب‌اپ در دستگاه سازگار.</p></article>
+    </div>
+  </section>
+  <section class="brand-steps" aria-labelledby="steps-title"><div><p class="brand-section-kicker">شروع ساده</p><h2 id="steps-title">سه قدم تا تصویر روشن‌تر</h2></div><ol><li><b>۰۱</b><span>دسته‌بندی بسازید</span></li><li><b>۰۲</b><span>تراکنش ثبت کنید</span></li><li><b>۰۳</b><span>گزارش را ببینید</span></li></ol></section>
+  <section class="brand-cta"><div><h2>مدیریت مالی را از امروز شروع کنید.</h2><p>راهنمای استفاده، قدم به قدم در کنار شماست.</p></div><a class="button secondary" href="{% url 'guide' %}">راهنمای استفاده {% include "components/icon.html" with icon="arrow" only %}</a></section>
+</div>
 {% endblock %}

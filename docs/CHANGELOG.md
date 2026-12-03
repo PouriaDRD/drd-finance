@@ -94,3 +94,22 @@ Full UI, import/export workflows, PWA/SEO and production deployment manager are 
 - Redesign the transaction table and destructive confirmation; cancel closes the modal, successful deletion returns to the transaction's reporting month.
 - Keep the selected file in memory during a successful preview, show replacement and explicit apply above a scrollable sample, omit redundant apply for an all-duplicate file. Keep native no-JavaScript fallback and existing server proof.
 - Add 18 Django and 3 real-browser regressions. No schema or runtime dependency change.
+
+### I03-C — Final release candidate
+
+- Compact transaction ledger with horizontal accessible actions, explicit direction, mobile reflow and retained selection, pagination and confirmation contracts.
+- Add bounded private legacy snapshot, UUID/owner/date/amount workbook crosscheck, isolated migration + encrypted restore rehearsal and explicit fresh-target cutover.
+- Add encrypted offline full database/media bundles, emergency backup and journal-backed recovery; retain the existing DB-only backup format.
+- Add reachable-history inventory/secret candidate scan and Linux two-worker HTTP workload; retain all prior security, test, coverage and performance gates.
+- Stable version, real legacy reconciliation, external bot integration and production activation remain subject to explicit release acceptance.
+
+### I03-C RC2
+
+- Fix history scanner newline false positives without excluding files or weakening private-path checks.
+- Align the green and navy brand palette, add mobile bottom navigation and accessible More dialog, animate the desktop sidebar, and keep sign-out POST/CSRF protected.
+- Redesign the public landing and improve route-specific metadata, scrollable table regions, and shared pagination. Add ten Django and three browser regressions.
+
+### I03-C RC2.1
+
+- Fix sidebar browser QA under strict CSP without weakening CSP or skipping assertions.
+- Make actual legacy-data reconciliation and standalone Linux rehearsal optional per operator decision; preserve synthetic migration, restore drills and existing production activation safety checks.

@@ -3,23 +3,23 @@ html[data-theme="light"],
 :root {
   --drd-admin-positive: #17684d;
   --drd-admin-negative: #ad3434;
-  --drd-admin-accent: #235b9b;
-  --drd-admin-focus: #236bc1;
+  --drd-admin-accent: #08734f;
+  --drd-admin-focus: #08734f;
 }
 
 html[data-theme="dark"] {
   --drd-admin-positive: #6bc6a0;
   --drd-admin-negative: #ef9191;
-  --drd-admin-accent: #92b9e8;
-  --drd-admin-focus: #92b9e8;
+  --drd-admin-accent: #55dfab;
+  --drd-admin-focus: #55dfab;
 }
 
 @media (prefers-color-scheme: dark) {
   html:not([data-theme="light"]) {
     --drd-admin-positive: #6bc6a0;
     --drd-admin-negative: #ef9191;
-    --drd-admin-accent: #92b9e8;
-    --drd-admin-focus: #92b9e8;
+    --drd-admin-accent: #55dfab;
+    --drd-admin-focus: #55dfab;
   }
 }
 
@@ -111,3 +111,47 @@ html[data-theme="dark"] {
     overflow-x: auto;
   }
 }
+
+/* Brand-aligned native admin colors; preserve original tables and semantics. */
+:root, html[data-theme="light"] {
+  --primary: #08734f;
+  --secondary: #142238;
+  --accent: #e2fff0;
+  --header-bg: #142238;
+  --header-color: #f1f5f9;
+  --header-branding-color: #f1f5f9;
+  --link-fg: #08734f;
+  --link-hover-color: #07593e;
+  --link-selected-fg: #07593e;
+  --selected-row: #e5f4ed;
+  --button-bg: #08734f;
+  --button-hover-bg: #07593e;
+  --default-button-bg: #08734f;
+  --default-button-hover-bg: #07593e;
+}
+html[data-theme="dark"] {
+  --primary: #285d49;
+  --secondary: #142238;
+  --header-bg: #142238;
+  --link-fg: #76dfb1;
+  --link-hover-color: #a4f5ce;
+  --link-selected-fg: #a4f5ce;
+  --selected-row: #203d31;
+  --button-bg: #08734f;
+  --default-button-bg: #08734f;
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) {
+    --primary: #285d49;
+    --secondary: #142238;
+    --header-bg: #142238;
+    --link-fg: #76dfb1;
+    --link-hover-color: #a4f5ce;
+    --link-selected-fg: #a4f5ce;
+    --selected-row: #203d31;
+    --button-bg: #08734f;
+    --default-button-bg: #08734f;
+  }
+}
+.paginator { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem; }
+.paginator a, .paginator .this-page { min-width: 30px; text-align: center; border-radius: 6px; padding: 5px 8px; }

@@ -53,3 +53,6 @@ Thumbs.db
 *.drdbak
 .release-manifest.json
 .switch-*
+
+# Full encrypted archives and private cutover evidence
+*.drdfull

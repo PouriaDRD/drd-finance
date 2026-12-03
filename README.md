@@ -5,7 +5,7 @@
   <p>Unified Django · Persian-first · Privacy-conscious</p>
   <img alt="Python 3.13" src="https://img.shields.io/badge/Python-3.13-3776AB?style=flat-square&logo=python&logoColor=white" />
   <img alt="Django 6" src="https://img.shields.io/badge/Django-6.0-092E20?style=flat-square&logo=django" />
-  <img alt="Status: I01 candidate" src="https://img.shields.io/badge/Status-I01%20candidate-2563EB?style=flat-square" />
+  <img alt="Status: I03-C candidate" src="https://img.shields.io/badge/Status-I03--C%20candidate-2563EB?style=flat-square" />
 </div>
 
 ---
@@ -14,7 +14,7 @@
 
 DRD Finance combines the former Next.js frontend and Django backend into one server-rendered, modular Django application. It tracks integer toman amounts, preserves user-owned financial records, and uses Solar Hijri reporting periods.
 
-> **Development milestone:** I01 candidate. The foundation, migration commands, authentication and minimal dashboard are present. Full transaction UI, reporting, Excel import/export UI, PWA, SEO and deployment manager are scheduled for I02/I03. Do not deploy this candidate to production.
+> **Development milestone:** I03-C release candidate. Financial workspace, transfers, reporting, authentication and guarded operations are implemented. The stable version, main promotion and production activation require separately reviewed release evidence. Do not deploy a development candidate.
 
 ## Architecture
 
@@ -87,7 +87,7 @@ Run these checks locally and in guarded installers; this repository intentionall
 - [Administration design](docs/architecture/admin.md)
 - [Operational logging and privacy](docs/architecture/logging.md)
 
-Development log files are created on demand under `var/logs/`. The I01 domain admin remains read-only.
+Development log files are created on demand under `var/logs/`. Financial records remain read-only in individual admin forms; only explicit, superuser-authorized bulk actions may mutate them.
 
 ## I02 candidate
 
@@ -107,3 +107,7 @@ See [UI polish](docs/architecture/ui-polish.md) for private workspace access, pu
 ## I03-B operations candidate
 
 See [Operations architecture](docs/architecture/operations.md) and [Production manager](docs/deployment/manager.md). The operations center is superuser-only. Production activation remains blocked until I03-C acceptance. No Node runtime, workflow or finance schema change is introduced.
+
+## I03-C release acceptance
+
+See [Final release checklist](docs/release/v1.0.0.md), [Private migration and cutover](docs/migration/release-cutover.md) and [Full backups](docs/deployment/full-backup.md). The compact transaction ledger preserves existing URLs, ownership checks and confirmation flows.

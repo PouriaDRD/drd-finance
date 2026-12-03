@@ -3,30 +3,23 @@
   const body = document.body;
   body.classList.add("js-panel");
   const toggle = document.querySelector("[data-sidebar-toggle]");
-  const overlay = document.querySelector("[data-sidebar-close]");
   const mobile = window.matchMedia("(max-width: 760px)");
-  const setSidebar = (open) => {
-    if (mobile.matches) {
-      body.classList.toggle("sidebar-open", open);
-      if (overlay) overlay.hidden = !open;
-    } else {
-      body.classList.toggle("sidebar-collapsed", !open);
+  const setSidebar = (open, persist = true) => {
+    body.classList.toggle("sidebar-collapsed", !open);
+    if (persist) {
       try { localStorage.setItem("drd-sidebar-collapsed", String(!open)); } catch { /* Optional. */ }
     }
-    toggle?.setAttribute("aria-expanded", String(open));
+    toggle?.setAttribute("aria-expanded", String(!mobile.matches && open));
   };
   const reset = () => {
-    body.classList.remove("sidebar-open");
-    if (overlay) overlay.hidden = true;
     let expanded = true;
     try { expanded = localStorage.getItem("drd-sidebar-collapsed") !== "true"; } catch { /* Optional. */ }
-    setSidebar(mobile.matches ? false : expanded);
+    setSidebar(expanded, false);
   };
   if (toggle) {
     reset(); mobile.addEventListener("change", reset);
-    toggle.addEventListener("click", () => setSidebar(toggle.getAttribute("aria-expanded") !== "true"));
-    overlay?.addEventListener("click", () => setSidebar(false));
-    document.addEventListener("keydown", (event) => { if (event.key === "Escape" && mobile.matches) setSidebar(false); });
+    toggle.addEventListener("click", () => { if (!mobile.matches) setSidebar(toggle.getAttribute("aria-expanded") !== "true"); });
+    requestAnimationFrame(() => requestAnimationFrame(() => body.classList.add("sidebar-motion-ready")));
   }
   const dialog = document.getElementById("action-dialog");
   const target = dialog?.querySelector("[data-dialog-body]");

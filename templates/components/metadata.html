@@ -1,22 +1,25 @@
 {% load static %}
-<meta name="description" content="DRD Finance؛ مدیریت شخصی درآمد، هزینه و گزارش‌های مالی">
-<meta name="robots" content="{% if seo.public %}index, follow{% else %}noindex, nofollow, noarchive{% endif %}">
+<meta name="description" content="{{ seo.description|default:'DRD Finance؛ مدیریت شخصی درآمد، هزینه و گزارش‌های مالی' }}">
+<meta name="robots" content="{% if seo.public %}index, follow, max-image-preview:large{% else %}noindex, nofollow, noarchive{% endif %}">
 <meta property="og:site_name" content="DRD Finance">
-<meta property="og:title" content="DRD Finance | مدیریت مالی شخصی">
-<meta property="og:description" content="مدیریت ساده و خصوصی امور مالی شخصی">
+<meta property="og:title" content="{{ seo.title|default:'DRD Finance | مدیریت مالی شخصی' }}">
+<meta property="og:description" content="{{ seo.description|default:'مدیریت ساده و خصوصی امور مالی شخصی' }}">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fa_IR">
 <meta property="og:image" content="{{ seo.image|default:'/static/brand/og.png' }}">
+<meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="نشان DRD Finance؛ مدیریت مالی شخصی">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="DRD Finance">
-<meta name="twitter:description" content="مدیریت مالی شخصی">
+<meta name="twitter:title" content="{{ seo.title|default:'DRD Finance' }}">
+<meta name="twitter:description" content="{{ seo.description|default:'مدیریت مالی شخصی' }}">
 <meta name="twitter:image" content="{{ seo.image|default:'/static/brand/og.png' }}">
+<meta name="twitter:image:alt" content="نشان DRD Finance؛ مدیریت مالی شخصی">
 {% if seo.public %}
   <link rel="canonical" href="{{ seo.canonical }}">
   <meta property="og:url" content="{{ seo.canonical }}">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"DRD Finance","applicationCategory":"FinanceApplication","operatingSystem":"Web"}</script>
+  {% if request.resolver_match.url_name == 'home' %}<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"DRD Finance","applicationCategory":"FinanceApplication","operatingSystem":"Web","inLanguage":"fa"}</script>{% endif %}
 {% endif %}
 <link rel="icon" href="{% static 'brand/favicon.ico' %}" sizes="any">
 <link rel="icon" href="{% static 'brand/icon.svg' %}" type="image/svg+xml">

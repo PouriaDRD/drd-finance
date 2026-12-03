@@ -1,0 +1,62 @@
+/* Compact ledger: scope all rules to transactions, not the category list. */
+.ledger-page .ledger-card { border-radius: 12px; }
+.ledger-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.15rem; flex-wrap: wrap; }
+.ledger-heading h2 { margin: 0 0 .25rem; font-size: 1.05rem; }
+.ledger-heading p { margin: 0; font-size: .78rem; }
+.ledger-search { display: flex; align-items: center; gap: .45rem; flex: 0 1 32rem; margin: 0; flex-wrap: wrap; }
+.ledger-search input[name=q] { width: auto; min-width: 10rem; flex: 1 1 10rem; }
+.ledger-search button, .ledger-search .button { white-space: nowrap; }
+.ledger-page .ledger-toolbar { padding: .6rem 1.15rem; background: var(--surface); }
+.ledger-page .selection-summary { display: flex; align-items: baseline; gap: .6rem; flex-wrap: wrap; }
+.ledger-table table { table-layout: fixed; min-width: 650px; }
+.ledger-table .ledger-select { width: 44px; }
+.ledger-table .ledger-date { width: 112px; }
+.ledger-table .ledger-amount { width: 192px; }
+.ledger-table .ledger-action { width: 112px; }
+.authenticated .ledger-table th { padding: .65rem .65rem; background: var(--bg); }
+.authenticated .ledger-table td { padding: .5rem .65rem; vertical-align: middle; border-bottom: 1px solid var(--line); }
+.ledger-table .ledger-date-cell { color: var(--muted); font-size: .82rem; }
+.ledger-detail-content { display: flex; gap: .65rem; align-items: center; min-width: 0; }
+.ledger-kind { flex: 0 0 32px; width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; font-size: 1.1rem; font-weight: 700; }
+.ledger-kind.income { color: var(--income); background: color-mix(in srgb, var(--income) 11%, var(--surface)); }
+.ledger-kind.expense { color: var(--expense); background: color-mix(in srgb, var(--expense) 11%, var(--surface)); }
+.ledger-description { display: grid; gap: .08rem; min-width: 0; overflow-wrap: anywhere; }
+.ledger-description strong { font-weight: 600; line-height: 1.5; }
+.ledger-category { font-size: .73rem; color: var(--muted); line-height: 1.45; }
+.ledger-table .amount-cell bdi { font-size: .92rem; font-variant-numeric: tabular-nums; }
+.ledger-table .direction-label { margin-top: 0; }
+.ledger-table .row-actions { flex-wrap: nowrap; gap: .3rem; }
+.ledger-table .ledger-icon-action { display: grid; place-items: center; width: 34px; min-width: 34px; height: 34px; padding: 0; background: transparent; border-color: transparent; }
+.ledger-table .ledger-icon-action .ui-icon { width: 17px; height: 17px; }
+.ledger-table .ledger-icon-action:hover, .ledger-table .ledger-icon-action:focus-visible { background: var(--bg); border-color: var(--line); }
+.ledger-table tbody tr:nth-child(even):not(.is-selected) { background: var(--surface); }
+.ledger-table tbody tr:hover:not(.is-selected) { background: color-mix(in srgb, var(--primary) 5%, var(--surface)); }
+.ledger-table tbody tr.is-selected { background: color-mix(in srgb, var(--primary) 12%, var(--surface)); }
+.ledger-table .ledger-empty { text-align: center; padding: 2rem; color: var(--muted); }
+.ledger-empty .ui-icon { display: block; margin: 0 auto .5rem; width: 28px; height: 28px; }
+@media (max-width: 700px) {
+  .ledger-heading { align-items: stretch; padding: .85rem; }
+  .ledger-search { flex: 1 1 100%; }
+  .ledger-page .ledger-toolbar { padding: .65rem .85rem; }
+  .ledger-page .selection-summary { gap: .25rem; }
+  .ledger-table table { min-width: 0; table-layout: auto; display: block; }
+  .ledger-table colgroup { display: none; }
+  .ledger-table thead, .ledger-table tbody { display: block; }
+  .ledger-table thead tr { display: grid; grid-template-columns: 28px minmax(0,1fr) 100px; align-items: center; }
+  .ledger-table thead th:nth-child(2), .ledger-table thead th:nth-child(5) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); padding: 0; }
+  .ledger-table .ledger-row { display: grid; grid-template-columns: 28px minmax(0,1fr) minmax(95px,40%); grid-template-areas: 'select detail amount' 'select date actions'; gap: .25rem .4rem; align-items: center; padding: .65rem .7rem; border-bottom: 1px solid var(--line); }
+  .authenticated .ledger-table .ledger-row td { padding: 0; border: 0; min-width: 0; }
+  .ledger-row .select-cell { grid-area: select; width: auto; align-self: start; padding-top: .35rem; }
+  .ledger-row .ledger-date-cell { grid-area: date; padding-inline-start: 40px; font-size: .75rem; }
+  .ledger-row .ledger-detail-cell { grid-area: detail; }
+  .ledger-row .amount-cell { grid-area: amount; }
+  .ledger-row .transaction-actions { grid-area: actions; }
+  .ledger-table .row-actions { justify-content: end; }
+  .ledger-table .amount-cell bdi { font-size: .8rem; overflow-wrap: anywhere; }
+  .ledger-table .ledger-icon-action { width: 36px; min-width: 36px; height: 36px; }
+  .ledger-kind { flex-basis: 27px; width: 27px; height: 27px; }
+  .ledger-detail-content { gap: .45rem; }
+  .ledger-description strong { font-size: .85rem; }
+  .ledger-category { font-size: .72rem; }
+  .ledger-table .ledger-empty { display: block; width: 100%; }
+}

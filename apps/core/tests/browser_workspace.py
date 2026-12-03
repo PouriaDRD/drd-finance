@@ -381,3 +381,111 @@ class WorkspaceBrowserTests(StaticLiveServerTestCase):
             expect(self.page.locator('[data-summary-scope="current-month"]')).to_be_visible()
             self.assert_no_overflow()
         self.assertEqual(self.errors, [])
+
+    def test_compact_ledger_horizontal_actions_and_mobile(self):
+        from datetime import date
+        from apps.finance.services.transaction import create_transaction
+
+        self.read_db(
+            lambda: create_transaction(
+                user=self.owner,
+                category_id=self.category.pk,
+                amount=12345,
+                date=date(2023, 3, 21),
+                description="Long synthetic ledger description " * 5,
+            )
+        )
+        self.login()
+        self.page.goto(self.live_server_url + reverse("transactions") + "?year=1402&month=1")
+        row = self.page.locator(".ledger-row").first
+        expect(row).to_be_visible()
+        actions = row.locator(".ledger-icon-action")
+        expect(actions).to_have_count(2)
+        for width in (1440, 390):
+            self.page.set_viewport_size({"width": width, "height": 844})
+            self.assert_no_overflow()
+            self.assertLessEqual(
+                abs(actions.nth(0).bounding_box()["y"] - actions.nth(1).bounding_box()["y"]), 2
+            )
+            row.locator('input[name="ids"]').check()
+            expect(row).to_have_class("ledger-row is-selected")
+            row.locator('input[name="ids"]').uncheck()
+            self.page.locator("[data-theme-toggle]").click()
+            self.assert_no_overflow()
+        self.assertEqual(self.errors, [])
+
+    def test_mobile_bottom_navigation_more_and_member_permissions(self):
+        self.login(self.member)
+        self.page.set_viewport_size({"width": 390, "height": 844})
+        expect(self.page.locator("#panel-sidebar")).not_to_be_visible()
+        nav = self.page.locator("[data-mobile-nav]")
+        expect(nav).to_be_visible()
+        visible = nav.locator(":scope > a:visible, :scope > button:visible")
+        expect(visible).to_have_count(5)
+        self.assertGreater(visible.nth(0).bounding_box()["x"], visible.nth(4).bounding_box()["x"])
+        self.assertEqual(nav.evaluate("el => getComputedStyle(el).position"), "fixed")
+        self.page.locator("[data-mobile-more-open]").click()
+        dialog = self.page.locator("#mobile-more-dialog")
+        expect(dialog).to_be_visible()
+        expect(dialog.locator('a[href="' + reverse("admin:index") + '"]')).to_have_count(0)
+        expect(dialog.locator('a[href="' + reverse("profile") + '"]')).to_be_visible()
+        self.page.keyboard.press("Escape")
+        expect(dialog).not_to_be_visible()
+        expect(self.page.locator("[data-mobile-more-open]")).to_be_focused()
+        self.page.locator("[data-mobile-more-open]").click()
+        dialog.locator("[data-logout-open]").click()
+        expect(dialog).not_to_be_visible()
+        expect(self.page.locator("#logout-dialog")).to_be_visible()
+        self.page.locator("[data-logout-close]").click()
+        expect(self.page.locator("#logout-dialog")).not_to_be_visible()
+        self.assert_no_overflow()
+        self.assertEqual(self.errors, [])
+
+    def test_sidebar_motion_and_mobile_scroll_regions(self):
+        self.login()
+        self.go("categories")
+        for i in range(20):
+            self.read_db(
+                lambda i=i: save_category(
+                    user=self.owner, name=f"Scroll fixture {i}", kind="expense"
+                )
+            )
+        self.go("categories")
+        # Locator assertions retry without evaluating strings as JavaScript under CSP.
+        expect(self.page.locator("body.sidebar-motion-ready")).to_have_count(1)
+        sidebar = self.page.locator("#panel-sidebar")
+        toggle = self.page.locator("[data-sidebar-toggle]")
+        self.assertNotEqual(sidebar.evaluate("el => getComputedStyle(el).transitionDuration"), "0s")
+        toggle.click()
+        expect(toggle).to_have_attribute("aria-expanded", "false")
+        expect(sidebar).to_have_css("width", "65px")
+        self.assertLessEqual(sidebar.bounding_box()["width"], 70)
+        toggle.click()
+        expect(toggle).to_have_attribute("aria-expanded", "true")
+        expect(sidebar).to_have_css("width", "246px")
+        self.assertGreaterEqual(sidebar.bounding_box()["width"], 240)
+        region = self.page.locator(".list-table")
+        self.assertTrue(region.evaluate("el => el.scrollHeight > el.clientHeight"))
+        region.evaluate("el => el.scrollTop = 100")
+        self.assertGreater(region.evaluate("el => el.scrollTop"), 0)
+        self.page.set_viewport_size({"width": 390, "height": 844})
+        expect(sidebar).not_to_be_visible()
+        self.assert_no_overflow()
+        self.assertEqual(self.errors, [])
+
+    def test_brand_landing_and_theme_mobile_desktop(self):
+        self.go("home")
+        expect(self.page.locator("#landing-title")).to_be_visible()
+        expect(self.page.locator(".brand-demo")).to_contain_text("داده نمونه")
+        for width in (1440, 390):
+            self.page.set_viewport_size({"width": width, "height": 844})
+            for _ in range(2):
+                self.page.locator("[data-theme-toggle]").click()
+                self.assertEqual(
+                    self.page.locator("html").evaluate(
+                        "el => getComputedStyle(el).getPropertyValue('--primary').trim()"
+                    ),
+                    "#08734f",
+                )
+                self.assert_no_overflow()
+        self.assertEqual(self.errors, [])

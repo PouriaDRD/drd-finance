@@ -1,39 +1,39 @@
-/* Shared financial design tokens. All components consume these semantic colors. */
+/* Brand: logo navy and emerald; accessible semantic financial colors. */
 :root {
   color-scheme: light;
-  --bg: #f4f7fa;
-  --surface: #fff;
+  --bg: #f3f7f5;
+  --surface: #ffffff;
   --text: #142238;
-  --muted: #52647a;
-  --line: #dce4ed;
-  --primary: #1d4ed8;
-  --income: #047857;
+  --muted: #50665d;
+  --line: #d7e3de;
+  --primary: #08734f;
+  --income: #08734f;
   --expense: #b91c1c;
   --radius: 14px;
+  --brand-navy: #142238;
+  --brand-mint: #34d399;
 }
-
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0b1019;
-  --surface: #131c29;
-  --text: #f1f5f9;
-  --muted: #a3b2c7;
-  --line: #2b394c;
-  --primary: #2563eb;
-  --income: #34d399;
+  --bg: #0b1513;
+  --surface: #14211e;
+  --text: #edf6f1;
+  --muted: #9eb5ab;
+  --line: #30453d;
+  --primary: #08734f;
+  --income: #55dfab;
   --expense: #f87171;
 }
-
 @media (prefers-color-scheme: dark) {
   :root[data-theme="system"] {
     color-scheme: dark;
-    --bg: #0b1019;
-    --surface: #131c29;
-    --text: #f1f5f9;
-    --muted: #a3b2c7;
-    --line: #2b394c;
-    --primary: #2563eb;
-    --income: #34d399;
+    --bg: #0b1513;
+    --surface: #14211e;
+    --text: #edf6f1;
+    --muted: #9eb5ab;
+    --line: #30453d;
+    --primary: #08734f;
+    --income: #55dfab;
     --expense: #f87171;
   }
 }

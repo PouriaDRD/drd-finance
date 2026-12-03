@@ -75,7 +75,7 @@ SYSTEMD = Path("/etc/systemd/system")
 ROTATE = Path("/etc/logrotate.d/drd-finance")
 UNIT_NAMES = (SERVICE, WORKER, BACKUP, *TIMERS)
 PRIVATE = re.compile(
-    r"(^|/)(\.env(?:$|\.(?!example$))|\.git|\.github|\.venv|var|media|staticfiles|backups|secrets|logs|\.operations|\.deploy-state|__pycache__)(/|$)|\.(sqlite3?|db|csv|xlsx|xls|log|pem|key|zip|whl|pyc)$",
+    r"(^|/)(\.env(?:$|\.(?!example$))|\.git|\.github|\.venv|var|media|staticfiles|backups|secrets|logs|\.operations|\.deploy-state|__pycache__)(/|$)|\.(sqlite3?|db|csv|xlsx|xls|log|pem|key|zip|whl|pyc|drdbak|drdfull)$",
     re.I,
 )
 
@@ -1136,6 +1136,12 @@ def main():
             "jobs",
             "restore-request",
             "restore",
+            "full-backup",
+            "full-verify",
+            "full-restore",
+            "full-recover",
+            "database-recover",
+            "legacy-cutover",
             "logs",
             "sync-logs",
             "retain",
@@ -1165,6 +1171,8 @@ def main():
         choices=("info", "warning", "error", "security", "audit", "nginx", "gunicorn", "systemd"),
     )
     parser.add_argument("--legacy-source", type=Path)
+    parser.add_argument("--legacy-sha256")
+    parser.add_argument("--legacy-xlsx", action="append", type=Path, default=[])
     parser.add_argument("--keep", type=int, default=14)
     args = parser.parse_args()
     try:
@@ -1178,6 +1186,12 @@ def main():
                 ("status", "System & service health"),
                 ("logs", "Redacted log center"),
                 ("backup", "Encrypted backup"),
+                ("full-backup", "Offline database and media bundle"),
+                ("full-verify", "Verify complete encrypted bundle"),
+                ("full-restore", "Offline full restore"),
+                ("full-recover", "Interrupted full restore recovery"),
+                ("database-recover", "Interrupted database restore recovery"),
+                ("legacy-cutover", "Explicit fresh-target legacy cutover"),
                 ("restore-request", "Queue offline restore"),
                 ("restore", "Execute confirmed restore request"),
                 ("backup-schedule", "Backup timers"),
@@ -1199,6 +1213,20 @@ def main():
             rollback_or_recover(args, recover=args.action == "recover-deployment")
         elif args.action == "restore":
             restore_request(args)
+        elif args.action in {
+            "full-backup",
+            "full-verify",
+            "full-restore",
+            "full-recover",
+            "database-recover",
+        }:
+            from deploy.full_operations import execute
+
+            execute(sys.modules[__name__], args)
+        elif args.action == "legacy-cutover":
+            from deploy.legacy_cutover import cutover
+
+            cutover(sys.modules[__name__], args)
         elif args.action in {"status", "domain-ssl", "backup-schedule"}:
             health_status()
         elif args.action == "sync-logs":

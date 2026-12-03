@@ -28,6 +28,16 @@ def metadata(request):
             + reverse(match.view_name if match and match.view_name in PUBLIC_ROUTES else "home"),
             "image": origin + static("brand/og.png"),
             "registration": settings.APP_CONFIG.registration,
+            "title": (
+                "راهنمای مدیریت مالی شخصی | DRD Finance"
+                if match and match.view_name == "guide"
+                else "DRD Finance | مدیریت مالی شخصی و ثبت درآمد و هزینه"
+            ),
+            "description": (
+                "راهنمای ساخت دسته‌بندی، ثبت تراکنش، گزارش مالی و ورود و خروج فایل در DRD Finance."
+                if match and match.view_name == "guide"
+                else "در DRD Finance درآمد و هزینه را به تومان ثبت کنید، با تقویم شمسی گزارش ماهانه و سالانه بگیرید و اطلاعات خود را با Excel و CSV مدیریت کنید."
+            ),
         }
     }
 
@@ -99,7 +109,7 @@ def manifest(request):
             "start_url": "/",
             "scope": "/",
             "display": "standalone",
-            "background_color": "#0b1019",
+            "background_color": "#0b1513",
             "theme_color": "#142238",
             "icons": [
                 {"src": static("brand/icon-192.png"), "sizes": "192x192", "type": "image/png"},

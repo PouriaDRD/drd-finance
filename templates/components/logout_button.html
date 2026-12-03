@@ -1,0 +1,4 @@
+<form class="workspace-logout-form" method="post" action="{% url 'logout' %}">
+  {% csrf_token %}
+  <button class="button secondary workspace-logout" type="submit" data-logout-open>{% include "components/icon.html" with icon="logout" only %} خروج از حساب</button>
+</form>
