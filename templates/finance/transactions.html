@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load finance_format l10n %}
+{% block title %}تراکنش‌ها | DRD Finance{% endblock %}
+{% block content %}
+  <div class="page-heading">
+    <div><h1>تراکنش‌ها</h1><p class="muted">مدیریت جریان مالی ماهانه</p></div>
+    <a class="button" href="{% url 'transaction_new' %}">+ تراکنش جدید</a>
+  </div>
+  {% include "components/period.html" %}
+  {% include "components/metrics.html" %}
+  <section class="panel table-wrap">
+    <form method="get" class="period-form">
+      <input type="hidden" name="year" value="{{ year|unlocalize }}">
+      <input type="hidden" name="month" value="{{ month|unlocalize }}">
+      <input name="q" value="{{ q }}" maxlength="100" placeholder="جست‌وجو در توضیحات" aria-label="جست‌وجو">
+      <button type="submit">جست‌وجو</button>
+    </form>
+    <table>
+      <thead><tr><th>تاریخ</th><th>دسته‌بندی</th><th>توضیحات</th><th>مبلغ</th><th>عملیات</th></tr></thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            <td><bdi>{{ row.date|jalali }}</bdi></td>
+            <td>{{ row.category|default:"—" }}</td>
+            <td>{{ row.description|default:"—" }}</td>
+            <td class="{{ row.type }}"><bdi>{{ row.amount|toman }}</bdi></td>
+            <td><a href="{% url 'transaction_edit' row.pk %}">ویرایش</a> · <a href="{% url 'transaction_delete' row.pk %}">حذف</a></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5">تراکنشی در این دوره وجود ندارد.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% include "components/pagination.html" %}
+  </section>
+{% endblock %}

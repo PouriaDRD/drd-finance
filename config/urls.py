@@ -1,12 +1,15 @@
-"""Public and authenticated application routes."""
+"""Public, authenticated, administrative and operational URL contracts."""
 
+from django.conf import settings
 from django.contrib import admin
-from django.contrib.auth.views import LogoutView
+from django.contrib.auth.views import LogoutView, PasswordChangeView
 from django.http import JsonResponse
-from django.urls import path
+from django.urls import include, path, reverse_lazy
 from django.views.generic import TemplateView
 
+from apps.accounts.views import profile
 from apps.authentication.views import AccountLoginView, register
+from apps.core import seo
 from apps.dashboard.views import dashboard
 
 urlpatterns = [
@@ -14,8 +17,32 @@ urlpatterns = [
     path("auth/login/", AccountLoginView.as_view(), name="login"),
     path("auth/register/", register, name="register"),
     path("auth/logout/", LogoutView.as_view(), name="logout"),
+    path("panel/account/", profile, name="profile"),
+    path(
+        "panel/account/password/",
+        PasswordChangeView.as_view(
+            template_name="accounts/password.html", success_url=reverse_lazy("profile")
+        ),
+        name="password_change",
+    ),
     path("panel/dashboard/", dashboard, name="dashboard"),
-    path("admin/", admin.site.urls),
+    path("panel/finance/", include("apps.finance.urls")),
+    path(settings.APP_CONFIG.admin_path, admin.site.urls),
     path("healthz/", lambda request: JsonResponse({"status": "ok"})),
+    path("robots.txt", seo.robots, name="robots"),
+    path("sitemap.xml", seo.sitemap, name="sitemap"),
+    path("manifest.webmanifest", seo.manifest, name="manifest"),
+    path("service-worker.js", seo.service_worker, name="service_worker"),
 ]
+if settings.DEBUG and settings.APP_CONFIG.debug_toolbar:
+    import debug_toolbar
+
+    urlpatterns += [path("__debug__/", include(debug_toolbar.urls))]
+
+handler400 = "apps.core.views.errors.bad_request"
+handler403 = "apps.core.views.errors.forbidden"
+handler404 = "apps.core.views.errors.not_found"
+handler500 = "apps.core.views.errors.server_error"
 admin.site.site_header = "DRD Finance Administration"
+admin.site.site_title = "DRD Finance"
+admin.site.index_title = "Administration"

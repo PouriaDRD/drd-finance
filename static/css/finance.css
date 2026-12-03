@@ -1,0 +1,215 @@
+/* Financial layout components consume the existing semantic theme tokens. */
+.app-shell {
+  display: flex;
+  flex: 1;
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+}
+
+.sidebar {
+  width: 210px;
+  flex: 0 0 210px;
+  padding: 1.5rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+  border-inline-end: 1px solid var(--line);
+}
+
+.sidebar a, .secondary {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--line);
+  padding: .6rem 1rem;
+  border-radius: 9px;
+}
+
+.sidebar a:hover, .secondary:hover {
+  border-color: var(--primary);
+}
+
+.app-shell .container {
+  min-width: 0;
+  margin-block: 0;
+}
+
+.panel, .notice, .period-form {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  margin-block: 1rem;
+}
+
+.notice {
+  color: var(--income);
+}
+
+.page-heading, .period-form, .pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .8rem;
+}
+
+.page-heading h1, .page-heading p {
+  margin: .2rem 0;
+}
+
+.form-panel {
+  max-width: 620px;
+  margin-inline: auto;
+}
+
+.finance-form input:not([type="checkbox"]), .finance-form textarea,
+.finance-form select, .period-form input {
+  width: 100%;
+  font: inherit;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--line);
+  padding: .65rem;
+  border-radius: 8px;
+}
+
+.finance-form label {
+  display: block;
+  margin-block-end: .3rem;
+}
+
+.finance-form .helptext {
+  color: var(--muted);
+  font-size: .85rem;
+}
+
+.finance-form button[type="submit"] {
+  min-width: 120px;
+}
+
+.period-form input {
+  width: auto;
+  max-width: 100%;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: start;
+}
+
+th, td {
+  padding: .75rem;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+}
+
+th {
+  color: var(--muted);
+  font-size: .85rem;
+}
+
+td a, .pagination a, .auth-card a {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+.auth-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  max-width: 960px;
+  margin: 3rem auto;
+  align-items: stretch;
+}
+
+.auth-intro {
+  padding: 2rem;
+  background: #142238;
+  color: #f1f5f9;
+  border-radius: var(--radius);
+}
+
+.auth-intro .eyebrow {
+  color: #34d399;
+  direction: ltr;
+  text-align: right;
+}
+
+.auth-layout .auth-card {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+
+.auth-card button {
+  width: 100%;
+}
+
+.error-page {
+  text-align: center;
+  padding-block: 5rem;
+}
+
+.error-code {
+  font-size: 4rem;
+  line-height: 1;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.danger {
+  background: #b91c1c;
+  color: #fff;
+}
+
+.date-picker {
+  display: flex;
+  gap: .5rem;
+  flex-wrap: wrap;
+  margin-block: .5rem;
+}
+
+.date-picker select {
+  width: auto;
+  flex: 1 1 75px;
+}
+
+@media (max-width: 760px) {
+  .app-shell { flex-direction: column; }
+  .sidebar {
+    width: 100%;
+    flex: auto;
+    flex-direction: row;
+    overflow-x: auto;
+    white-space: nowrap;
+    border-inline-end: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .auth-layout { grid-template-columns: 1fr; margin: 1rem auto; }
+  .auth-intro { padding: 1.25rem; }
+  .page-heading { align-items: flex-start; }
+}
+
+
+.chart-row {
+  display: grid;
+  grid-template-columns: minmax(90px, 1fr) 2fr 2fr;
+  align-items: center;
+  gap: .75rem;
+  margin-block: .4rem;
+}
+
+.chart-row meter {
+  width: 100%;
+  accent-color: var(--income);
+}
+
+.chart-row .expense-meter {
+  accent-color: var(--expense);
+}

@@ -1,0 +1,113 @@
+/* Native Django Admin theme variables retain the Light/Dark/Auto toggle. */
+html[data-theme="light"],
+:root {
+  --drd-admin-positive: #17684d;
+  --drd-admin-negative: #ad3434;
+  --drd-admin-accent: #235b9b;
+  --drd-admin-focus: #236bc1;
+}
+
+html[data-theme="dark"] {
+  --drd-admin-positive: #6bc6a0;
+  --drd-admin-negative: #ef9191;
+  --drd-admin-accent: #92b9e8;
+  --drd-admin-focus: #92b9e8;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) {
+    --drd-admin-positive: #6bc6a0;
+    --drd-admin-negative: #ef9191;
+    --drd-admin-accent: #92b9e8;
+    --drd-admin-focus: #92b9e8;
+  }
+}
+
+.drd-admin-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+}
+
+.drd-admin-brand img {
+  flex: none;
+}
+
+.drd-admin-brand small {
+  font-size: 0.65em;
+  font-weight: 400;
+}
+
+#result_list td,
+#result_list th {
+  vertical-align: middle;
+}
+
+#result_list tbody tr:hover {
+  background: var(--selected-row);
+}
+
+.drd-code,
+.drd-amount {
+  font-variant-numeric: tabular-nums;
+  unicode-bidi: isolate;
+  white-space: nowrap;
+}
+
+.drd-code {
+  direction: ltr;
+  background: transparent;
+  padding: 0;
+  font-size: 0.95em;
+}
+
+.drd-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.drd-status::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.drd-status--positive {
+  color: var(--drd-admin-positive);
+}
+.drd-status--negative {
+  color: var(--drd-admin-negative);
+}
+.drd-status--accent {
+  color: var(--drd-admin-accent);
+}
+.drd-status--neutral {
+  color: var(--body-quiet-color);
+}
+
+.drd-amount {
+  display: inline-block;
+  font-weight: 600;
+}
+
+#content a:focus-visible,
+#header a:focus-visible {
+  outline: 2px solid var(--drd-admin-focus);
+  outline-offset: 3px;
+}
+
+@media (max-width: 767px) {
+  .drd-admin-brand small {
+    display: none;
+  }
+
+  .results {
+    overflow-x: auto;
+  }
+}

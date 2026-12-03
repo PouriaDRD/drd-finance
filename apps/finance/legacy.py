@@ -69,7 +69,7 @@ def _audit(conn, period_validator=None):
     present = {row[0] for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     if not (ALLOWED - {"sqlite_sequence"}) <= present:
         raise MigrationError("Legacy schema is missing required tables.")
-    if present - ALLOWED:
+    if present - ALLOWED - {"core_ratebucket"}:
         raise MigrationError("Unexpected legacy tables; explicit mapping required.")
     if conn.execute(
         "SELECT 1 FROM finance_transactionmodel t LEFT JOIN finance_categorymodel c ON t.category_id=c.id WHERE t.type NOT IN ('income','expense') OR t.amount=0 OR (t.type='income' AND t.amount<0) OR (t.type='expense' AND t.amount>0) OR t.year<1400 OR t.month NOT BETWEEN 1 AND 12 OR (c.id IS NOT NULL AND (t.user_id<>c.user_id OR t.type<>c.type)) LIMIT 1"

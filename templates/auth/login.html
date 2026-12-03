@@ -1,17 +1,25 @@
-{% extends 'base.html' %}
-
+{% extends "base.html" %}
+{% load static %}
 {% block title %}ورود به حساب | DRD Finance{% endblock %}
-
 {% block content %}
-  <section class="auth-card">
-    <h1>ورود به حساب</h1>
-    <form method="post">
-      {% csrf_token %}
-      {{ form.as_p }}
-      {% if next %}
-        <input type="hidden" name="next" value="{{ next }}">
-      {% endif %}
-      <button type="submit">ادامه</button>
-    </form>
+  <section class="auth-layout">
+    <div class="auth-intro">
+      <img src="{% static 'brand/icon.svg' %}" alt="" width="72" height="72">
+      <p class="eyebrow">DRD FINANCE</p>
+      <h1>مدیریت مالی، ساده و خصوصی</h1>
+      <p>درآمد، هزینه و گزارش‌های شمسی، در یک محیط امن و یکپارچه.</p>
+    </div>
+    <div class="auth-card">
+      <h2>ورود به حساب</h2>
+      <form method="post" class="finance-form">
+        {% csrf_token %}
+        {{ form.as_p }}
+        {% if next %}
+          <input type="hidden" name="next" value="{{ next }}">
+        {% endif %}
+        <button type="submit">ورود به حساب</button>
+      </form>
+      <p>{% if seo.registration %}<a href="{% url 'register' %}">ایجاد حساب جدید</a>{% endif %}</p>
+    </div>
   </section>
 {% endblock %}

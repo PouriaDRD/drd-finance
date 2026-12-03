@@ -48,3 +48,19 @@
 - Run system checks, migration drift check, unit/integration tests, Ruff and relevant browser tests.
 - Do not skip required gates or report synthetic tests as production validation.
 - Exclude private information from reports. Report remaining blockers explicitly.
+
+## Admin and operational logging
+
+- Preserve Django admin permissions and use shared escaped status helpers. Do not bypass finance services through admin writes.
+- Log only allowlisted operational events. Never include request payloads, private URLs, financial values, passwords, user identifiers or arbitrary exception messages.
+- Generate correlation IDs on the server. Financial success events must be emitted after commit.
+- Local rotation is single-process; production must use watched files with installer-managed logrotate.
+
+## I02 security and presentation contract
+
+- Configuration comes from the typed AppConfig; no direct environment reads in domain code. Admin URL defaults to admin; credentials are never defaulted.
+- Preserve role/status and UUID semantics. Authorization remains user-scoped and Django permissions apply to admin roles.
+- Centralize Persian dates, digit normalization and exact integer toman formatting; no floats or duplicate conversion logic.
+- Do not cache private content in the PWA or publish private metadata. Rate limits and CSRF remain mandatory.
+- Never enable debug toolbar in production. Keep imports atomic and reject UUID conflicts.
+- No workflow, no Node runtime, no private artifacts in Git; run Ruff after the final Python edit.

@@ -81,3 +81,17 @@ Run these checks locally and in guarded installers; this repository intentionall
 - [Contributing](docs/CONTRIBUTING.md) · [Security](docs/SECURITY.md) · [Changelog](docs/CHANGELOG.md)
 
 <div align="center"><sub>DRD Finance · Built as a single Django application.</sub></div>
+
+## Administration and logs
+
+- [Administration design](docs/architecture/admin.md)
+- [Operational logging and privacy](docs/architecture/logging.md)
+
+Development log files are created on demand under `var/logs/`. The I01 domain admin remains read-only.
+
+## I02 candidate
+
+- [Security and central configuration](docs/architecture/security-configuration.md)
+- [Financial web workflows](docs/architecture/finance-web.md)
+
+After a verified local schema migration, open the dashboard to manage categories, transactions, reports and imports. Configure the admin prefix with `DRD_ADMIN_PATH`; registration remains controlled by `DRD_ALLOW_REGISTRATION`. Enable the local debug toolbar only for a trusted superuser. Production readiness is not yet accepted.

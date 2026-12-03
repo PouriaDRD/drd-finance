@@ -1,0 +1,11 @@
+{% if rows.has_other_pages %}
+  <nav class="pagination" aria-label="صفحه‌بندی">
+    {% if rows.has_previous %}
+      <a href="{% querystring page=rows.previous_page_number %}">قبلی</a>
+    {% endif %}
+    <span>{{ rows.number }} / {{ rows.paginator.num_pages }}</span>
+    {% if rows.has_next %}
+      <a href="{% querystring page=rows.next_page_number %}">بعدی</a>
+    {% endif %}
+  </nav>
+{% endif %}

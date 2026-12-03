@@ -10,3 +10,16 @@
 - Keep repository policy documents under `docs/`, remove the GitHub Actions workflow, configure local environment securely, and format foundation assets.
 
 Full UI, import/export workflows, PWA/SEO and production deployment manager are planned, not complete.
+
+## [Unreleased] — I01 admin and logging candidate
+
+- Add DRD Shop-inspired native admin branding, status columns, signed amounts and efficient related queries. Preserve read-only domain permissions.
+- Add safe request correlation, severity-separated logs, authentication events and post-commit finance events.
+- Add admin and logging regression tests. Production logrotate and browser acceptance remain release gates.
+
+## [Unreleased] — I02 RC2 security and web workflows
+
+- Add typed central environment config, custom admin prefix, explicit admin provisioning, role constraints and multi-worker rate counters.
+- Add development-only debug toolbar, CORS allowlist, secure headers, generic errors, private metadata and PWA offline policy.
+- Add RTL transaction/category management, account profile, reporting, CSV/XLSX import/export and central formatting.
+- Browser, actual migration and production stress acceptance remain mandatory.

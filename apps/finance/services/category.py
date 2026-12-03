@@ -3,6 +3,7 @@
 from django.core.exceptions import ValidationError
 from django.db import transaction
 
+from apps.core.logging.events import Event, audit_on_commit
 from apps.finance.models import CategoryModel
 
 
@@ -26,4 +27,5 @@ def save_category(
     )
     row.full_clean()
     row.save()
+    audit_on_commit(Event.CATEGORY_UPDATED if category_id else Event.CATEGORY_CREATED)
     return row

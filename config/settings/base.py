@@ -1,24 +1,21 @@
 """Shared settings; persistent paths are independent of release directories."""
 
-import os
 from pathlib import Path
 
-from dotenv import load_dotenv
+from .app_config import AppConfig
 
 BASE_DIR = Path(__file__).resolve().parents[2]
-DATA_ROOT = Path(os.environ.get("DRD_DATA_ROOT", BASE_DIR / "var")).expanduser().resolve()
-load_dotenv(DATA_ROOT / ".env", override=False)
-load_dotenv(BASE_DIR / ".env", override=False)
-SECRET_KEY = os.getenv("DRD_SECRET_KEY", "")
+APP_CONFIG = AppConfig.load(BASE_DIR)
+DATA_ROOT = APP_CONFIG.data_root
+SECRET_KEY = APP_CONFIG.secret_key
 DEBUG = False
-ALLOWED_HOSTS = [
-    value.strip()
-    for value in os.getenv("DRD_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
-    if value.strip()
-]
-CSRF_TRUSTED_ORIGINS = [
-    value.strip() for value in os.getenv("DRD_CSRF_TRUSTED_ORIGINS", "").split(",") if value.strip()
-]
+ALLOWED_HOSTS = list(APP_CONFIG.allowed_hosts)
+CSRF_TRUSTED_ORIGINS = list(APP_CONFIG.csrf_origins)
+CORS_ALLOWED_ORIGINS = list(APP_CONFIG.cors_origins)
+CORS_ALLOW_ALL_ORIGINS = False
+CORS_ALLOW_CREDENTIALS = False
+CSRF_FAILURE_VIEW = "apps.core.views.errors.csrf_failure"
+SECURE_REFERRER_POLICY = "no-referrer"
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",
@@ -26,6 +23,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "corsheaders",
     "apps.core",
     "apps.accounts",
     "apps.authentication",
@@ -33,14 +31,20 @@ INSTALLED_APPS = [
     "apps.dashboard",
 ]
 MIDDLEWARE = [
+    "apps.core.logging.middleware.RequestIdMiddleware",
+    "apps.core.logging.http.HttpRequestLoggingMiddleware",
+    "apps.core.security.headers.SecurityHeadersMiddleware",
+    "apps.core.seo.IndexPolicyMiddleware",
+    "apps.core.views.errors.ErrorResponseMiddleware",
+    "corsheaders.middleware.CorsMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "apps.core.security.rate_limit.RateLimitMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
-    "apps.core.middleware.PrivateCacheMiddleware",
 ]
 ROOT_URLCONF = "config.urls"
 TEMPLATES = [
@@ -53,6 +57,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "apps.core.seo.metadata",
             ]
         },
     }

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load finance_format %}
+{% block title %}حساب کاربری | DRD Finance{% endblock %}
+{% block content %}
+  <section class="panel">
+    <h1>حساب کاربری</h1>
+    <p><bdi>{{ user.email }}</bdi></p>
+    <p>نام: {{ user.name|default:"—" }}</p>
+    <p>تاریخ عضویت: {{ user.created_at|jalali }}</p>
+    <a class="button secondary" href="{% url 'password_change' %}">تغییر رمز عبور</a>
+  </section>
+  <section class="panel table-wrap">
+    <h2>تاریخچه ورود</h2>
+    <table>
+      <thead><tr><th>تاریخ</th><th>مرورگر</th><th>وضعیت</th></tr></thead>
+      <tbody>
+        {% for row in rows %}
+          <tr><td>{{ row.created_at|jalali }}</td><td>{{ row.browser|default:"—" }}</td><td>{% if row.is_successful %}موفق{% else %}ناموفق{% endif %}</td></tr>
+        {% empty %}
+          <tr><td colspan="3">سابقه‌ای ثبت نشده است.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% include "components/pagination.html" %}
+  </section>
+{% endblock %}

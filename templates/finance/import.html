@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}ورود اطلاعات | DRD Finance{% endblock %}
+{% block content %}
+  <section class="panel form-panel">
+    <h1>ورود اطلاعات مالی</h1>
+    <p>ابتدا فایل را پیش‌نمایش کنید؛ برای ثبت نهایی همان فایل را دوباره انتخاب کنید.</p>
+    <p class="muted">فایل‌های خروجی DRD Finance و قالب قدیمی پشتیبانی‌شده؛ حداکثر ۱۰۰۰ ردیف و ۲ مگابایت.</p>
+    <form method="post" enctype="multipart/form-data" class="finance-form">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit">ادامه</button>
+    </form>
+    {% if result %}
+      <div class="notice" role="status">
+        {% if result.applied %}ثبت شد{% else %}پیش‌نمایش؛ هیچ داده‌ای ثبت نشد{% endif %}
+        · جدید: {{ result.created }} · بدون تغییر: {{ result.skipped }}
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

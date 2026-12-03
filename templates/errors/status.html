@@ -1,0 +1,22 @@
+{% load static %}
+<!doctype html>
+<html lang="fa" dir="rtl" data-theme="system">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>خطای {{ status }} | DRD Finance</title>
+    {% include "components/metadata.html" %}
+    <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
+    <link rel="stylesheet" href="{% static 'css/finance.css' %}">
+    <script src="{% static 'js/theme.js' %}" defer></script>
+  </head>
+  <body>
+    <main class="container error-page">
+      <img src="{% static 'brand/icon.svg' %}" width="64" height="64" alt="DRD Finance">
+      <p class="error-code">{{ status }}</p>
+      <h1>{{ message }}</h1>
+      <a class="button" href="/">بازگشت به صفحه اصلی</a>
+    </main>
+  </body>
+</html>

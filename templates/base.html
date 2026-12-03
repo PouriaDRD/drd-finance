@@ -1,43 +1,62 @@
 {% load static %}
 <!doctype html>
 <html lang="fa" dir="rtl" data-theme="system">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
-  <meta name="description" content="مدیریت مالی شخصی، درآمد و هزینه با DRD Finance">
-  <meta name="robots" content="noindex, nofollow">
-  <title>{% block title %}DRD Finance{% endblock %}</title>
-  <link rel="icon" type="image/svg+xml" href="{% static 'brand/icon.svg' %}">
-  <link rel="apple-touch-icon" href="{% static 'brand/icon-180.png' %}">
-  <script src="{% static 'js/theme.js' %}"></script>
-  <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
-  <link rel="stylesheet" href="{% static 'css/base.css' %}">
-</head>
-<body>
-  <header class="topbar">
-    <a class="brand" href="{% url 'home' %}">
-      <img src="{% static 'brand/icon.svg' %}" width="36" height="36" alt="">
-      DRD Finance
-    </a>
-    <nav aria-label="تنظیمات">
-      <label for="theme">پوسته</label>
-      <select id="theme">
-        <option value="system">سیستم</option>
-        <option value="light">روشن</option>
-        <option value="dark">تاریک</option>
-      </select>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#142238">
+    <title>{% block title %}DRD Finance{% endblock %}</title>
+    {% include "components/metadata.html" %}
+    <link rel="manifest" href="{% url 'manifest' %}">
+    <script src="{% static 'js/theme.js' %}"></script>
+    <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
+    <link rel="stylesheet" href="{% static 'css/finance.css' %}">
+    <script src="{% static 'js/finance.js' %}" defer></script>
+    <script src="{% static 'js/pwa.js' %}" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="{% url 'home' %}">
+        <img src="{% static 'brand/icon.svg' %}" width="36" height="36" alt="">
+        DRD Finance
+      </a>
+      <nav aria-label="تنظیمات">
+        <label for="theme">پوسته</label>
+        <select id="theme">
+          <option value="system">سیستم</option>
+          <option value="light">روشن</option>
+          <option value="dark">تاریک</option>
+        </select>
+        {% if user.is_authenticated %}
+          <form action="{% url 'logout' %}" method="post">
+            {% csrf_token %}
+            <button type="submit" class="secondary">خروج</button>
+          </form>
+        {% else %}
+          <a href="{% url 'login' %}">ورود</a>
+        {% endif %}
+      </nav>
+    </header>
+    <div class="app-shell {% if user.is_authenticated %}with-sidebar{% endif %}">
       {% if user.is_authenticated %}
-        <form action="{% url 'logout' %}" method="post">
-          {% csrf_token %}
-          <button type="submit">خروج</button>
-        </form>
+        <aside class="sidebar" aria-label="منوی اصلی">
+          <a href="{% url 'dashboard' %}">داشبورد</a>
+          <a href="{% url 'transactions' %}">تراکنش‌ها</a>
+          <a href="{% url 'categories' %}">دسته‌بندی‌ها</a>
+          <a href="{% url 'reports' %}">گزارش‌ها</a>
+          <a href="{% url 'import_file' %}">ورود اطلاعات</a>
+          <a href="{% url 'profile' %}">حساب کاربری</a>
+        </aside>
       {% endif %}
-    </nav>
-  </header>
-  <main class="container">
-    {% block content %}{% endblock %}
-  </main>
-  <footer class="footer">DRD Finance · I01 Foundation</footer>
-</body>
+      <main class="container">
+        {% for message in messages %}
+          <p role="status" class="notice">{{ message }}</p>
+        {% endfor %}
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+    <footer class="footer">DRD Finance · مدیریت مالی شخصی</footer>
+  </body>
 </html>

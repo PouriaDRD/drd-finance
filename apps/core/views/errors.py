@@ -1,0 +1,69 @@
+"""Privacy-safe error pages, independent of the database or logged-in account."""
+
+from django.conf import settings
+from django.shortcuts import render
+from django.templatetags.static import static
+from django.utils.cache import add_never_cache_headers
+
+MESSAGES = {
+    400: "درخواست نامعتبر است.",
+    401: "برای ادامه وارد حساب شوید.",
+    403: "دسترسی به این بخش مجاز نیست.",
+    404: "صفحه موردنظر پیدا نشد.",
+    429: "تعداد درخواست‌ها بیش از حد مجاز است. کمی بعد تلاش کنید.",
+    500: "خطایی در سامانه رخ داده است.",
+    503: "سامانه موقتاً در دسترس نیست.",
+}
+
+
+def error_response(request, status: int):
+    """Use a generic template with no exception details or personal context."""
+    context = {
+        "status": status,
+        "message": MESSAGES[status],
+        "seo": {
+            "public": False,
+            "image": settings.APP_CONFIG.public_origin + static("brand/og.png"),
+        },
+    }
+    response = render(None, "errors/status.html", context, status=status)
+    add_never_cache_headers(response)
+    response["X-Robots-Tag"] = "noindex, nofollow, noarchive"
+    return response
+
+
+def bad_request(request, exception):
+    return error_response(request, 400)
+
+
+def forbidden(request, exception=None):
+    return error_response(request, 403)
+
+
+def not_found(request, exception):
+    return error_response(request, 404)
+
+
+def server_error(request):
+    return error_response(request, 500)
+
+
+def csrf_failure(request, reason=""):
+    """Never expose the internal CSRF rejection reason."""
+    return error_response(request, 403)
+
+
+class ErrorResponseMiddleware:
+    """Provide a consistent 401 HTML response without changing redirects or API JSON."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        response = self.get_response(request)
+        if response.status_code == 401 and not request.path.startswith("/api/"):
+            replacement = error_response(request, 401)
+            if response.has_header("WWW-Authenticate"):
+                replacement["WWW-Authenticate"] = response["WWW-Authenticate"]
+            return replacement
+        return response

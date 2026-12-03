@@ -1,32 +1,81 @@
-"""Read-only finance inspection until the full I02 workflow is installed."""
+"""Styled finance inspection without bypassing domain write services."""
 
 from django.contrib import admin
 
+from apps.core.formatting import jalali
+from django.db.models import Count
+
+from apps.core.admin_ui.base import ReadOnlyAdmin
+from apps.core.admin_ui.display import amount_value, badge, code_value, persian_date
 from apps.finance.models import CategoryModel, TransactionModel
 
 
-class ReadOnlyFinanceAdmin(admin.ModelAdmin):
-    def has_add_permission(self, request):
-        return False
+class ReadOnlyFinanceAdmin(ReadOnlyAdmin):
+    """Shared finance inspection controls."""
 
-    def has_change_permission(self, request, obj=None):
-        return False
+    @admin.display(description="Type", ordering="type")
+    def direction(self, obj):
+        """Display direction from persisted classification."""
+        return badge(obj.get_type_display(), "positive" if obj.type == "income" else "negative")
 
-    def has_delete_permission(self, request, obj=None):
-        return False
+    @admin.display(description="User", ordering="user__email")
+    def owner(self, obj):
+        """Display the joined owner identity."""
+        return code_value(obj.user.email)
 
 
 @admin.register(CategoryModel)
 class CategoryAdmin(ReadOnlyFinanceAdmin):
-    list_display = ("name", "type", "is_archived", "user")
+    """Summarize category status and linked transaction count."""
+
+    list_display = (
+        "name",
+        "direction",
+        "archive_state",
+        "owner",
+        "transaction_count",
+        "solar_created_at",
+    )
     list_filter = ("type", "is_archived")
     list_select_related = ("user",)
     search_fields = ("name", "user__email")
 
+    def get_queryset(self, request):
+        """Compute counts in the main query, not one query per row."""
+        return super().get_queryset(request).annotate(_transaction_count=Count("transactions"))
+
+    @admin.display(description="Transactions", ordering="_transaction_count")
+    def transaction_count(self, obj):
+        """Return the annotated count."""
+        return obj._transaction_count
+
+    @admin.display(description="Status", ordering="is_archived")
+    def archive_state(self, obj):
+        """Display category availability."""
+        return badge("Archived") if obj.is_archived else badge("Active", "positive")
+
+    @admin.display(description="Created (Solar Hijri)", ordering="created_at")
+    def solar_created_at(self, obj):
+        """Present the category creation date."""
+        return jalali(obj.created_at)
+
 
 @admin.register(TransactionModel)
 class TransactionAdmin(ReadOnlyFinanceAdmin):
-    list_display = ("date", "amount", "type", "category", "user")
+    """Show signed amounts, canonical dates and related data efficiently."""
+
+    list_display = ("solar_date", "date", "formatted_amount", "direction", "category", "owner")
     list_filter = ("year", "month", "type")
     list_select_related = ("category", "user")
-    search_fields = ("description", "category__name")
+    search_fields = ("description", "category__name", "user__email")
+    ordering = ("-date", "-created_at")
+
+    @admin.display(description="Amount (toman)", ordering="amount")
+    def formatted_amount(self, obj):
+        """Format the signed amount without changing its value."""
+        return amount_value(obj.amount)
+
+    @admin.display(description="Solar Hijri", ordering="date")
+    def solar_date(self, obj):
+        """Display the Solar Hijri equivalent of the Gregorian date."""
+        return persian_date(obj.date)

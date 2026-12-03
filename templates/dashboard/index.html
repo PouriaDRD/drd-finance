@@ -1,25 +1,15 @@
-{% extends 'base.html' %}
-{% load finance_format %}
-
+{% extends "base.html" %}
 {% block title %}داشبورد | DRD Finance{% endblock %}
-
 {% block content %}
-  <h1>داشبورد مالی</h1>
-  <p>خلاصه کل تراکنش‌های ثبت‌شده</p>
-  <div class="metrics">
-    <article>
-      <span>درآمد</span>
-      <strong class="income">{{ summary.income|toman }}</strong>
-    </article>
-    <article>
-      <span>هزینه</span>
-      <strong class="expense">{{ summary.expense|toman }}</strong>
-    </article>
-    <article>
-      <span>مانده</span>
-      <strong>{{ summary.balance|toman }}</strong>
-    </article>
+  <div class="page-heading">
+    <div><h1>داشبورد مالی</h1><p class="muted">خلاصه کل تراکنش‌های ثبت‌شده</p></div>
+    <a class="button" href="{% url 'transaction_new' %}">+ تراکنش جدید</a>
   </div>
-  <p>{{ summary.count }} تراکنش</p>
-  <p class="muted">نسخه زیرساخت I01؛ مدیریت و گزارش‌های کامل در I02 ارائه می‌شوند.</p>
+  {% include "components/metrics.html" %}
+  <section class="panel">
+    <h2>دسترسی سریع</h2>
+    <p>{{ summary.count }} تراکنش ثبت‌شده</p>
+    <a class="button secondary" href="{% url 'categories' %}">مدیریت دسته‌بندی‌ها</a>
+    <a class="button secondary" href="{% url 'reports' %}">گزارش مالی</a>
+  </section>
 {% endblock %}

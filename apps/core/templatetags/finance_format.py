@@ -1,11 +1,9 @@
-"""Presentation-only formatting; no monetary calculation in templates."""
+"""Presentation filters backed by the central formatting module."""
 
 from django import template
 
+from apps.core.formatting import jalali, toman
+
 register = template.Library()
-
-
-@register.filter
-def toman(value):
-    """Display integer tomans with Persian digits."""
-    return f"{int(value):,} تومان".translate(str.maketrans("0123456789,", "۰۱۲۳۴۵۶۷۸۹٬"))
+register.filter("toman", toman)
+register.filter("jalali", jalali)

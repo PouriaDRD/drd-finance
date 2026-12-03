@@ -1,9 +1,9 @@
-"""Session-backed authentication views; registration is opt-in."""
+"""Session-backed authentication views; registration is controlled centrally."""
 
-import os
-
+from django.conf import settings
 from django.contrib.auth import login
 from django.contrib.auth.views import LoginView
+from django.db import IntegrityError, transaction
 from django.http import Http404
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_http_methods
@@ -32,15 +32,20 @@ class AccountLoginView(LoginView):
 
 @require_http_methods(["GET", "POST"])
 def register(request):
-    """Register only when explicitly enabled by the deployment owner."""
-    if os.getenv("DRD_ALLOW_REGISTRATION") != "1":
+    """Create only ordinary users; never accept role/status from the browser."""
+    if not settings.APP_CONFIG.registration:
         raise Http404
     if request.user.is_authenticated:
         return redirect("dashboard")
     form = RegisterForm(request.POST if request.method == "POST" else None)
     if request.method == "POST" and form.is_valid():
-        user = form.save()
-        login(request, user)
-        LoginHistoryModel.objects.create(user=user, is_successful=True)
-        return redirect("dashboard")
+        try:
+            with transaction.atomic():
+                user = form.save()
+                LoginHistoryModel.objects.create(user=user, is_successful=True)
+        except IntegrityError:
+            form.add_error(None, "ایجاد حساب ممکن نیست؛ اطلاعات را بررسی کنید.")
+        else:
+            login(request, user)
+            return redirect("dashboard")
     return render(request, "auth/register.html", {"form": form})

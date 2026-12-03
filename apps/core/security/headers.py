@@ -1,0 +1,21 @@
+"""Defense-in-depth response headers, independent of application templates."""
+
+from django.conf import settings
+
+
+class SecurityHeadersMiddleware:
+    """Restrict browser capabilities; debug tooling is never exposed in production."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        response = self.get_response(request)
+        response.setdefault("Referrer-Policy", "no-referrer")
+        response.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+        if not settings.DEBUG:
+            response.setdefault(
+                "Content-Security-Policy",
+                "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+            )
+        return response

@@ -1,0 +1,26 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{{ title }} | DRD Finance{% endblock %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'css/admin/finance.css' %}">
+{% endblock %}
+
+{% block extrahead %}
+  {{ block.super }}
+  {% include "components/metadata.html" %}
+{% endblock %}
+
+{% block branding %}
+  <div id="site-name">
+    <a class="drd-admin-brand" href="{% url 'admin:index' %}">
+      <img src="{% static 'brand/icon.svg' %}" width="28" height="28" alt="">
+      <span>DRD Finance <small>Administration</small></span>
+    </a>
+  </div>
+  {% if user.is_anonymous %}
+    {% include "admin/color_theme_toggle.html" %}
+  {% endif %}
+{% endblock %}
