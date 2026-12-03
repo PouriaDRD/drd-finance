@@ -61,6 +61,7 @@ class AppConfig:
     """Single configuration contract for all environments."""
 
     data_root: Path
+    static_root: Path
     secret_key: str = field(repr=False)
     admin_password: str = field(repr=False)
     admin_path: str
@@ -92,6 +93,8 @@ class AppConfig:
             "static",
             "media",
             "healthz",
+            "livez",
+            "readyz",
             "api",
             "__debug__",
             "guide",
@@ -99,6 +102,9 @@ class AppConfig:
             raise ImproperlyConfigured("Reserved DRD_ADMIN_PATH.")
         return cls(
             data_root=root,
+            static_root=Path(os.getenv("DRD_STATIC_ROOT", str(root / "staticfiles")))
+            .expanduser()
+            .resolve(),
             secret_key=os.getenv("DRD_SECRET_KEY", ""),
             admin_password=os.getenv("DRD_ADMIN_PASSWORD", ""),
             admin_path=admin + "/",

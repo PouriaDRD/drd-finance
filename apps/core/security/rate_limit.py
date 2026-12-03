@@ -51,7 +51,7 @@ class RateLimitMiddleware:
     def __call__(self, request):
         from apps.core.views.errors import error_response
 
-        if request.path.startswith((settings.STATIC_URL, "/healthz/")):
+        if request.path.startswith((settings.STATIC_URL, "/healthz/", "/livez/", "/readyz/")):
             return self.get_response(request)
         cfg = settings.APP_CONFIG
         identity = client_address(request)

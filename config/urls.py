@@ -4,7 +4,6 @@ from django.conf import settings
 from django.contrib import admin
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LogoutView, PasswordChangeView
-from django.http import JsonResponse
 from django.urls import include, path, reverse_lazy
 from django.views.generic import TemplateView
 
@@ -12,6 +11,7 @@ from apps.accounts.views import profile
 from apps.authentication.views import AccountLoginView, register
 from apps.core import seo
 from apps.dashboard.views import dashboard
+from apps.operations import views as operations_views
 
 urlpatterns = [
     path("", TemplateView.as_view(template_name="home.html"), name="home"),
@@ -34,8 +34,11 @@ urlpatterns = [
     ),
     path("panel/dashboard/", dashboard, name="dashboard"),
     path("panel/finance/", include("apps.finance.urls")),
+    path(settings.APP_CONFIG.admin_path + "operations/", include("apps.operations.urls")),
     path(settings.APP_CONFIG.admin_path, admin.site.urls),
-    path("healthz/", lambda request: JsonResponse({"status": "ok"})),
+    path("healthz/", operations_views.live, name="healthz"),
+    path("livez/", operations_views.live, name="livez"),
+    path("readyz/", operations_views.ready, name="readyz"),
     path("robots.txt", seo.robots, name="robots"),
     path("sitemap.xml", seo.sitemap, name="sitemap"),
     path("manifest.webmanifest", seo.manifest, name="manifest"),

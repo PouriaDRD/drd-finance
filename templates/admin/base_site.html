@@ -31,3 +31,8 @@
 {% endblock %}
 
 {% block footer %}<div id="footer" class="drd-admin-footer">DRD Finance · v{{ app_version }}</div>{% endblock %}
+
+{% block userlinks %}
+  {% if user.is_active and user.is_superuser %}<a href="{% url 'operations:center' %}">Operations</a> / {% endif %}
+  {{ block.super }}
+{% endblock %}

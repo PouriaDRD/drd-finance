@@ -29,6 +29,7 @@ INSTALLED_APPS = [
     "apps.authentication",
     "apps.finance",
     "apps.dashboard",
+    "apps.operations",
 ]
 MIDDLEWARE = [
     "apps.core.presentation.DiagnosticsLanguageMiddleware",
@@ -98,7 +99,7 @@ TIME_ZONE = "Asia/Tehran"
 USE_I18N = True
 USE_TZ = True
 STATIC_URL = "/static/"
-STATIC_ROOT = DATA_ROOT / "staticfiles"
+STATIC_ROOT = APP_CONFIG.static_root
 STATICFILES_DIRS = [BASE_DIR / "static"]
 MEDIA_URL = "/media/"
 MEDIA_ROOT = DATA_ROOT / "media"

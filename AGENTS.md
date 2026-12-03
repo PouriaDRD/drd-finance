@@ -78,3 +78,10 @@
 ## Workspace polish contract
 
 - Keep public pages independent of the private sidebar. Authorize admin paths before rendering; use public login for staff. Keep one transfer UI and accessible compact native controls.
+
+## Operations contract
+
+- Admin and CLI share the allowlisted engine, with a persistent job journal outside financial SQLite.
+- Backups are authenticated encrypted snapshots, no key material inside archives. Restore is offline and explicit; no privileged process calls in HTTP views.
+- Preserve the exact I03-A financial triggers. Any incompatible schema change requires an explicit data-recovery plan.
+- OS manager runs as the approved SSH user. Only fixed Finance-owned units/site are changed through explicit sudo. Do not deploy development candidates.

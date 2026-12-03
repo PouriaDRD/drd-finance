@@ -28,6 +28,9 @@ class Event(StrEnum):
     ACCOUNT_UPDATED = "accounts.updated"
     ACCOUNT_DELETED = "accounts.deleted"
     ACCOUNT_PASSWORD_CHANGED = "accounts.password.changed"
+    OPERATION_REQUESTED = "operations.requested"
+    OPERATION_COMPLETED = "operations.completed"
+    OPERATION_FAILED = "operations.failed"
 
 
 def emit(logger: logging.Logger, event: Event, level: int = logging.INFO, **metadata) -> None:

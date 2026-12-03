@@ -60,3 +60,10 @@ Full UI, import/export workflows, PWA/SEO and production deployment manager are 
 ### I03-A — Security and performance candidate
 
 - Restricted spreadsheet validation, read-only preview, hardened exports, Argon2, Django security update, SQLite integrity triggers and reproducible security/query gates.
+
+### I03-B — Operations and infrastructure candidate
+
+- Add shared operations queue, encrypted database backup/verification, explicit offline same-schema restore, protected retention and key rotation.
+- RC2: flush the private SQLite snapshot through a writable non-truncating descriptor on Windows/POSIX; keep durability errors fatal and add regression coverage.
+- Add superuser-only Admin operations center, sanitized logs, readiness and system diagnostics.
+- Add guarded Linux manager, scoped Nginx/systemd/logrotate and scheduled worker/backup. Full Linux deployment, browser, concurrent load, schema-changing rollback and actual data migration remain release gates.

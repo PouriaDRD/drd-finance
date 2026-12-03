@@ -48,3 +48,8 @@ DRD_Finance_*_Results_*/
 .DS_Store
 Thumbs.db
 # Source static assets in static/ are intentionally tracked.
+
+# Encrypted operations archives and staged release metadata
+*.drdbak
+.release-manifest.json
+.switch-*

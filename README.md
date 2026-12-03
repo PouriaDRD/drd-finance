@@ -103,3 +103,7 @@ See [UI and login recovery](docs/architecture/presentation.md) for local fonts, 
 See [Legacy UI parity](docs/architecture/ui-parity.md) for the workspace, dialogs, language scoping and data transfer.
 
 See [UI polish](docs/architecture/ui-polish.md) for private workspace access, public guide and unified data transfer.
+
+## I03-B operations candidate
+
+See [Operations architecture](docs/architecture/operations.md) and [Production manager](docs/deployment/manager.md). The operations center is superuser-only. Production activation remains blocked until I03-C acceptance. No Node runtime, workflow or finance schema change is introduced.

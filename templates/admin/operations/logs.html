@@ -1,0 +1,22 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/admin/operations.css' %}">{% endblock %}
+{% block breadcrumbs %}<div class="breadcrumbs"><a href="{% url 'admin:index' %}">Home</a> › <a href="{% url 'operations:center' %}">Operations center</a> › Logs</div>{% endblock %}
+{% block content %}
+<div class="ops" dir="ltr"><section class="ops-panel">
+  <h2>Log center</h2><p>Only bounded, redacted event summaries are displayed. External log text, SQL, paths, request bodies and credentials are never returned.</p>
+  {% if error %}<p class="errornote">Invalid filter or unavailable log.</p>{% endif %}
+  <form method="get" class="ops-form">
+    <label>Source <select name="source">{% for name in sources %}<option value="{{ name }}"{% if name == source %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
+    <label>Severity <select name="level"><option value="">All</option>{% for level in levels %}<option{% if level == filters.level %} selected{% endif %}>{{ level }}</option>{% endfor %}</select></label>
+    <label>Search <input name="search" value="{{ filters.search }}" maxlength="80"></label>
+    <label>Request ID <input name="request_id" value="{{ filters.request_id }}" maxlength="36"></label>
+    <label>From <input name="since" value="{{ filters.since }}" placeholder="YYYY-MM-DD HH:MM:SS"></label>
+    <label>To <input name="until" value="{{ filters.until }}" placeholder="YYYY-MM-DD HH:MM:SS"></label>
+    <button type="submit">Filter</button>
+  </form>
+  {% if not error %}<p>{{ result.total }} matching events in the bounded current-file tail. <a href="{{ download_url }}">Download up to 500 sanitized events (JSON)</a></p>{% endif %}
+  <div class="ops-scroll"><table><thead><tr><th>Timestamp</th><th>Severity</th><th>Request ID</th><th>Event</th></tr></thead><tbody>{% for row in result.rows %}<tr><td>{{ row.timestamp }}</td><td>{{ row.level }}</td><td><code>{{ row.request_id }}</code></td><td>{{ row.event }}</td></tr>{% empty %}<tr><td colspan="4">No matching events.</td></tr>{% endfor %}</tbody></table></div>
+  <p>{% if result.has_previous %}<a href="{{ previous_url }}">Previous</a>{% endif %} {% if result.has_next %}<a href="{{ next_url }}">Next</a>{% endif %}</p>
+</section></div>
+{% endblock %}

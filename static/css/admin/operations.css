@@ -1,0 +1,17 @@
+/* Native admin color tokens support both themes without a separate UI system. */
+.ops { max-width: 1280px; }
+.ops-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.ops-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 18px 0; }
+.ops-metrics > div, .ops-panel { background: var(--body-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 14px; }
+.ops-metrics small, .ops-metrics strong { display: block; }
+.ops-metrics small { color: var(--body-quiet-color); margin-bottom: 6px; }
+.ops-metrics strong { font-size: 17px; overflow-wrap: anywhere; }
+.ops-panel { margin: 16px 0; }
+.ops-panel h2 { margin: 0 0 8px; }
+.ops-scroll { overflow-x: auto; margin: 12px 0; }
+.ops-scroll table { width: 100%; }
+.ops-scroll th, .ops-scroll td { white-space: nowrap; }
+.ops-form { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin: 12px 0; }
+.ops-form label { display: flex; flex-direction: column; gap: 5px; }
+.ops-form input, .ops-form select { min-height: 32px; }
+.ops button { cursor: pointer; }
