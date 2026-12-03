@@ -5,7 +5,7 @@
   <p>Unified Django · Persian-first · Privacy-conscious</p>
   <img alt="Python 3.13" src="https://img.shields.io/badge/Python-3.13-3776AB?style=flat-square&logo=python&logoColor=white" />
   <img alt="Django 6" src="https://img.shields.io/badge/Django-6.0-092E20?style=flat-square&logo=django" />
-  <img alt="Status: I03-C candidate" src="https://img.shields.io/badge/Status-I03--C%20candidate-2563EB?style=flat-square" />
+  <img alt="Version: 1.0.0" src="https://img.shields.io/badge/Version-1.0.0-08734F?style=flat-square" />
 </div>
 
 ---
@@ -14,7 +14,7 @@
 
 DRD Finance combines the former Next.js frontend and Django backend into one server-rendered, modular Django application. It tracks integer toman amounts, preserves user-owned financial records, and uses Solar Hijri reporting periods.
 
-> **Development milestone:** I03-C release candidate. Financial workspace, transfers, reporting, authentication and guarded operations are implemented. The stable version, main promotion and production activation require separately reviewed release evidence. Do not deploy a development candidate.
+> **Version 1.0.0:** Financial workspace, transfers, reporting, authentication and guarded operations are implemented. Source version alone does not establish a published release or production readiness. See the [release acceptance record](docs/release/v1.0.0.md) before promotion and deployment.
 
 ## Architecture
 
@@ -31,6 +31,7 @@ HTTP → Views / Forms → Services / Selectors → Repositories → Models / SQ
 | `finance` | Categories, signed transactions, aggregates, legacy migration |
 | `dashboard` | User-scoped financial presentation |
 | `core` | Shared middleware and formatting |
+| `operations` | Restricted diagnostics, backup, restore and recovery tooling |
 
 ## Local development
 
@@ -89,12 +90,12 @@ Run these checks locally and in guarded installers; this repository intentionall
 
 Development log files are created on demand under `var/logs/`. Financial records remain read-only in individual admin forms; only explicit, superuser-authorized bulk actions may mutate them.
 
-## I02 candidate
+## Financial workflows and configuration
 
 - [Security and central configuration](docs/architecture/security-configuration.md)
 - [Financial web workflows](docs/architecture/finance-web.md)
 
-After a verified local schema migration, open the dashboard to manage categories, transactions, reports and imports. Configure the admin prefix with `DRD_ADMIN_PATH`; registration remains controlled by `DRD_ALLOW_REGISTRATION`. Enable the local debug toolbar only for a trusted superuser. Production readiness is not yet accepted.
+After a verified local schema migration, open the dashboard to manage categories, transactions, reports and imports. Configure the admin prefix with `DRD_ADMIN_PATH`; registration remains controlled by `DRD_ALLOW_REGISTRATION`. Enable the local debug toolbar only for a trusted superuser. Production activation requires the separately approved deployment procedure.
 
 ## Presentation
 
@@ -104,10 +105,10 @@ See [Legacy UI parity](docs/architecture/ui-parity.md) for the workspace, dialog
 
 See [UI polish](docs/architecture/ui-polish.md) for private workspace access, public guide and unified data transfer.
 
-## I03-B operations candidate
+## Operations and infrastructure
 
-See [Operations architecture](docs/architecture/operations.md) and [Production manager](docs/deployment/manager.md). The operations center is superuser-only. Production activation remains blocked until I03-C acceptance. No Node runtime, workflow or finance schema change is introduced.
+See [Operations architecture](docs/architecture/operations.md) and [Production manager](docs/deployment/manager.md). The operations center is superuser-only. Production activation requires explicit approval, protected backups and post-activation health checks. No Node runtime, workflow or finance schema change is introduced.
 
-## I03-C release acceptance
+## v1.0.0 release acceptance
 
 See [Final release checklist](docs/release/v1.0.0.md), [Private migration and cutover](docs/migration/release-cutover.md) and [Full backups](docs/deployment/full-backup.md). The compact transaction ledger preserves existing URLs, ownership checks and confirmation flows.

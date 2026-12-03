@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.0.0]
+
+- Unified Persian-first personal finance application, exact integer-toman transactions, Solar Hijri reporting, accessible responsive workspace and green brand identity.
+- Secure authentication, owner-scoped financial workflows, bulk actions, CSV/XLSX transfer, private admin and diagnostics, encrypted backup and recovery tooling.
+- Prior I03-C RC2.1 candidate: 271 Django tests, 18 real-browser tests and 52 installer gates passed. The stable-version source is subject to a fresh run of the same gates before publication.
+- Real legacy-data reconciliation and standalone Linux rehearsal are not requested release prerequisites. Synthetic recovery and migration checks and actual deployment safety checks remain required.
+- See [release acceptance](release/v1.0.0.md) for measured coverage, remaining limitations and production acceptance scope.
+
+## Historical development milestones
+
+The candidate entries below are retained for engineering history. Their historical pending gates are superseded by the current release acceptance record where applicable.
+
 ## [Unreleased] — I01 RC1 candidate
 
 - Introduce modular Django architecture, email-based UUID accounts, session authentication and financial domain constraints.
