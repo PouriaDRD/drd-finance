@@ -21,6 +21,7 @@ class Event(StrEnum):
     TRANSACTION_UPDATED = "finance.transaction.updated"
     TRANSACTION_DELETED = "finance.transaction.deleted"
     TRANSACTIONS_IMPORTED = "finance.transactions.imported"
+    FILE_REJECTED = "security.file_rejected"
     RATE_LIMITED = "security.rate_limited"
     CSRF_REJECTED = "security.csrf_rejected"
     ACCOUNT_CREATED = "accounts.created"

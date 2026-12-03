@@ -38,6 +38,7 @@ def main():
         source = args.legacy_source.resolve() if args.legacy_source else source_root / "db.sqlite3"
         if not args.legacy_source:
             run(source_root, "migrate", "--noinput")
+            run(source_root, "migrate", "finance", "0001", "--noinput")
             run(
                 source_root,
                 "shell",

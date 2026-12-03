@@ -48,6 +48,9 @@ def _connect(path: Path, read_only: bool):
     conn = sqlite3.connect(path.absolute().as_uri() + "?mode=" + mode, uri=True, timeout=20)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys=ON")
+    conn.execute("PRAGMA trusted_schema=OFF")
+    if read_only:
+        conn.execute("PRAGMA query_only=ON")
     return conn
 
 
@@ -66,6 +69,10 @@ def _integrity(conn):
 
 def _audit(conn, period_validator=None):
     _integrity(conn)
+    if conn.execute(
+        "SELECT 1 FROM sqlite_master WHERE type IN ('view', 'trigger') LIMIT 1"
+    ).fetchone():
+        raise MigrationError("Unexpected executable legacy schema objects.")
     present = {row[0] for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     if not (ALLOWED - {"sqlite_sequence"}) <= present:
         raise MigrationError("Legacy schema is missing required tables.")
@@ -97,6 +104,8 @@ def _snapshot(source: Path):
         with closing(_connect(source, True)) as conn:
             conn.backup(snapshot)
         snapshot.execute("PRAGMA foreign_keys=ON")
+        snapshot.execute("PRAGMA trusted_schema=OFF")
+        snapshot.execute("PRAGMA query_only=ON")
         return snapshot
     except BaseException:
         snapshot.close()

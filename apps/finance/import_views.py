@@ -1,6 +1,7 @@
 """Owner-bound, short-lived preview proof for atomic financial imports."""
 
 import hashlib
+import logging
 
 from django import forms
 from django.contrib.auth.decorators import login_required
@@ -10,6 +11,8 @@ from django.db import IntegrityError
 from django.shortcuts import render
 from django.views.decorators.http import require_http_methods
 
+from apps.core.logging.events import Event, emit
+from apps.core.security.spreadsheet import SpreadsheetRejected, read_upload
 from apps.finance.services.importing import import_transactions
 from apps.finance.views import MONTHS, selected_period
 
@@ -33,13 +36,7 @@ class ImportForm(forms.Form):
 
 def fingerprint(upload):
     """Hash the actual bytes, bounded before processing, then rewind."""
-    if upload.size > 2 * 1024 * 1024:
-        raise ValidationError("File too large.")
-    sha = hashlib.sha256()
-    for chunk in upload.chunks():
-        sha.update(chunk)
-    upload.seek(0)
-    return sha.hexdigest()
+    return hashlib.sha256(read_upload(upload).data).hexdigest()
 
 
 @login_required
@@ -53,6 +50,12 @@ def import_file(request):
     result = proof = None
     if request.method == "POST" and form.is_valid():
         try:
+            if (
+                getattr(request, "drd_upload_rejected", False)
+                or set(request.FILES) != {"file"}
+                or len(request.FILES.getlist("file")) != 1
+            ):
+                raise ValidationError("Exactly one valid file is required.")
             upload = form.cleaned_data["file"]
             apply = form.cleaned_data["action"] == "apply"
             binding = {
@@ -68,7 +71,8 @@ def import_file(request):
             result = import_transactions(request.user, upload, apply=apply)
             if not apply:
                 proof = signing.dumps(binding, salt=SALT)
-        except (ValidationError, IntegrityError, signing.BadSignature):
+        except (ValidationError, IntegrityError, signing.BadSignature, SpreadsheetRejected):
+            emit(logging.getLogger("drd.security"), Event.FILE_REJECTED, logging.WARNING)
             form.add_error(
                 None, "ورود فایل موفق نبود. فایل، مالکیت، تاریخ و پیش‌نمایش معتبر را بررسی کنید."
             )

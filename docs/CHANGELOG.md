@@ -56,3 +56,7 @@ Full UI, import/export workflows, PWA/SEO and production deployment manager are 
 ### I02-G — Exact monetary inputs
 
 - Live grouped amounts, strict integer validation, shared formatting, exact spreadsheet transfer and read-only monetary audit.
+
+### I03-A — Security and performance candidate
+
+- Restricted spreadsheet validation, read-only preview, hardened exports, Argon2, Django security update, SQLite integrity triggers and reproducible security/query gates.

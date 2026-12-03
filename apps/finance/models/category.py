@@ -3,6 +3,8 @@
 import uuid
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
+from apps.core.security.spreadsheet import SpreadsheetRejected, validate_text
 from django.db import models
 
 from apps.finance.enums import FinanceType
@@ -35,6 +37,18 @@ class CategoryModel(models.Model):
                 name="finance_category_valid_type",
             ),
         ]
+
+    def clean(self):
+        """Reject unsafe control characters without filtering legitimate Persian text."""
+        for field in ("name", "description"):
+            value = getattr(self, field)
+            if value is not None:
+                try:
+                    validate_text(value)
+                except SpreadsheetRejected as exc:
+                    raise ValidationError({field: "Invalid text."}) from exc
+        if self.description and len(self.description) > 2000:
+            raise ValidationError({"description": "Description is too long."})
 
     def __str__(self) -> str:
         return self.name

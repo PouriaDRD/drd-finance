@@ -10,6 +10,16 @@ class SecurityHeadersMiddleware:
         self.get_response = get_response
 
     def __call__(self, request):
+        if request.method in {"POST", "PUT", "PATCH"}:
+            try:
+                length = int(request.META.get("CONTENT_LENGTH") or 0)
+            except (TypeError, ValueError):
+                length = -1
+            if not 0 <= length <= 3 * 1024 * 1024:
+                from apps.core.views.errors import error_response
+
+                # The shared error renderer already has a generic 400 response.
+                return error_response(request, 400)
         response = self.get_response(request)
         response.setdefault("Referrer-Policy", settings.SECURE_REFERRER_POLICY)
         response.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")

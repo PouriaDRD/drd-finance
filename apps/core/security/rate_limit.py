@@ -57,6 +57,14 @@ class RateLimitMiddleware:
         identity = client_address(request)
         try:
             allowed = consume("http", identity, cfg.rate_limit)
+            if allowed and request.user.is_authenticated:
+                path = request.path_info
+                if request.method == "POST" and path == "/panel/finance/import/":
+                    allowed = consume("file-import", str(request.user.pk), min(cfg.write_limit, 6))
+                elif request.method in {"GET", "HEAD"} and path.startswith(
+                    "/panel/finance/export/"
+                ):
+                    allowed = consume("file-export", str(request.user.pk), min(cfg.rate_limit, 20))
             if allowed and request.method == "POST":
                 if request.path in {"/auth/login/", "/" + cfg.admin_path + "login/"}:
                     allowed = consume("login", identity, cfg.login_limit)

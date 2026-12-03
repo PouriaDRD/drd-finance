@@ -12,6 +12,7 @@ from django.utils import timezone
 from apps.core.formatting import jalali
 from apps.core.money import format_amount, validate_stored_amount
 from apps.finance.enums import FinanceType
+from apps.core.security.spreadsheet import SpreadsheetRejected, validate_text
 
 
 class TransactionModel(models.Model):
@@ -44,6 +45,9 @@ class TransactionModel(models.Model):
             models.Index(fields=["user", "category"], name="fin_tx_user_category"),
             models.Index(fields=["user", "type"], name="fin_tx_user_type"),
             models.Index(fields=["user", "year", "month"], name="fin_tx_user_period"),
+            models.Index(
+                fields=["user", "year", "month", "-date", "-created_at"], name="fin_tx_period_order"
+            ),
         ]
         constraints = [
             models.CheckConstraint(
@@ -59,6 +63,13 @@ class TransactionModel(models.Model):
 
     def clean(self):
         """Reject invalid ownership, direction, amount and future dates."""
+        if self.description is not None:
+            try:
+                validate_text(self.description)
+            except SpreadsheetRejected as exc:
+                raise ValidationError({"description": "Invalid text."}) from exc
+            if len(self.description) > 2000:
+                raise ValidationError({"description": "Description is too long."})
         if not isinstance(self.date, date):
             raise ValidationError({"date": "Invalid date."})
         period = jdatetime.date.fromgregorian(date=self.date)
