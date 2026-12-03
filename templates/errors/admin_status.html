@@ -1,0 +1,23 @@
+{% load static %}
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <title>Error {{ status }} | DRD Finance</title>
+    <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
+    <link rel="stylesheet" href="{% static 'css/finance.css' %}">
+    <script src="{% static 'js/theme.js' %}" defer></script>
+  </head>
+  <body>
+    <main class="container error-page">
+      <img src="{% static 'brand/icon.svg' %}" width="48" height="48" alt="DRD Finance">
+      <p class="error-code">{{ status }}</p>
+      <h1>{{ message }}</h1>
+      {% if csrf_rejected %}<p>Reopen the sign-in page and submit the form again from the same origin.</p>{% endif %}
+      <a class="button" href="{% url 'admin:index' %}">Administration</a>
+    </main>
+  </body>
+</html>

@@ -6,6 +6,7 @@ from apps.core.formatting import jalali
 from django.db.models import Count
 
 from apps.core.admin_ui.base import ReadOnlyAdmin
+from apps.core.admin_ui.filters import DirectionFilter
 from apps.core.admin_ui.display import amount_value, badge, code_value, persian_date
 from apps.finance.models import CategoryModel, TransactionModel
 
@@ -13,10 +14,20 @@ from apps.finance.models import CategoryModel, TransactionModel
 class ReadOnlyFinanceAdmin(ReadOnlyAdmin):
     """Shared finance inspection controls."""
 
+    def get_fields(self, request, obj=None):
+        return list(
+            dict.fromkeys(
+                "direction" if name == "type" else name for name in super().get_fields(request, obj)
+            )
+        )
+
+    def get_readonly_fields(self, request, obj=None):
+        return (*super().get_readonly_fields(request, obj), "direction")
+
     @admin.display(description="Type", ordering="type")
     def direction(self, obj):
         """Display direction from persisted classification."""
-        return badge(obj.get_type_display(), "positive" if obj.type == "income" else "negative")
+        return badge(obj.type.title(), "positive" if obj.type == "income" else "negative")
 
     @admin.display(description="User", ordering="user__email")
     def owner(self, obj):
@@ -36,7 +47,7 @@ class CategoryAdmin(ReadOnlyFinanceAdmin):
         "transaction_count",
         "solar_created_at",
     )
-    list_filter = ("type", "is_archived")
+    list_filter = (DirectionFilter, "is_archived")
     list_select_related = ("user",)
     search_fields = ("name", "user__email")
 
@@ -65,7 +76,7 @@ class TransactionAdmin(ReadOnlyFinanceAdmin):
     """Show signed amounts, canonical dates and related data efficiently."""
 
     list_display = ("solar_date", "date", "formatted_amount", "direction", "category", "owner")
-    list_filter = ("year", "month", "type")
+    list_filter = ("year", "month", DirectionFilter)
     list_select_related = ("category", "user")
     search_fields = ("description", "category__name", "user__email")
     ordering = ("-date", "-created_at")

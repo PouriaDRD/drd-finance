@@ -1,12 +1,37 @@
-"""Foundation dashboard backed by the canonical reporting selector."""
+"""Owner-scoped dashboard with recent transactions and account activity."""
 
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
-
-from apps.finance.selectors.reporting import period_summary
+from django.views.decorators.http import require_safe
+from apps.authentication.models import LoginHistoryModel
+from apps.finance.models import CategoryModel
+from apps.finance.repositories.transaction import owned_transactions
+from apps.finance.selectors.reporting import grouped_summary, period_summary
+from apps.finance.views import MONTHS, selected_period
 
 
 @login_required
+@require_safe
 def dashboard(request):
-    """Show a minimal all-time financial summary for the current user."""
-    return render(request, "dashboard/index.html", {"summary": period_summary(request.user)})
+    """Use bounded queries and no synthetic financial values."""
+    user = request.user
+    year, _ = selected_period(request)
+    grouped = {row["month"]: row for row in grouped_summary(user, year=year)}
+    trend = [
+        {"label": label, **grouped.get(i, {"income": 0, "expense": 0})}
+        for i, label in enumerate(MONTHS, 1)
+    ]
+    scale = max([1, *(max(row["income"], row["expense"]) for row in trend)])
+    return render(
+        request,
+        "dashboard/index.html",
+        {
+            "summary": period_summary(user),
+            "trend": trend,
+            "scale": scale,
+            "trend_year": year,
+            "recent": owned_transactions(user)[:6],
+            "history": LoginHistoryModel.objects.filter(user=user).order_by("-created_at")[:5],
+            "category_count": CategoryModel.objects.filter(user=user, is_archived=False).count(),
+        },
+    )

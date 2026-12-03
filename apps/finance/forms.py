@@ -21,10 +21,22 @@ class CategoryForm(forms.Form):
     is_archived = forms.BooleanField(label="آرشیو", required=False)
 
 
+class CategorySelect(forms.Select):
+    """Expose only the type of the already owner-scoped choice for display."""
+
+    def create_option(self, name, value, label, selected, index, subindex=None, attrs=None):
+        option = super().create_option(name, value, label, selected, index, subindex, attrs)
+        if getattr(value, "instance", None) is not None:
+            option["attrs"]["data-kind"] = value.instance.type
+        return option
+
+
 class TransactionForm(forms.Form):
     """Accept normalized integer tomans and a Solar Hijri calendar date."""
 
-    category = forms.ModelChoiceField(label="دسته‌بندی", queryset=CategoryModel.objects.none())
+    category = forms.ModelChoiceField(
+        label="دسته‌بندی", queryset=CategoryModel.objects.none(), widget=CategorySelect
+    )
     amount = forms.CharField(
         label="مبلغ (تومان)",
         max_length=30,

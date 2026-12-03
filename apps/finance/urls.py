@@ -3,7 +3,7 @@
 from django.urls import path
 
 from . import views
-from .exports import export_month
+from .exports import export_center, export_month, export_template
 from .import_views import import_file
 
 urlpatterns = [
@@ -16,5 +16,7 @@ urlpatterns = [
     path("transactions/<uuid:pk>/delete/", views.transaction_delete, name="transaction_delete"),
     path("import/", import_file, name="import_file"),
     path("reports/", views.reports, name="reports"),
+    path("export/", export_center, name="export_center"),
+    path("export/template/", export_template, name="export_template"),
     path("export/<str:kind>/", export_month, name="export_month"),
 ]

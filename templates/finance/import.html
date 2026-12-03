@@ -1,20 +1,20 @@
 {% extends "base.html" %}
+{% load finance_format %}
 {% block title %}ورود اطلاعات | DRD Finance{% endblock %}
 {% block content %}
-  <section class="panel form-panel">
-    <h1>{% include "components/icon.html" with icon="upload" only %} ورود اطلاعات مالی</h1>
-    <p>ابتدا فایل را پیش‌نمایش کنید؛ برای ثبت نهایی همان فایل را دوباره انتخاب کنید.</p>
-    <p class="muted">فایل‌های خروجی DRD Finance و قالب قدیمی پشتیبانی‌شده؛ حداکثر ۱۰۰۰ ردیف و ۲ مگابایت.</p>
-    <form method="post" enctype="multipart/form-data" class="finance-form">
-      {% csrf_token %}
-      {{ form.as_p }}
-      <button type="submit">{% include "components/icon.html" with icon="arrow" only %} ادامه</button>
-    </form>
-    {% if result %}
-      <div class="notice" role="status">
-        {% if result.applied %}ثبت شد{% else %}پیش‌نمایش؛ هیچ داده‌ای ثبت نشد{% endif %}
-        · جدید: {{ result.created }} · بدون تغییر: {{ result.skipped }}
-      </div>
-    {% endif %}
-  </section>
+  <div class="page-heading"><div><h1>{% include "components/icon.html" with icon="upload" only %} ورود اطلاعات مالی</h1><p class="muted">انتقال تراکنش‌ها از فایل‌های Excel و CSV</p></div><a class="button secondary" href="{% url 'export_center' %}">{% include "components/icon.html" with icon="download" only %} خروجی اطلاعات</a></div>
+  <div class="transfer-grid">
+    <section class="panel"><div class="transfer-steps"><strong>۱. انتخاب فایل</strong><span>۲. پیش‌نمایش</span><span>۳. ثبت نهایی</span></div>
+      {{ form.non_field_errors }}{{ form.action.errors }}{{ form.proof.errors }}{{ form.file.errors }}
+      {% if result %}<div class="notice" role="status">{% if result.applied %}ثبت موفق{% else %}پیش‌نمایش موفق؛ هیچ داده‌ای ثبت نشد{% endif %} · جدید: {{ result.created }} · بدون تغییر: {{ result.skipped }}</div>{% endif %}
+      {% if result.preview %}<div class="table-wrap"><table><thead><tr><th>تاریخ</th><th>دسته‌بندی</th><th>مبلغ</th><th>وضعیت</th></tr></thead><tbody>{% for row in result.preview %}<tr><td>{{ row.date|jalali }}</td><td>{{ row.category|default:"—" }}</td><td class="{{ row.type }}">{{ row.amount|toman }}</td><td>{% if row.duplicate %}تکراری{% else %}جدید{% endif %}</td></tr>{% endfor %}</tbody></table><p class="muted">حداکثر ۲۰ ردیف نخست نمایش داده می‌شود.</p></div>{% endif %}
+      <form method="post" enctype="multipart/form-data" class="finance-form">
+        {% csrf_token %}
+        <label class="drop-zone" data-drop-zone>{% include "components/icon.html" with icon="upload" only %}<strong>{% if proof %}همان فایل بررسی‌شده را مجدداً انتخاب کنید{% else %}فایل را اینجا رها کنید{% endif %}</strong><span class="muted">یا از انتخابگر فایل استفاده کنید</span>{{ form.file }}<span data-file-name aria-live="polite">فایلی انتخاب نشده است</span></label>
+        <input type="hidden" name="proof" value="{{ proof|default:'' }}">
+        <div class="form-actions"><button name="action" value="preview" type="submit">{% include "components/icon.html" with icon="search" only %} بررسی فایل</button>{% if proof %}<button name="action" value="apply" type="submit">{% include "components/icon.html" with icon="check" only %} ثبت نهایی</button>{% endif %}</div>
+      </form>
+    </section>
+    <aside class="panel"><h2>راهنمای ورود</h2><p class="muted">حداکثر ۱۰۰۰ ردیف و ۲ مگابایت. فرمت استاندارد خروجی DRD Finance و قالب قدیمی پشتیبانی می‌شوند.</p><p>پیش‌نمایش ۱۵ دقیقه معتبر است و ثبت فقط برای همان فایل امکان دارد.</p><a href="{% url 'export_template' %}" class="button secondary">دانلود قالب CSV</a></aside>
+  </div>
 {% endblock %}

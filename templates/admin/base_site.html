@@ -12,7 +12,8 @@
 
 {% block extrahead %}
   {{ block.super }}
-  {% include "components/metadata.html" %}
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <link rel="icon" href="{% static 'brand/favicon.ico' %}">
 {% endblock %}
 
 {% block branding %}
@@ -26,3 +27,5 @@
     {% include "admin/color_theme_toggle.html" %}
   {% endif %}
 {% endblock %}
+
+{% block footer %}<div id="footer" class="drd-admin-footer">DRD Finance · v{{ app_version }}</div>{% endblock %}

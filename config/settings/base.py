@@ -31,6 +31,7 @@ INSTALLED_APPS = [
     "apps.dashboard",
 ]
 MIDDLEWARE = [
+    "apps.core.presentation.DiagnosticsLanguageMiddleware",
     "apps.core.logging.middleware.RequestIdMiddleware",
     "apps.core.logging.http.HttpRequestLoggingMiddleware",
     "apps.core.security.headers.SecurityHeadersMiddleware",
@@ -45,6 +46,7 @@ MIDDLEWARE = [
     "apps.core.security.rate_limit.RateLimitMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "apps.core.presentation.InterfaceLanguageMiddleware",
 ]
 ROOT_URLCONF = "config.urls"
 TEMPLATES = [
@@ -58,6 +60,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "apps.core.seo.metadata",
+                "apps.core.presentation.version_context",
             ]
         },
     }

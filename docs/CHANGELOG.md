@@ -30,3 +30,9 @@ Full UI, import/export workflows, PWA/SEO and production deployment manager are 
 - Redesign the public landing page and add a reusable SVG icon component and local Vazir FD typography.
 - Restrict service worker navigation fallback to the public root; preserve native admin behavior.
 - Add actual CSRF-enforced admin login and privacy regression tests.
+
+## [Unreleased] — I02 UI parity
+
+- Compact responsive sidebar, theme toggle, dashboard and shared dialogs.
+- Independent English administration/diagnostics and central version display.
+- Category-driven direction preview; secure import preview proof; month/year/all CSV and XLSX export.

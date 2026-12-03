@@ -1,10 +1,7 @@
-/* Override Django's native font family without replacing native admin controls. */
-:root {
-  --font-family-primary: var(--drd-font);
-}
-
-body, input, select, textarea, button, .button, .submit-row input {
-  font-family: var(--drd-font);
-}
-
-.drd-admin-brand small { font-weight: 400; }
+/* The operations interface uses English labels and native LTR layout. */
+html, body { direction: ltr; }
+body, input, textarea, select, button { font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif; font-size: 13px; }
+#header { min-height: 48px; padding: 8px 20px; box-sizing: border-box; }
+#site-name { font-size: 17px; }
+#user-tools { font-size: 11px; }
+.drd-admin-footer { text-align: center; color: var(--body-quiet-color); padding: 12px; font-size: 11px; }

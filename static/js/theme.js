@@ -1,33 +1,24 @@
-/* Apply theme before styles load; persist only a non-sensitive preference. */
+/* Store only the presentation preference; respect the initial system theme. */
 (() => {
-  const allowed = new Set(["system", "light", "dark"]);
+  const media = window.matchMedia("(prefers-color-scheme: dark)");
   let theme = "system";
-
-  try {
-    const saved = localStorage.getItem("drd-theme");
-    if (allowed.has(saved)) {
-      theme = saved;
-    }
-  } catch {
-    /* Storage may be disabled. */
-  }
-
-  document.documentElement.dataset.theme = theme;
-
-  document.addEventListener("DOMContentLoaded", () => {
-    const select = document.getElementById("theme");
-    if (!select) return;
-
-    select.value = theme;
-    select.addEventListener("change", () => {
-      if (!allowed.has(select.value)) return;
-
-      document.documentElement.dataset.theme = select.value;
-      try {
-        localStorage.setItem("drd-theme", select.value);
-      } catch {
-        /* Optional persistence. */
-      }
+  try { const saved = localStorage.getItem("drd-theme"); if (["system", "light", "dark"].includes(saved)) theme = saved; } catch { /* Optional storage. */ }
+  const apply = () => {
+    document.documentElement.dataset.theme = theme;
+    document.querySelectorAll("[data-theme-toggle]").forEach((button) => {
+      const dark = theme === "dark" || (theme === "system" && media.matches);
+      button.setAttribute("aria-pressed", String(dark));
+      button.dataset.dark = String(dark);
     });
+  };
+  apply();
+  document.addEventListener("DOMContentLoaded", () => {
+    apply();
+    document.querySelectorAll("[data-theme-toggle]").forEach((button) => button.addEventListener("click", () => {
+      theme = button.dataset.dark === "true" ? "light" : "dark";
+      try { localStorage.setItem("drd-theme", theme); } catch { /* Optional storage. */ }
+      apply();
+    }));
   });
+  media.addEventListener("change", apply);
 })();

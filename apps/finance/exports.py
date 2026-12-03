@@ -5,6 +5,7 @@ from io import BytesIO
 
 from django.contrib.auth.decorators import login_required
 from django.http import Http404, HttpResponse
+from django.shortcuts import render
 from django.views.decorators.http import require_safe
 from openpyxl import Workbook
 
@@ -24,9 +25,14 @@ def safe_cell(value):
     )
 
 
-def export_rows(user, year, month):
+def export_rows(user, year, month, *, scope="month"):
     """Keep exact integer tomans, stable identifiers and authoritative dates."""
-    for row in owned_transactions(user).filter(year=year, month=month).iterator(chunk_size=500):
+    rows = owned_transactions(user)
+    if scope == "month":
+        rows = rows.filter(year=year, month=month)
+    elif scope == "year":
+        rows = rows.filter(year=year)
+    for row in rows.iterator(chunk_size=500):
         yield [
             str(row.pk),
             row.date.isoformat(),
@@ -41,20 +47,23 @@ def export_rows(user, year, month):
 @login_required
 @require_safe
 def export_month(request, kind):
-    """Download only the selected account's selected monthly transactions."""
+    """Download only the selected account and requested period."""
     year, month = selected_period(request)
+    scope = request.GET.get("scope", "month")
+    if scope not in {"month", "year", "all"}:
+        raise Http404
     headers = ["id", "date", "persian_date", "type", "category", "amount_toman", "description"]
     if kind == "csv":
         response = HttpResponse(content_type="text/csv; charset=utf-8")
         response.write("\ufeff")
         writer = csv.writer(response)
         writer.writerow(headers)
-        writer.writerows(export_rows(request.user, year, month))
+        writer.writerows(export_rows(request.user, year, month, scope=scope))
     elif kind == "xlsx":
         book = Workbook(write_only=True)
         sheet = book.create_sheet("Transactions")
         sheet.append(headers)
-        for row in export_rows(request.user, year, month):
+        for row in export_rows(request.user, year, month, scope=scope):
             # Excel only guarantees 15 significant decimal digits; preserve larger integers as text.
             if abs(row[5]) >= 10**15:
                 row[5] = str(row[5])
@@ -67,5 +76,33 @@ def export_month(request, kind):
         )
     else:
         raise Http404
-    response["Content-Disposition"] = f'attachment; filename="finance-{year}-{month:02d}.{kind}"'
+    suffix = f"{year}-{month:02d}" if scope == "month" else str(year) if scope == "year" else "all"
+    response["Content-Disposition"] = f'attachment; filename="finance-{suffix}.{kind}"'
+    return response
+
+
+@login_required
+@require_safe
+def export_center(request):
+    """Display owner-only export controls using the existing period contract."""
+    from apps.finance.views import MONTHS
+
+    year, month = selected_period(request)
+    return render(
+        request,
+        "finance/export.html",
+        {"year": year, "month": month, "months": enumerate(MONTHS, 1)},
+    )
+
+
+@login_required
+@require_safe
+def export_template(request):
+    """Return a blank UTF-8 CSV using the same canonical import header."""
+    from apps.finance.services.importing import HEADERS
+
+    response = HttpResponse(content_type="text/csv; charset=utf-8")
+    response.write("\ufeff")
+    csv.writer(response).writerow(HEADERS)
+    response["Content-Disposition"] = 'attachment; filename="finance-template.csv"'
     return response

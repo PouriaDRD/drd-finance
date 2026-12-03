@@ -1,15 +1,17 @@
 {% extends "base.html" %}
-{% block title %}داشبورد | DRD Finance{% endblock %}
+{% load finance_format l10n %}
+{% block title %}داشبورد مالی | DRD Finance{% endblock %}
 {% block content %}
-  <div class="page-heading">
-    <div><h1>{% include "components/icon.html" with icon="dashboard" only %} داشبورد مالی</h1><p class="muted">خلاصه کل تراکنش‌های ثبت‌شده</p></div>
-    <a class="button" href="{% url 'transaction_new' %}">{% include "components/icon.html" with icon="plus" only %} تراکنش جدید</a>
-  </div>
+  <div class="page-heading"><div><h1>داشبورد مالی</h1><p class="muted">خوش آمدید، {{ user.name|default:"نمای کلی حساب شما" }}</p></div><a class="button" data-modal href="{% url 'transaction_new' %}">{% include "components/icon.html" with icon="plus" only %} تراکنش جدید</a></div>
   {% include "components/metrics.html" %}
-  <section class="panel">
-    <h2>دسترسی سریع</h2>
-    <p>{{ summary.count }} تراکنش ثبت‌شده</p>
-    <a class="button secondary" href="{% url 'categories' %}">مدیریت دسته‌بندی‌ها</a>
-    <a class="button secondary" href="{% url 'reports' %}">گزارش مالی</a>
-  </section>
+  <section class="panel"><div class="section-heading"><h2>روند مالی سال {{ trend_year }}</h2><a href="{% url 'reports' %}?period=year&amp;year={{ trend_year|unlocalize }}">گزارش سالانه</a></div><div class="trend-legend"><span class="income">● درآمد</span><span class="expense">● هزینه</span></div>{% for row in trend %}<div class="chart-row"><span>{{ row.label }}</span><meter min="0" max="{{ scale|unlocalize }}" value="{{ row.income|unlocalize }}" aria-label="درآمد {{ row.label }}" title="{{ row.income|toman }}"></meter><meter class="expense-meter" min="0" max="{{ scale|unlocalize }}" value="{{ row.expense|unlocalize }}" aria-label="هزینه {{ row.label }}" title="{{ row.expense|toman }}"></meter></div>{% endfor %}</section>
+  <div class="dashboard-grid">
+    <section class="panel"><div class="section-heading"><h2>آخرین تراکنش‌ها</h2><a href="{% url 'transactions' %}">مشاهده همه</a></div>
+      <div class="table-wrap"><table><thead><tr><th>دسته‌بندی</th><th>تاریخ</th><th>مبلغ</th></tr></thead><tbody>
+      {% for row in recent %}<tr><td>{{ row.category|default:"بدون دسته‌بندی" }}</td><td><bdi>{{ row.date|jalali }}</bdi></td><td class="{{ row.type }}"><bdi>{{ row.amount|toman }}</bdi></td></tr>{% empty %}<tr><td colspan="3" class="empty-state">هنوز تراکنشی ثبت نشده است.</td></tr>{% endfor %}
+      </tbody></table></div>
+    </section>
+    <section class="panel"><h2>دسترسی سریع</h2><p class="muted">{{ category_count }} دسته‌بندی فعال · {{ summary.count }} تراکنش</p><div class="quick-links"><a data-modal class="button secondary" href="{% url 'category_new' %}">{% include "components/icon.html" with icon="layers" only %} دسته‌بندی جدید</a><a class="button secondary" href="{% url 'reports' %}">{% include "components/icon.html" with icon="chart" only %} گزارش مالی</a><a class="button secondary" href="{% url 'import_file' %}">{% include "components/icon.html" with icon="upload" only %} ورود اطلاعات</a><a class="button secondary" href="{% url 'export_center' %}">{% include "components/icon.html" with icon="download" only %} خروجی اطلاعات</a></div></section>
+  </div>
+  <section class="panel"><div class="section-heading"><h2>آخرین فعالیت‌های ورود</h2><a href="{% url 'profile' %}">حساب کاربری</a></div><div class="table-wrap"><table><thead><tr><th>تاریخ</th><th>مرورگر</th><th>وضعیت</th></tr></thead><tbody>{% for row in history %}<tr><td>{{ row.created_at|jalali }}</td><td>{{ row.browser|default:"—" }}</td><td>{% if row.is_successful %}موفق{% else %}ناموفق{% endif %}</td></tr>{% empty %}<tr><td colspan="3" class="empty-state">سابقه‌ای وجود ندارد.</td></tr>{% endfor %}</tbody></table></div></section>
 {% endblock %}

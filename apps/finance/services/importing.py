@@ -132,6 +132,7 @@ def import_transactions(user, upload, *, apply: bool) -> dict:
         if not legacy and headers != HEADERS:
             raise ValidationError("ستون‌های فایل با فرمت خروجی سازگار نیستند.")
         created = skipped = 0
+        preview = []
         for index, values in enumerate(rows, 1):
             if not any(value is not None and value != "" for value in values):
                 continue
@@ -139,6 +140,16 @@ def import_transactions(user, upload, *, apply: bool) -> dict:
                 raise ValidationError("تعداد ردیف‌ها بیش از حد مجاز است.")
             pk, day, kind, name, amount, description = _record(values, legacy, user)
             existing = TransactionModel.objects.filter(pk=pk).select_related("category").first()
+            if not apply and len(preview) < 20:
+                preview.append(
+                    {
+                        "date": day,
+                        "category": name,
+                        "amount": amount,
+                        "type": kind,
+                        "duplicate": existing is not None,
+                    }
+                )
             if existing:
                 if (
                     existing.user_id != user.pk
@@ -170,7 +181,7 @@ def import_transactions(user, upload, *, apply: bool) -> dict:
             transaction.set_rollback(True)
         elif created:
             audit_on_commit(Event.TRANSACTIONS_IMPORTED)
-        return {"created": created, "skipped": skipped, "applied": apply}
+        return {"created": created, "skipped": skipped, "applied": apply, "preview": preview}
     except (
         ValueError,
         TypeError,

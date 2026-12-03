@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load l10n %}
+{% block title %}خروجی اطلاعات | DRD Finance{% endblock %}
+{% block content %}
+  <div class="page-heading"><div><h1>{% include "components/icon.html" with icon="download" only %} خروجی اطلاعات</h1><p class="muted">دریافت فایل تراکنش‌های حساب خودتان</p></div><a class="button secondary" href="{% url 'import_file' %}">ورود اطلاعات</a></div>
+  <section class="panel form-panel">
+    <h2>انتخاب دوره و فرمت</h2>
+    <form method="get" class="finance-form">
+      <p><label for="scope">دوره خروجی</label><select name="scope" id="scope"><option value="month">ماه انتخاب‌شده</option><option value="year">سال انتخاب‌شده</option><option value="all">تمام تراکنش‌ها</option></select></p>
+      <p><label for="export-year">سال شمسی</label><input id="export-year" name="year" value="{{ year|unlocalize }}" inputmode="numeric" maxlength="4" required></p>
+      <p><label for="export-month">ماه</label><select id="export-month" name="month">{% for number, label in months %}<option value="{{ number|unlocalize }}" {% if number == month %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></p>
+      <div class="form-actions"><button type="submit" formaction="{% url 'export_month' 'xlsx' %}">{% include "components/icon.html" with icon="download" only %} Excel</button><button type="submit" class="secondary" formaction="{% url 'export_month' 'csv' %}">CSV</button></div>
+    </form>
+    <p class="muted">برای دوره سالانه ماه نادیده گرفته می‌شود. در حالت همه تراکنش‌ها، سال و ماه نادیده گرفته می‌شوند. فایل خروجی شامل اطلاعات خصوصی حساب شماست.</p>
+  </section>
+{% endblock %}

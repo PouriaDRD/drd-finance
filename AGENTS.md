@@ -70,3 +70,7 @@
 - Use self-hosted Vazir FD and the shared SVG sprite; preserve readable RTL layout and native admin controls.
 - Keep same-origin referrer policy with CSRF enabled. Never allow null origins or disable CSRF to fix login.
 - Do not expose raw CSRF reasons or credentials. Verify browser form submission and private PWA boundaries.
+
+## UI parity contract
+
+- Keep admin and debug tooling English/LTR, user surfaces Persian/RTL. Use native accessible dialogs with full-page fallback. Use the existing owner-scoped transaction services; direction comes only from category. Bind import approval to previewed bytes and user. Display the package metadata version.

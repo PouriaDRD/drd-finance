@@ -5,7 +5,9 @@ const normalizeDigits = (text) => text.replace(/[۰-۹٠-٩]/g, (digit) => {
   return String(point >= 0x06f0 ? point - 0x06f0 : point - 0x0660);
 });
 
-document.querySelectorAll("[data-money]").forEach((input) => {
+function enhanceFinance(root = document) {
+root.querySelectorAll("[data-money]:not([data-enhanced])").forEach((input) => {
+  input.dataset.enhanced = "true";
   const format = () => {
     const text = normalizeDigits(input.value).replace(/٬/g, ",");
     const normalized = text.replace(/,/g, "");
@@ -20,7 +22,8 @@ document.querySelectorAll("[data-money]").forEach((input) => {
 // Progressive enhancement: three keyboard-accessible Persian date selectors.
 // The Django parser remains authoritative for leap years and valid dates.
 const months = ["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"];
-document.querySelectorAll("[data-jalali]").forEach((input) => {
+root.querySelectorAll("[data-jalali]:not([data-enhanced])").forEach((input) => {
+  input.dataset.enhanced = "true";
   const current = new Intl.DateTimeFormat("en-US-u-ca-persian", {
     year: "numeric", month: "numeric", day: "numeric", timeZone: "Asia/Tehran"
   }).formatToParts(new Date());
@@ -60,3 +63,19 @@ document.querySelectorAll("[data-jalali]").forEach((input) => {
   input.after(wrapper);
   sync();
 });
+
+  root.querySelectorAll("select[name=category]:not([data-kind-bound])").forEach((select) => {
+    select.dataset.kindBound = "true";
+    const hint = select.form?.querySelector("[data-transaction-kind]");
+    if (!hint) return;
+    const update = () => {
+      const kind = select.selectedOptions[0]?.dataset.kind;
+      hint.classList.toggle("income", kind === "income");
+      hint.classList.toggle("expense", kind === "expense");
+      hint.textContent = kind === "income" ? "درآمد · مبلغ مثبت ثبت می‌شود" : kind === "expense" ? "هزینه · مبلغ منفی ثبت می‌شود" : "نوع تراکنش از دسته‌بندی انتخاب‌شده تعیین می‌شود.";
+    };
+    select.addEventListener("change", update); update();
+  });
+}
+window.drdEnhanceFinance = enhanceFinance;
+enhanceFinance();

@@ -1,12 +1,13 @@
 {% extends "base.html" %}
 {% block title %}{{ heading }} | DRD Finance{% endblock %}
 {% block content %}
-  <section class="panel form-panel">
+  <section class="panel form-panel" data-modal-content>
     <a class="muted" href="{% url back %}">{% include "components/icon.html" with icon="arrow" only %} بازگشت</a>
     <h1>{% include "components/icon.html" with icon="edit" only %} {{ heading }}</h1>
-    <form method="post" class="finance-form">
+    <form method="post" data-modal-form class="finance-form">
       {% csrf_token %}
       {{ form.as_p }}
+      {% if form.category %}<p class="type-hint" data-transaction-kind role="status">نوع تراکنش از دسته‌بندی انتخاب‌شده تعیین می‌شود.</p>{% endif %}
       <button type="submit">{% include "components/icon.html" with icon="check" only %} ذخیره</button>
     </form>
   </section>

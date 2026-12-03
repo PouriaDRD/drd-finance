@@ -22,16 +22,35 @@ MESSAGES = {
 
 def error_response(request, status: int, *, csrf_rejected: bool = False):
     """Use a generic template with no exception details or personal context."""
+    english = bool(
+        request
+        and request.path_info.startswith(("/" + settings.APP_CONFIG.admin_path, "/__debug__/"))
+    )
+    english_messages = {
+        400: "Invalid request.",
+        401: "Authentication required.",
+        403: "Access denied.",
+        404: "Page not found.",
+        429: "Too many requests. Try again later.",
+        500: "Internal server error.",
+        503: "Service temporarily unavailable.",
+    }
     context = {
         "status": status,
         "csrf_rejected": csrf_rejected,
-        "message": MESSAGES[status],
+        "message": english_messages[status] if english else MESSAGES[status],
         "seo": {
             "public": False,
             "image": settings.APP_CONFIG.public_origin + static("brand/og.png"),
         },
     }
-    response = render(None, "errors/status.html", context, status=status)
+    response = render(
+        None,
+        "errors/admin_status.html" if english else "errors/status.html",
+        context,
+        status=status,
+    )
+    response["Content-Language"] = "en" if english else "fa"
     add_never_cache_headers(response)
     response["X-Robots-Tag"] = "noindex, nofollow, noarchive"
     return response

@@ -7,7 +7,7 @@
     <p><bdi>{{ user.email }}</bdi></p>
     <p>نام: {{ user.name|default:"—" }}</p>
     <p>تاریخ عضویت: {{ user.created_at|jalali }}</p>
-    <a class="button secondary" href="{% url 'password_change' %}">{% include "components/icon.html" with icon="lock" only %} تغییر رمز عبور</a>
+    <a class="button secondary" data-modal href="{% url 'password_change' %}">{% include "components/icon.html" with icon="lock" only %} تغییر رمز عبور</a>
   </section>
   <section class="panel table-wrap">
     <h2>تاریخچه ورود</h2>
