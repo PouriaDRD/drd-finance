@@ -74,3 +74,7 @@
 ## UI parity contract
 
 - Keep admin and debug tooling English/LTR, user surfaces Persian/RTL. Use native accessible dialogs with full-page fallback. Use the existing owner-scoped transaction services; direction comes only from category. Bind import approval to previewed bytes and user. Display the package metadata version.
+
+## Workspace polish contract
+
+- Keep public pages independent of the private sidebar. Authorize admin paths before rendering; use public login for staff. Keep one transfer UI and accessible compact native controls.

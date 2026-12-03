@@ -16,18 +16,19 @@
     <link rel="stylesheet" href="{% static 'css/typography.css' %}">
     <link rel="stylesheet" href="{% static 'css/home.css' %}">
     <link rel="stylesheet" href="{% static 'css/panel.css' %}">
+    <link rel="stylesheet" href="{% static 'css/controls.css' %}">
     {% block extrahead %}{% endblock %}
     <script src="{% static 'js/finance.js' %}" defer></script>
     <script src="{% static 'js/pwa.js' %}" defer></script>
     <script src="{% static 'js/panel.js' %}" defer></script>
   </head>
-  <body class="{% if user.is_authenticated %}authenticated{% endif %}">
+  <body class="{% if panel_workspace %}authenticated{% endif %}">
     <div class="workspace">
-      {% if user.is_authenticated %}{% include "components/sidebar.html" %}{% endif %}
+      {% if panel_workspace %}{% include "components/sidebar.html" %}{% endif %}
       <div class="workspace-main">
         <header class="topbar compact-header">
           <div class="header-start">
-            {% if user.is_authenticated %}
+            {% if panel_workspace %}
               <button type="button" class="icon-button" data-sidebar-toggle aria-label="تغییر وضعیت منو" aria-controls="panel-sidebar" aria-expanded="true">{% include "components/icon.html" with icon="menu" only %}</button>
               <span class="header-caption">پنل کاربری</span>
             {% else %}
@@ -36,10 +37,11 @@
           </div>
           <nav aria-label="تنظیمات" class="header-actions">
             <button type="button" class="icon-button theme-toggle" data-theme-toggle aria-label="تغییر پوسته" title="تغییر پوسته"><span class="theme-sun">{% include "components/icon.html" with icon="theme" only %}</span><span class="theme-moon">{% include "components/icon.html" with icon="moon" only %}</span></button>
-            {% if user.is_authenticated %}
+            {% if panel_workspace %}
               <a class="icon-button" href="{% url 'profile' %}" aria-label="حساب کاربری" title="حساب کاربری">{% include "components/icon.html" with icon="user" only %}</a>
             {% else %}
-              <a class="button secondary" href="{% url 'login' %}">{% include "components/icon.html" with icon="login" only %} ورود</a>
+              <a class="button secondary" href="{% url 'guide' %}">راهنما</a>
+              {% if user.is_authenticated %}<a class="button secondary" href="{% url 'dashboard' %}">داشبورد</a>{% else %}<a class="button secondary" href="{% url 'login' %}">{% include "components/icon.html" with icon="login" only %} ورود</a>{% endif %}
             {% endif %}
           </nav>
         </header>
@@ -47,10 +49,10 @@
           {% for message in messages %}<p role="status" class="notice">{{ message }}</p>{% endfor %}
           {% block content %}{% endblock %}
         </main>
-        {% if not user.is_authenticated %}<footer class="footer site-footer"><a class="brand" href="{% url 'home' %}">DRD Finance</a><span>مدیریت مالی شخصی · <bdi>v{{ app_version }}</bdi></span><a href="{% url 'home' %}">خانه</a></footer>{% endif %}
+        {% if not panel_workspace %}<footer class="footer site-footer"><a class="brand" href="{% url 'home' %}">DRD Finance</a><span>مدیریت مالی شخصی · <bdi>v{{ app_version }}</bdi></span><nav><a href="{% url 'home' %}">خانه</a><a href="{% url 'guide' %}">راهنما</a></nav></footer>{% endif %}
       </div>
     </div>
-    {% if user.is_authenticated %}
+    {% if panel_workspace %}
       <button type="button" class="sidebar-overlay" data-sidebar-close aria-label="بستن منو" hidden></button>
       <dialog id="action-dialog" class="action-dialog" aria-labelledby="dialog-title">
         <header class="dialog-head"><h2 id="dialog-title">عملیات</h2><button class="icon-button" type="button" data-dialog-close aria-label="بستن">{% include "components/icon.html" with icon="close" only %}</button></header>

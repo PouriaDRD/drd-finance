@@ -95,6 +95,22 @@
     if (logout && typeof logout.showModal === "function") { event.preventDefault(); logout.showModal(); }
   }));
   logout?.querySelector("[data-logout-close]")?.addEventListener("click", () => logout.close());
+  // Only an actual backdrop gesture dismisses a modal, never a click in its padding.
+  document.querySelectorAll("dialog").forEach((modal) => {
+    let beganOutside = false;
+    const outside = (event) => {
+      const rect = modal.getBoundingClientRect();
+      return event.target === modal && (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom);
+    };
+    modal.addEventListener("pointerdown", (event) => { beganOutside = outside(event); });
+    modal.addEventListener("pointercancel", () => { beganOutside = false; });
+    modal.addEventListener("click", (event) => {
+      const dismiss = beganOutside && outside(event);
+      beganOutside = false;
+      if (dismiss && modal.open && !modal.querySelector('form[data-busy="true"]')) modal.close();
+    });
+    modal.addEventListener("close", () => { beganOutside = false; });
+  });
   const zone = document.querySelector("[data-drop-zone]");
   if (zone) {
     const input = zone.querySelector("input[type=file]");

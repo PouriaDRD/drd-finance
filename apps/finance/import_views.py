@@ -11,6 +11,7 @@ from django.shortcuts import render
 from django.views.decorators.http import require_http_methods
 
 from apps.finance.services.importing import import_transactions
+from apps.finance.views import MONTHS, selected_period
 
 SALT = "drd.finance.import-preview.v1"
 
@@ -71,4 +72,16 @@ def import_file(request):
             form.add_error(
                 None, "ورود فایل موفق نبود. فایل، مالکیت، تاریخ و پیش‌نمایش معتبر را بررسی کنید."
             )
-    return render(request, "finance/import.html", {"form": form, "result": result, "proof": proof})
+    year, month = selected_period(request)
+    return render(
+        request,
+        "finance/import.html",
+        {
+            "form": form,
+            "result": result,
+            "proof": proof,
+            "year": year,
+            "month": month,
+            "months": enumerate(MONTHS, 1),
+        },
+    )

@@ -10,11 +10,11 @@
     <a href="{% url 'categories' %}" title="دسته‌بندی‌ها" {% if route == 'categories' or route == 'category_new' or route == 'category_edit' %}aria-current="page"{% endif %}>{% include "components/icon.html" with icon="layers" only %}<span class="sidebar-text">دسته‌بندی‌ها</span></a>
     <a href="{% url 'reports' %}" title="گزارش‌ها" {% if route == 'reports' %}aria-current="page"{% endif %}>{% include "components/icon.html" with icon="chart" only %}<span class="sidebar-text">گزارش‌ها</span></a>
     <span class="sidebar-section sidebar-text">مدیریت اطلاعات</span>
-    <a href="{% url 'import_file' %}" title="ورود اطلاعات" {% if route == 'import_file' %}aria-current="page"{% endif %}>{% include "components/icon.html" with icon="upload" only %}<span class="sidebar-text">ورود اطلاعات</span></a>
-    <a href="{% url 'export_center' %}" title="خروجی اطلاعات" {% if route == 'export_center' %}aria-current="page"{% endif %}>{% include "components/icon.html" with icon="download" only %}<span class="sidebar-text">خروجی اطلاعات</span></a>
+    <a href="{% url 'import_file' %}" title="ورود و خروجی اطلاعات" {% if route == 'import_file' or route == 'export_center' %}aria-current="page"{% endif %}>{% include "components/icon.html" with icon="download" only %}<span class="sidebar-text">ورود و خروجی اطلاعات</span></a>
+    <a href="{% url 'panel_guide' %}" title="راهنما" {% if route == 'panel_guide' %}aria-current="page"{% endif %}>{% include "components/icon.html" with icon="help" only %}<span class="sidebar-text">راهنما</span></a>
     <a href="{% url 'profile' %}" title="حساب کاربری" {% if route == 'profile' or route == 'password_change' %}aria-current="page"{% endif %}>{% include "components/icon.html" with icon="user" only %}<span class="sidebar-text">حساب کاربری</span></a>
     {% endwith %}
-    {% if user.is_staff %}<a href="{% url 'admin:index' %}" title="مدیریت سامانه">{% include "components/icon.html" with icon="shield" only %}<span class="sidebar-text">مدیریت سامانه</span></a>{% endif %}
+    {% if can_manage_system %}<a href="{% url 'admin:index' %}" title="مدیریت سامانه">{% include "components/icon.html" with icon="shield" only %}<span class="sidebar-text">مدیریت سامانه</span></a>{% endif %}
   </nav>
   <div class="sidebar-bottom">
     <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="sidebar-logout" type="submit" data-logout-open title="خروج">{% include "components/icon.html" with icon="logout" only %}<span class="sidebar-text">خروج</span></button></form>

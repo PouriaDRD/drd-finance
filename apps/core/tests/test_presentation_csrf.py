@@ -16,7 +16,7 @@ class AdminCsrfTests(TestCase):
 
     def _submit(self, *, secure=False, origin=None, referer=None, include_token=True):
         client = Client(enforce_csrf_checks=True)
-        url = reverse("admin:login")
+        url = reverse("login")
         page = client.get(url, secure=secure)
         self.assertEqual(page.status_code, 200)
         self.assertEqual(page["Referrer-Policy"], "same-origin")
@@ -31,13 +31,13 @@ class AdminCsrfTests(TestCase):
             headers["HTTP_REFERER"] = referer
         return client, client.post(url, data, secure=secure, **headers)
 
-    def test_local_same_origin_admin_login(self):
+    def test_local_same_origin_login_then_admin_access(self):
         client, response = self._submit(origin="http://testserver")
         self.assertEqual(response.status_code, 302)
         self.assertEqual(client.get(reverse("admin:index")).status_code, 200)
 
     def test_https_referer_fallback(self):
-        client, response = self._submit(secure=True, referer="https://testserver/admin/login/")
+        client, response = self._submit(secure=True, referer="https://testserver/auth/login/")
         self.assertEqual(response.status_code, 302)
         self.assertEqual(client.get(reverse("admin:index"), secure=True).status_code, 200)
 

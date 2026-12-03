@@ -86,7 +86,16 @@ class AppConfig:
         admin = os.getenv("DRD_ADMIN_PATH", "admin").strip().strip("/")
         if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}", admin):
             raise ImproperlyConfigured("Invalid DRD_ADMIN_PATH.")
-        if admin.lower() in {"auth", "panel", "static", "media", "healthz", "api", "__debug__"}:
+        if admin.lower() in {
+            "auth",
+            "panel",
+            "static",
+            "media",
+            "healthz",
+            "api",
+            "__debug__",
+            "guide",
+        }:
             raise ImproperlyConfigured("Reserved DRD_ADMIN_PATH.")
         return cls(
             data_root=root,

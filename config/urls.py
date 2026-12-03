@@ -2,6 +2,7 @@
 
 from django.conf import settings
 from django.contrib import admin
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LogoutView, PasswordChangeView
 from django.http import JsonResponse
 from django.urls import include, path, reverse_lazy
@@ -14,6 +15,12 @@ from apps.dashboard.views import dashboard
 
 urlpatterns = [
     path("", TemplateView.as_view(template_name="home.html"), name="home"),
+    path("guide/", TemplateView.as_view(template_name="guide.html"), name="guide"),
+    path(
+        "panel/guide/",
+        login_required(TemplateView.as_view(template_name="guide.html")),
+        name="panel_guide",
+    ),
     path("auth/login/", AccountLoginView.as_view(), name="login"),
     path("auth/register/", register, name="register"),
     path("auth/logout/", LogoutView.as_view(), name="logout"),

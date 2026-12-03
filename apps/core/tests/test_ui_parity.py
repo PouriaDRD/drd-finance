@@ -46,7 +46,7 @@ class PresentationParityTests(TestCase):
         self.assertContains(panel, 'dir="rtl"')
         self.assertContains(panel, application_version())
         self.assertContains(panel, 'id="action-dialog"')
-        self.assertContains(panel, reverse("export_center"))
+        self.assertContains(panel, reverse("import_file"))
 
     def test_category_direction_is_authoritative(self):
         form = self.client.get(reverse("transaction_new"))
@@ -87,7 +87,7 @@ class PresentationParityTests(TestCase):
             )
             self.assertContains(result, "owned-export")
             self.assertNotContains(result, "foreign-export")
-        self.assertEqual(self.client.get(reverse("export_center")).status_code, 200)
+        self.assertEqual(self.client.get(reverse("export_center")).status_code, 302)
 
     def test_import_requires_matching_preview(self):
         pk = uuid4()

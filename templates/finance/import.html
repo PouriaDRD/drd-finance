@@ -1,10 +1,11 @@
 {% extends "base.html" %}
-{% load finance_format %}
-{% block title %}ورود اطلاعات | DRD Finance{% endblock %}
+{% load finance_format l10n %}
+{% block title %}ورود و خروجی اطلاعات | DRD Finance{% endblock %}
 {% block content %}
-  <div class="page-heading"><div><h1>{% include "components/icon.html" with icon="upload" only %} ورود اطلاعات مالی</h1><p class="muted">انتقال تراکنش‌ها از فایل‌های Excel و CSV</p></div><a class="button secondary" href="{% url 'export_center' %}">{% include "components/icon.html" with icon="download" only %} خروجی اطلاعات</a></div>
-  <div class="transfer-grid">
-    <section class="panel"><div class="transfer-steps"><strong>۱. انتخاب فایل</strong><span>۲. پیش‌نمایش</span><span>۳. ثبت نهایی</span></div>
+  <div class="page-heading"><div><h1>{% include "components/icon.html" with icon="download" only %} ورود و خروجی اطلاعات</h1><p class="muted">انتقال امن تراکنش‌های حساب خودتان با Excel و CSV</p></div><a class="button secondary" href="{% url 'panel_guide' %}#transfer">راهنما</a></div>
+  <nav class="transfer-nav" aria-label="بخش‌های انتقال"><a href="#import">ورود فایل</a><a href="#export">دریافت خروجی</a></nav>
+  <div class="transfer-grid unified-transfer">
+    <section class="panel transfer-section" id="import"><h2>{% include "components/icon.html" with icon="upload" only %} ورود اطلاعات</h2><div class="transfer-steps"><strong>۱. انتخاب فایل</strong><span>۲. پیش‌نمایش</span><span>۳. ثبت نهایی</span></div>
       {{ form.non_field_errors }}{{ form.action.errors }}{{ form.proof.errors }}{{ form.file.errors }}
       {% if result %}<div class="notice" role="status">{% if result.applied %}ثبت موفق{% else %}پیش‌نمایش موفق؛ هیچ داده‌ای ثبت نشد{% endif %} · جدید: {{ result.created }} · بدون تغییر: {{ result.skipped }}</div>{% endif %}
       {% if result.preview %}<div class="table-wrap"><table><thead><tr><th>تاریخ</th><th>دسته‌بندی</th><th>مبلغ</th><th>وضعیت</th></tr></thead><tbody>{% for row in result.preview %}<tr><td>{{ row.date|jalali }}</td><td>{{ row.category|default:"—" }}</td><td class="{{ row.type }}">{{ row.amount|toman }}</td><td>{% if row.duplicate %}تکراری{% else %}جدید{% endif %}</td></tr>{% endfor %}</tbody></table><p class="muted">حداکثر ۲۰ ردیف نخست نمایش داده می‌شود.</p></div>{% endif %}
@@ -14,7 +15,8 @@
         <input type="hidden" name="proof" value="{{ proof|default:'' }}">
         <div class="form-actions"><button name="action" value="preview" type="submit">{% include "components/icon.html" with icon="search" only %} بررسی فایل</button>{% if proof %}<button name="action" value="apply" type="submit">{% include "components/icon.html" with icon="check" only %} ثبت نهایی</button>{% endif %}</div>
       </form>
+      <aside class="transfer-help"><h2>راهنمای ورود</h2><p class="muted">حداکثر ۱۰۰۰ ردیف و ۲ مگابایت. فرمت استاندارد خروجی DRD Finance و قالب قدیمی پشتیبانی می‌شوند.</p><p>پیش‌نمایش ۱۵ دقیقه معتبر است و ثبت فقط برای همان فایل امکان دارد.</p><a href="{% url 'export_template' %}" class="button secondary">دانلود قالب CSV</a></aside>
     </section>
-    <aside class="panel"><h2>راهنمای ورود</h2><p class="muted">حداکثر ۱۰۰۰ ردیف و ۲ مگابایت. فرمت استاندارد خروجی DRD Finance و قالب قدیمی پشتیبانی می‌شوند.</p><p>پیش‌نمایش ۱۵ دقیقه معتبر است و ثبت فقط برای همان فایل امکان دارد.</p><a href="{% url 'export_template' %}" class="button secondary">دانلود قالب CSV</a></aside>
+    {% include "finance/export.html" %}
   </div>
 {% endblock %}

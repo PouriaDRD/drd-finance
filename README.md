@@ -101,3 +101,5 @@ After a verified local schema migration, open the dashboard to manage categories
 See [UI and login recovery](docs/architecture/presentation.md) for local fonts, SVG icons and CSRF-safe browser behavior.
 
 See [Legacy UI parity](docs/architecture/ui-parity.md) for the workspace, dialogs, language scoping and data transfer.
+
+See [UI polish](docs/architecture/ui-polish.md) for private workspace access, public guide and unified data transfer.

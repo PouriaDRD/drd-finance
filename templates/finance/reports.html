@@ -5,7 +5,7 @@
   <div class="page-heading">
     <div><h1>{% include "components/icon.html" with icon="chart" only %} گزارش مالی</h1><p class="muted">درآمد، هزینه و مانده</p></div>
     <nav>
-      <a class="button secondary" href="{% url 'export_center' %}?year={{ year|unlocalize }}&amp;month={{ month|unlocalize }}">{% include "components/icon.html" with icon="download" only %} خروجی</a>
+      <a class="button secondary" href="{% url 'import_file' %}?year={{ year|unlocalize }}&amp;month={{ month|unlocalize }}#export">{% include "components/icon.html" with icon="download" only %} خروجی</a>
       <a class="button secondary" href="?year={{ year|unlocalize }}&amp;month={{ month|unlocalize }}">ماهانه</a>
       <a class="button secondary" href="?year={{ year|unlocalize }}&amp;month={{ month|unlocalize }}&amp;period=year">سالانه</a>
     </nav>

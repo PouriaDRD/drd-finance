@@ -36,3 +36,7 @@ Full UI, import/export workflows, PWA/SEO and production deployment manager are 
 - Compact responsive sidebar, theme toggle, dashboard and shared dialogs.
 - Independent English administration/diagnostics and central version display.
 - Category-driven direction preview; secure import preview proof; month/year/all CSV and XLSX export.
+
+## [Unreleased] — I02 UI polish
+
+- Backdrop dismissal, private-only sidebar, admin access gate, compact controls, unified import/export and public/private guide.

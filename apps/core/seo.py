@@ -8,7 +8,7 @@ from django.utils.cache import add_never_cache_headers
 from django.utils.html import escape
 from django.views.decorators.http import require_safe
 
-PUBLIC_ROUTES = frozenset({"home"})
+PUBLIC_ROUTES = frozenset({"home", "guide"})
 
 
 def metadata(request):
@@ -24,7 +24,8 @@ def metadata(request):
     return {
         "seo": {
             "public": public,
-            "canonical": origin + reverse("home"),
+            "canonical": origin
+            + reverse(match.view_name if match and match.view_name in PUBLIC_ROUTES else "home"),
             "image": origin + static("brand/og.png"),
             "registration": settings.APP_CONFIG.registration,
         }
@@ -65,7 +66,7 @@ def robots(request):
     text = (
         "User-agent: *\nDisallow: /\n"
         if settings.DEBUG
-        else "User-agent: *\nAllow: /$\nAllow: /static/\nDisallow: /\n"
+        else "User-agent: *\nAllow: /$\nAllow: /guide/$\nAllow: /static/\nDisallow: /\n"
     )
     if not settings.DEBUG:
         text += "Sitemap: " + settings.APP_CONFIG.public_origin + reverse("sitemap") + "\n"
@@ -75,9 +76,12 @@ def robots(request):
 @require_safe
 def sitemap(request):
     """Publish only the canonical public landing page."""
-    url = escape(settings.APP_CONFIG.public_origin + reverse("home"))
+    urls = "".join(
+        f"<url><loc>{escape(settings.APP_CONFIG.public_origin + reverse(route))}</loc></url>"
+        for route in ("home", "guide")
+    )
     return HttpResponse(
-        f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>{url}</loc></url></urlset>',
+        f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>',
         content_type="application/xml",
     )
 

@@ -1,0 +1,77 @@
+/* Compact, theme-aware controls; native keyboard/form semantics are preserved. */
+:is(.workspace, .action-dialog) input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
+:is(.workspace, .action-dialog) .finance-form input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
+:is(.workspace, .action-dialog) .finance-form textarea,
+:is(.workspace, .action-dialog) .finance-form select,
+:is(.workspace, .action-dialog) select {
+  min-height: 34px;
+  padding: .38rem .62rem;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background-color: var(--bg);
+  color: var(--text);
+  font-size: .84rem;
+  line-height: 1.65;
+}
+:is(.workspace, .action-dialog) .finance-form textarea { min-height: 76px; resize: vertical; }
+:is(.workspace, .action-dialog) .finance-form p { margin-block: .65rem; }
+:is(.workspace, .action-dialog) .finance-form label { margin-block-end: .25rem; }
+:is(.workspace, .action-dialog) select:not([multiple]):not([size]),
+:is(.workspace, .action-dialog) .finance-form select:not([multiple]):not([size]) {
+  appearance: none;
+  padding-inline-end: 1.8rem;
+  background-image: url("../icons/chevron-down.svg");
+  background-size: 13px;
+  background-repeat: no-repeat;
+  background-position: left .55rem center;
+  cursor: pointer;
+  color-scheme: inherit;
+}
+:is(.workspace, .action-dialog) select:dir(ltr):not([multiple]):not([size]) { background-position: right .55rem center; }
+:is(.workspace, .action-dialog) select:focus-visible, :is(.workspace, .action-dialog) input:focus-visible { outline-offset: 2px; }
+:is(.workspace, .action-dialog) .period-form select { min-width: 108px; width: auto; }
+:is(.workspace, .action-dialog) .period-form input { width: 90px; }
+:is(.workspace, .action-dialog) .date-picker select { min-width: 0; width: 100%; }
+:is(.workspace, .action-dialog) select:disabled { opacity: .6; cursor: not-allowed; }
+/* Modern Chromium supports the customizable native picker; other browsers keep a native popup. */
+@supports (appearance: base-select) {
+  :is(.workspace, .action-dialog) select:not([multiple]):not([size]),
+  :is(.workspace, .action-dialog) .finance-form select:not([multiple]):not([size]) {
+    appearance: base-select;
+    background-image: none;
+    padding-inline-end: .62rem;
+  }
+  :is(.workspace, .action-dialog) select:not([multiple]):not([size])::picker(select) {
+    appearance: base-select;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: .3rem;
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 8px 24px #0002;
+    max-height: 260px;
+    overflow: auto;
+  }
+  :is(.workspace, .action-dialog) select::picker-icon { color: var(--muted); font-size: .8rem; }
+  :is(.workspace, .action-dialog) select:open::picker-icon { rotate: 180deg; }
+  :is(.workspace, .action-dialog) select option { padding: .4rem .55rem; border-radius: 5px; }
+  :is(.workspace, .action-dialog) select option:hover, :is(.workspace, .action-dialog) select option:focus-visible { background: var(--bg); }
+  :is(.workspace, .action-dialog) select option:checked { color: var(--drd-accent); font-weight: 600; }
+}
+:is(.workspace, .action-dialog) .finance-form input[type="file"] { max-width: 100%; }
+.transfer-grid.unified-transfer { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.transfer-section { scroll-margin-top: 72px; min-width: 0; }
+.transfer-section .form-panel { max-width: none; }
+.transfer-help { margin-top: 1rem; }
+.transfer-nav, .guide-nav { display: flex; flex-wrap: wrap; gap: .45rem; }
+.transfer-nav a, .guide-nav a { border: 1px solid var(--line); padding: .35rem .7rem; border-radius: 7px; color: var(--muted); font-size: .82rem; }
+.transfer-nav a:hover, .guide-nav a:hover { color: var(--text); border-color: var(--primary); }
+.guide-page { max-width: 900px; margin: 0 auto; }
+.guide-intro { padding: 1.5rem 0; }
+.guide-kicker { color: var(--drd-accent); font-size: .85rem; }
+.guide-section { scroll-margin-top: 72px; line-height: 1.9; }
+.guide-section h2 { font-size: 1.05rem; }
+.guide-example { padding: .65rem .8rem; background: var(--bg); border: 1px solid var(--line); border-radius: 7px; }
+.guide-section details { border-top: 1px solid var(--line); padding: .7rem 0; }
+.guide-section summary { cursor: pointer; font-weight: 500; }
+@media (max-width: 900px) { .transfer-grid.unified-transfer { grid-template-columns: 1fr; } }

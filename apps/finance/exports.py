@@ -5,7 +5,8 @@ from io import BytesIO
 
 from django.contrib.auth.decorators import login_required
 from django.http import Http404, HttpResponse
-from django.shortcuts import render
+from django.shortcuts import redirect
+from django.urls import reverse
 from django.views.decorators.http import require_safe
 from openpyxl import Workbook
 
@@ -84,15 +85,9 @@ def export_month(request, kind):
 @login_required
 @require_safe
 def export_center(request):
-    """Display owner-only export controls using the existing period contract."""
-    from apps.finance.views import MONTHS
-
+    """Keep the old export URL as an alias of the unified transfer page."""
     year, month = selected_period(request)
-    return render(
-        request,
-        "finance/export.html",
-        {"year": year, "month": month, "months": enumerate(MONTHS, 1)},
-    )
+    return redirect(f"{reverse('import_file')}?year={year}&month={month}#export")
 
 
 @login_required
