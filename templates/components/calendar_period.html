@@ -1,0 +1,11 @@
+{% load l10n %}
+<div class="calendar-period" data-calendar-period data-mode="{% if yearly %}year{% else %}month{% endif %}">
+  <div data-calendar-fallback class="calendar-period-fallback">
+    <label>سال <input name="year" value="{{ year|unlocalize }}" inputmode="numeric" maxlength="4" required></label>
+    <label>ماه <select name="month">
+      {% for number, label in months %}
+        <option value="{{ number|unlocalize }}" {% if number == month %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select></label>
+  </div>
+</div>

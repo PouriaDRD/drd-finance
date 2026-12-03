@@ -2,11 +2,11 @@
 
 from django.contrib import admin
 
-from apps.core.formatting import jalali
+from apps.core.formatting import jalali, jalali_datetime
 from django.db.models import Count
 
 from apps.core.admin_ui.base import ReadOnlyAdmin
-from apps.core.admin_ui.filters import DirectionFilter
+from apps.core.admin_ui.filters import DirectionFilter, TransactionDateFilter
 from apps.core.admin_ui.display import amount_value, badge, code_value, persian_date
 from apps.finance.models import CategoryModel, TransactionModel
 
@@ -17,12 +17,32 @@ class ReadOnlyFinanceAdmin(ReadOnlyAdmin):
     def get_fields(self, request, obj=None):
         return list(
             dict.fromkeys(
-                "direction" if name == "type" else name for name in super().get_fields(request, obj)
+                {
+                    "type": "direction",
+                    "created_at": "record_created_at",
+                    "updated_at": "record_updated_at",
+                    "date": "solar_date",
+                    "amount": "formatted_amount",
+                }.get(name, name)
+                for name in super().get_fields(request, obj)
             )
         )
 
     def get_readonly_fields(self, request, obj=None):
-        return (*super().get_readonly_fields(request, obj), "direction")
+        return (
+            *super().get_readonly_fields(request, obj),
+            "direction",
+            "record_created_at",
+            "record_updated_at",
+        )
+
+    @admin.display(description="Created date")
+    def record_created_at(self, obj):
+        return jalali_datetime(obj.created_at)
+
+    @admin.display(description="Updated date")
+    def record_updated_at(self, obj):
+        return jalali_datetime(obj.updated_at)
 
     @admin.display(description="Type", ordering="type")
     def direction(self, obj):
@@ -65,7 +85,7 @@ class CategoryAdmin(ReadOnlyFinanceAdmin):
         """Display category availability."""
         return badge("Archived") if obj.is_archived else badge("Active", "positive")
 
-    @admin.display(description="Created (Solar Hijri)", ordering="created_at")
+    @admin.display(description="Created date", ordering="created_at")
     def solar_created_at(self, obj):
         """Present the category creation date."""
         return jalali(obj.created_at)
@@ -75,8 +95,8 @@ class CategoryAdmin(ReadOnlyFinanceAdmin):
 class TransactionAdmin(ReadOnlyFinanceAdmin):
     """Show signed amounts, canonical dates and related data efficiently."""
 
-    list_display = ("solar_date", "date", "formatted_amount", "direction", "category", "owner")
-    list_filter = ("year", "month", DirectionFilter)
+    list_display = ("solar_date", "formatted_amount", "direction", "category", "owner")
+    list_filter = (TransactionDateFilter, "year", "month", DirectionFilter)
     list_select_related = ("category", "user")
     search_fields = ("description", "category__name", "user__email")
     ordering = ("-date", "-created_at")
@@ -86,7 +106,10 @@ class TransactionAdmin(ReadOnlyFinanceAdmin):
         """Format the signed amount without changing its value."""
         return amount_value(obj.amount)
 
-    @admin.display(description="Solar Hijri", ordering="date")
+    def get_readonly_fields(self, request, obj=None):
+        return (*super().get_readonly_fields(request, obj), "solar_date", "formatted_amount")
+
+    @admin.display(description="Date", ordering="date")
     def solar_date(self, obj):
         """Display the Solar Hijri equivalent of the Gregorian date."""
         return persian_date(obj.date)

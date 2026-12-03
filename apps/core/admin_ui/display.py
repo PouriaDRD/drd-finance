@@ -4,6 +4,8 @@ import jdatetime
 from django.utils.html import format_html
 from django.utils.safestring import SafeString
 
+from apps.core.money import format_amount
+
 
 def badge(label: str, tone: str = "neutral") -> SafeString:
     """Render a semantic status without accepting arbitrary class names."""
@@ -21,7 +23,7 @@ def amount_value(value: int) -> SafeString:
     return format_html(
         '<span class="drd-amount drd-status--{}" dir="ltr">{}</span>',
         "positive" if value > 0 else "negative",
-        f"{value:+,}",
+        format_amount(value, explicit_sign=True),
     )
 
 

@@ -19,7 +19,9 @@
     <link rel="stylesheet" href="{% static 'css/controls.css' %}">
     <link rel="stylesheet" href="{% static 'css/scrollbars.css' %}">
     <link rel="stylesheet" href="{% static 'css/auth.css' %}">
+    {% include "components/calendar_assets.html" %}
     {% block extrahead %}{% endblock %}
+    <script src="{% static 'js/money.js' %}" defer></script>
     <script src="{% static 'js/finance.js' %}" defer></script>
     <script src="{% static 'js/pwa.js' %}" defer></script>
     <script src="{% static 'js/panel.js' %}" defer></script>

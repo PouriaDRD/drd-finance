@@ -9,6 +9,8 @@ from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils import timezone
 
+from apps.core.formatting import jalali
+from apps.core.money import format_amount, validate_stored_amount
 from apps.finance.enums import FinanceType
 
 
@@ -72,6 +74,7 @@ class TransactionModel(models.Model):
 
     def save(self, *args, **kwargs):
         """Keep derived reporting fields synchronized with the source date."""
+        validate_stored_amount(self.amount)
         if isinstance(self.date, date):
             period = jdatetime.date.fromgregorian(date=self.date)
             self.year, self.month = period.year, period.month
@@ -83,4 +86,4 @@ class TransactionModel(models.Model):
         return super().save(*args, **kwargs)
 
     def __str__(self) -> str:
-        return f"{self.amount:,} | {self.date}"
+        return f"{format_amount(self.amount)} | {jalali(self.date)}"

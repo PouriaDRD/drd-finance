@@ -4,13 +4,13 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 
 from apps.core.logging.events import Event, audit_on_commit
+from apps.core.money import validate_stored_amount
 from apps.finance.models import CategoryModel, TransactionModel
 from apps.finance.repositories.transaction import owned_transactions
 
 
 def _signed_amount(amount: int, category: CategoryModel) -> int:
-    if isinstance(amount, bool) or not isinstance(amount, int) or not 0 < amount <= 2**63 - 1:
-        raise ValidationError({"amount": "Enter a positive integer amount."})
+    validate_stored_amount(amount, signed=False)
     return amount if category.type == "income" else -amount
 
 

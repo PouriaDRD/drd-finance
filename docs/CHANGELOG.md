@@ -48,3 +48,11 @@ Full UI, import/export workflows, PWA/SEO and production deployment manager are 
 ### I02-E — Account management and offline shell
 
 - Superuser-only account creation, edits, password changes and confirmed account deletion; themed offline shell; Persian registration labels.
+
+### I02-F — Shared calendar
+
+- Central day/month/year picker, theme-aware calendar popovers, English admin date filters and concise date labels; storage and transfer contracts unchanged.
+
+### I02-G — Exact monetary inputs
+
+- Live grouped amounts, strict integer validation, shared formatting, exact spreadsheet transfer and read-only monetary audit.

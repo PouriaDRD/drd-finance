@@ -9,6 +9,7 @@ from django.shortcuts import redirect
 from django.urls import reverse
 from django.views.decorators.http import require_safe
 from openpyxl import Workbook
+from openpyxl.cell import WriteOnlyCell
 
 from apps.core.formatting import jalali
 from apps.finance.repositories.transaction import owned_transactions
@@ -66,8 +67,9 @@ def export_month(request, kind):
         sheet.append(headers)
         for row in export_rows(request.user, year, month, scope=scope):
             # Excel only guarantees 15 significant decimal digits; preserve larger integers as text.
-            if abs(row[5]) >= 10**15:
-                row[5] = str(row[5])
+            cell = WriteOnlyCell(sheet, value=str(row[5]) if abs(row[5]) >= 10**15 else row[5])
+            cell.number_format = "@" if isinstance(cell.value, str) else "#,##0"
+            row[5] = cell
             sheet.append(row)
         output = BytesIO()
         book.save(output)

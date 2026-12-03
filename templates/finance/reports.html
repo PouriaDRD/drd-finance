@@ -16,11 +16,11 @@
     <h2>روند درآمد و هزینه</h2>
     {% if yearly %}
       {% for row in rows %}
-        <div class="chart-row"><span>{{ row.label }}</span><meter min="0" max="{{ scale|unlocalize }}" value="{{ row.income|unlocalize }}" aria-label="درآمد"></meter><meter class="expense-meter" min="0" max="{{ scale|unlocalize }}" value="{{ row.expense|unlocalize }}" aria-label="هزینه"></meter></div>
+        <div class="chart-row"><span>{{ row.label }}</span><meter min="0" max="{{ scale|unlocalize }}" value="{{ row.income|unlocalize }}" aria-label="درآمد" title="{{ row.income|toman }}"></meter><meter class="expense-meter" min="0" max="{{ scale|unlocalize }}" value="{{ row.expense|unlocalize }}" aria-label="هزینه" title="{{ row.expense|toman }}"></meter></div>
       {% endfor %}
     {% else %}
       {% for row in daily %}
-        <div class="chart-row"><span>{{ row.date|jalali }}</span><meter min="0" max="{{ scale|unlocalize }}" value="{{ row.income|unlocalize }}" aria-label="درآمد"></meter><meter class="expense-meter" min="0" max="{{ scale|unlocalize }}" value="{{ row.expense|unlocalize }}" aria-label="هزینه"></meter></div>
+        <div class="chart-row"><span>{{ row.date|jalali }}</span><meter min="0" max="{{ scale|unlocalize }}" value="{{ row.income|unlocalize }}" aria-label="درآمد" title="{{ row.income|toman }}"></meter><meter class="expense-meter" min="0" max="{{ scale|unlocalize }}" value="{{ row.expense|unlocalize }}" aria-label="هزینه" title="{{ row.expense|toman }}"></meter></div>
       {% empty %}<p class="muted">اطلاعاتی برای نمایش وجود ندارد.</p>{% endfor %}
     {% endif %}
   </section>

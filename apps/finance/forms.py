@@ -1,11 +1,11 @@
 """User-scoped forms; all writes are delegated to domain services."""
 
-import jdatetime
 from django import forms
 from django.db.models import Q
 from django.utils import timezone
 
 from apps.core.formatting import jalali, parse_amount, parse_persian_date
+from apps.core.money import format_amount
 from apps.finance.enums import FinanceType
 from apps.finance.models import CategoryModel
 
@@ -39,13 +39,22 @@ class TransactionForm(forms.Form):
     )
     amount = forms.CharField(
         label="مبلغ (تومان)",
-        max_length=30,
+        max_length=25,
         widget=forms.TextInput(
-            attrs={"inputmode": "numeric", "data-money": "", "dir": "ltr", "autocomplete": "off"}
+            attrs={
+                "inputmode": "numeric",
+                "data-money": "",
+                "placeholder": "0",
+                "spellcheck": "false",
+                "pattern": "(?:[0-9۰-۹٠-٩]+|[0-9۰-۹٠-٩]{1,3}(?:[,٬][0-9۰-۹٠-٩]{3})+)",
+                "title": "فقط عدد صحیح به تومان",
+                "dir": "ltr",
+                "autocomplete": "off",
+            }
         ),
     )
     date = forms.CharField(
-        label="تاریخ شمسی",
+        label="تاریخ",
         max_length=10,
         widget=forms.TextInput(
             attrs={
@@ -65,20 +74,11 @@ class TransactionForm(forms.Form):
         self.fields["category"].queryset = CategoryModel.objects.filter(user=user).filter(
             Q(is_archived=False) | Q(pk=getattr(instance, "category_id", None))
         )
-        current = jdatetime.date.fromgregorian(date=timezone.localdate())
-        leap_years = []
-        for year in range(1400, current.year + 1):
-            try:
-                jdatetime.date(year, 12, 30)
-            except ValueError:
-                continue
-            leap_years.append(str(year))
-        self.fields["date"].widget.attrs["data-leap-years"] = ",".join(leap_years)
         self.initial.setdefault("date", jalali(timezone.localdate()))
         if instance:
             self.initial.update(
                 category=instance.category_id,
-                amount=abs(instance.amount),
+                amount=format_amount(abs(instance.amount)),
                 date=jalali(instance.date),
                 description=instance.description,
             )

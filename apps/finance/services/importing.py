@@ -12,7 +12,8 @@ from django.db import transaction
 from openpyxl import load_workbook
 from openpyxl.utils.exceptions import InvalidFileException
 
-from apps.core.formatting import english_digits, parse_amount, parse_persian_date
+from apps.core.formatting import parse_persian_date
+from apps.core.money import parse_amount
 from apps.core.logging.events import Event, audit_on_commit
 from apps.finance.models import CategoryModel, TransactionModel
 from apps.finance.services.category import save_category
@@ -80,7 +81,7 @@ def _text(value):
     return text
 
 
-def _record(values, legacy, user):
+def _record(values, legacy, user, *, excel=False):
     """Normalize a row without trusting owner, derived period or numeric precision."""
     if legacy:
         values = list(values) + [None] * (14 - len(values))
@@ -107,11 +108,9 @@ def _record(values, legacy, user):
     day = date.fromisoformat(str(gregorian))
     if parse_persian_date(solar) != day or kind not in {"income", "expense"}:
         raise ValidationError("نوع یا تاریخ تراکنش نامعتبر است.")
-    if isinstance(amount, (float, bool)):
-        raise ValidationError("مبلغ باید عدد صحیح یا متن دقیق باشد.")
-    text = english_digits(amount).strip()
-    sign = -1 if text.startswith("-") else 1
-    value = parse_amount(text[1:] if sign == -1 else text) * sign
+    if excel and type(amount) is int and abs(amount) >= 10**15:
+        raise ValidationError("مبالغ بزرگ در Excel باید به صورت متن دقیق باشند.")
+    value = parse_amount(amount, signed=True)
     if (value > 0) != (kind == "income"):
         raise ValidationError("علامت مبلغ با نوع تراکنش سازگار نیست.")
     category, description = _text(category), _text(description)
@@ -138,7 +137,9 @@ def import_transactions(user, upload, *, apply: bool) -> dict:
                 continue
             if index > MAX_ROWS:
                 raise ValidationError("تعداد ردیف‌ها بیش از حد مجاز است.")
-            pk, day, kind, name, amount, description = _record(values, legacy, user)
+            pk, day, kind, name, amount, description = _record(
+                values, legacy, user, excel=upload.name.lower().endswith(".xlsx")
+            )
             existing = TransactionModel.objects.filter(pk=pk).select_related("category").first()
             if not apply and len(preview) < 20:
                 preview.append(

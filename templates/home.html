@@ -6,7 +6,7 @@
       <div class="landing-copy">
         <p class="landing-kicker">{% include "components/icon.html" with icon="wallet" only %} مدیریت مالی شخصی</p>
         <h1 id="landing-title">پول‌تان را بهتر <span>بشناسید.</span></h1>
-        <p class="landing-lead">درآمد و هزینه‌های روزمره‌تان را یک‌جا ثبت کنید، جریان مالی‌تان را ببینید و با گزارش‌های شمسی، تصمیم‌های آگاهانه‌تری بگیرید.</p>
+        <p class="landing-lead">درآمد و هزینه‌های روزمره‌تان را یک‌جا ثبت کنید، جریان مالی‌تان را ببینید و با گزارش‌های مالی، تصمیم‌های آگاهانه‌تری بگیرید.</p>
         <div class="landing-actions">
           {% if user.is_authenticated %}
             <a class="button primary-action" href="{% url 'dashboard' %}">داشبورد من {% include "components/icon.html" with icon="arrow" only %}</a>
@@ -57,8 +57,8 @@
         </article>
         <article class="feature-card">
           <span class="feature-icon">{% include "components/icon.html" with icon="calendar" only %}</span>
-          <h3>طراحی فارسی و شمسی</h3>
-          <p>تاریخ شمسی، اعداد خوانا و نمایش استاندارد مبلغ به تومان.</p>
+          <h3>طراحی فارسی</h3>
+          <p>تاریخ، اعداد خوانا و نمایش استاندارد مبلغ به تومان.</p>
         </article>
         <article class="feature-card">
           <span class="feature-icon">{% include "components/icon.html" with icon="download" only %}</span>

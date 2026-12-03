@@ -1,0 +1,45 @@
+/* Compact shared calendar; inherits application or native admin theme tokens. */
+.drd-calendar-field { position: relative; display: flex; align-items: center; width: 100%; }
+.drd-calendar-field > input { flex: 1; min-width: 0; box-sizing: border-box; padding-inline-end: 2.4rem !important; }
+.drd-calendar-trigger, .drd-calendar-period-trigger {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  min-height: 34px; padding: .3rem .65rem; border: 1px solid var(--line, var(--border-color, #dce4ed));
+  border-radius: 7px; color: var(--text, var(--body-fg, #142238));
+  background: var(--bg, var(--body-bg, #f4f7fa)); font: inherit; font-size: .84rem; cursor: pointer;
+}
+.drd-calendar-trigger { position: absolute; right: 3px; width: 30px; min-height: 28px; padding: 4px; background: transparent; border: 0; }
+.drd-calendar-trigger svg, .drd-calendar-period-trigger svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.calendar-period-fallback { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
+.drd-calendar-popup {
+  box-sizing: border-box; width: min(292px, calc(100vw - 16px)); max-height: calc(100dvh - 16px); overflow: auto;
+  padding: .65rem; border: 1px solid var(--line, var(--border-color, #dce4ed)); border-radius: 10px;
+  background: var(--surface, var(--body-bg, #fff)); color: var(--text, var(--body-fg, #142238));
+  box-shadow: 0 12px 35px #0003; font: inherit; font-size: .85rem;
+}
+.drd-calendar-popup[popover] { position: fixed; inset: auto; margin: 0; }
+.drd-calendar-popup:not([popover]) { margin-block-start: 5px; }
+.drd-calendar-field:has(.drd-calendar-popup:not([popover]):not([hidden])) { flex-wrap: wrap; }
+.drd-calendar-popup[hidden], .calendar-period-fallback[hidden], .drd-calendar-period-trigger[hidden] { display: none !important; }
+.drd-calendar-head, .drd-calendar-heading, .drd-calendar-footer { display: flex; align-items: center; justify-content: space-between; gap: .35rem; }
+.drd-calendar-heading { justify-content: center; flex: 1; font-weight: 600; }
+.drd-calendar-popup button { appearance: none; box-sizing: border-box; min-width: 0; min-height: 30px; padding: 2px; border: 0; border-radius: 6px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.drd-calendar-popup button:hover:not(:disabled) { background: var(--bg, var(--darkened-bg, #e9eef4)); }
+.drd-calendar-popup button:disabled { opacity: .35; cursor: default; }
+.drd-calendar-popup button:focus-visible { outline: 2px solid var(--primary, #2563eb); outline-offset: 1px; }
+.drd-calendar-popup .drd-calendar-year { width: auto; min-width: 64px; min-height: 30px; padding: 2px 6px; border: 0; color: inherit; background: transparent; font: inherit; }
+.drd-calendar-nav { width: 30px; font-size: 1.2rem !important; }
+.drd-calendar-grid, .drd-calendar-month-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; margin-block: .55rem; text-align: center; }
+.drd-calendar-month-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.drd-calendar-weekday { font-size: .72rem; color: var(--muted, var(--body-quiet-color, #52647a)); padding: 4px 0; }
+.drd-calendar-popup .drd-calendar-day { aspect-ratio: 1; border-radius: 50%; min-height: 0; }
+.drd-calendar-popup [aria-current="date"] { box-shadow: inset 0 0 0 1px var(--primary, #2563eb); }
+.drd-calendar-popup [aria-pressed="true"], .drd-calendar-popup [aria-pressed="true"]:hover:not(:disabled) { color: #fff; background: #2563eb; }
+.drd-calendar-footer { border-top: 1px solid var(--line, var(--border-color, #dce4ed)); padding-top: .3rem; }
+.drd-calendar-popup .drd-calendar-text { padding-inline: .5rem; }
+.drd-admin-calendar-filter { padding: .45rem .75rem; display: grid; gap: .4rem; }
+.drd-admin-calendar-filter .drd-calendar-field > input { width: 100%; }
+
+/* Keep the grid compact even under the general dashboard button rules. */
+.drd-calendar-popup .drd-calendar-day { min-height: 0 !important; border-radius: 50% !important; }
+.drd-calendar-popup .drd-calendar-nav, .drd-calendar-popup .drd-calendar-text { min-height: 28px !important; }
+.drd-calendar-field .drd-calendar-trigger { min-height: 28px !important; }

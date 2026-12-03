@@ -1,13 +1,6 @@
 {% load l10n %}
 <form method="get" class="period-form">
-  <label>سال <input name="year" value="{{ year|unlocalize }}" inputmode="numeric" maxlength="4" required></label>
-  <label>ماه
-    <select name="month">
-      {% for number, label in months %}
-        <option value="{{ number|unlocalize }}" {% if number == month %}selected{% endif %}>{{ label }}</option>
-      {% endfor %}
-    </select>
-  </label>
+  {% include "components/calendar_period.html" %}
   {% block period_extra %}{% endblock %}
   {% if yearly %}<input type="hidden" name="period" value="year">{% endif %}
   <button type="submit">{% include "components/icon.html" with icon="calendar" only %} نمایش</button>

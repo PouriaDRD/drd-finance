@@ -72,7 +72,7 @@ def _audit(conn, period_validator=None):
     if present - ALLOWED - {"core_ratebucket"}:
         raise MigrationError("Unexpected legacy tables; explicit mapping required.")
     if conn.execute(
-        "SELECT 1 FROM finance_transactionmodel t LEFT JOIN finance_categorymodel c ON t.category_id=c.id WHERE t.type NOT IN ('income','expense') OR t.amount=0 OR (t.type='income' AND t.amount<0) OR (t.type='expense' AND t.amount>0) OR t.year<1400 OR t.month NOT BETWEEN 1 AND 12 OR (c.id IS NOT NULL AND (t.user_id<>c.user_id OR t.type<>c.type)) LIMIT 1"
+        "SELECT 1 FROM finance_transactionmodel t LEFT JOIN finance_categorymodel c ON t.category_id=c.id WHERE typeof(t.amount)<>'integer' OR t.amount < -9223372036854775807 OR t.type NOT IN ('income','expense') OR t.amount=0 OR (t.type='income' AND t.amount<0) OR (t.type='expense' AND t.amount>0) OR t.year<1400 OR t.month NOT BETWEEN 1 AND 12 OR (c.id IS NOT NULL AND (t.user_id<>c.user_id OR t.type<>c.type)) LIMIT 1"
     ).fetchone():
         raise MigrationError("Financial sign, period or ownership violation.")
     if conn.execute(
@@ -147,12 +147,17 @@ def _mapping(source, target, table, keys, *, create=False, verify_only=False):
 
 
 def _period_totals(conn):
-    return [
-        tuple(r)
-        for r in conn.execute(
-            "SELECT user_id,year,month,type,COUNT(*),SUM(amount) FROM finance_transactionmodel GROUP BY user_id,year,month,type ORDER BY user_id,year,month,type"
-        )
-    ]
+    """Reconcile exact totals even when SQLite integer SUM would overflow."""
+    totals = {}
+    for user, year, month, kind, amount in conn.execute(
+        "SELECT user_id,year,month,type,amount FROM finance_transactionmodel"
+    ):
+        if type(amount) is not int:
+            raise MigrationError("Non-integer monetary storage.")
+        key = (user, year, month, kind)
+        count, total = totals.get(key, (0, 0))
+        totals[key] = (count + 1, total + amount)
+    return [(*key, *totals[key]) for key in sorted(totals)]
 
 
 def migrate(source: Path, destination: Path, *, mode: str, period_validator=None):

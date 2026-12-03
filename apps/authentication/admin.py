@@ -2,11 +2,12 @@
 
 from django.contrib import admin
 
-from apps.core.formatting import jalali
+from apps.core.formatting import jalali, jalali_datetime
 
 from apps.authentication.models import LoginHistoryModel
 from apps.core.admin_ui.base import ReadOnlyAdmin
 from apps.core.admin_ui.display import badge, code_value
+from apps.core.admin_ui.filters import CreatedDateFilter
 
 
 @admin.register(LoginHistoryModel)
@@ -22,7 +23,7 @@ class LoginHistoryAdmin(ReadOnlyAdmin):
         "solar_created_at",
     )
     list_select_related = ("user",)
-    list_filter = ("is_successful", "created_at")
+    list_filter = ("is_successful", CreatedDateFilter)
     search_fields = ("user__email", "ip_address")
     ordering = ("-created_at",)
     fields = (
@@ -35,8 +36,8 @@ class LoginHistoryAdmin(ReadOnlyAdmin):
         "operating_system",
         "country",
         "city",
-        "created_at",
-        "updated_at",
+        "record_created_at",
+        "record_updated_at",
     )
     readonly_fields = fields
 
@@ -50,7 +51,17 @@ class LoginHistoryAdmin(ReadOnlyAdmin):
         """Show successful or rejected authentication."""
         return badge("Success", "positive") if obj.is_successful else badge("Failed", "negative")
 
-    @admin.display(description="Created (Solar Hijri)", ordering="created_at")
+    @admin.display(description="Created date", ordering="created_at")
     def solar_created_at(self, obj):
         """Present the local Solar Hijri event date."""
         return jalali(obj.created_at)
+
+    @admin.display(description="Created date")
+    def record_created_at(self, obj):
+        """Preserve the time in the record detail."""
+        return jalali_datetime(obj.created_at)
+
+    @admin.display(description="Updated date")
+    def record_updated_at(self, obj):
+        """Preserve the time in the record detail."""
+        return jalali_datetime(obj.updated_at)

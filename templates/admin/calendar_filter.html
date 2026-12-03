@@ -1,0 +1,14 @@
+<details data-filter-title="{{ title }}" open>
+  <summary>{{ title }}</summary>
+  <form method="get" class="drd-admin-calendar-filter">
+    {% for key, value in spec.preserved_params %}
+      <input type="hidden" name="{{ key }}" value="{{ value }}">
+    {% endfor %}
+    <label for="id_{{ spec.parameter_name }}">Date</label>
+    <input id="id_{{ spec.parameter_name }}" name="{{ spec.parameter_name }}" value="{{ spec.date_value }}" maxlength="10" inputmode="numeric" dir="ltr" autocomplete="off" data-jalali placeholder="YYYY/MM/DD">
+    <button type="submit">Apply</button>
+    <ul>
+      {% for choice in choices %}<li{% if choice.selected %} class="selected"{% endif %}><a href="{{ choice.query_string }}">{{ choice.display }}</a></li>{% endfor %}
+    </ul>
+  </form>
+</details>

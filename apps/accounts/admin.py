@@ -208,14 +208,14 @@ class AccountAdmin(admin.ModelAdmin):
     def status_display(self, obj):
         return badge(obj.get_status_display(), "positive" if obj.is_active else "negative")
 
-    @admin.display(description="Last login (Solar Hijri)", ordering="last_login")
+    @admin.display(description="Last login", ordering="last_login")
     def solar_last_login(self, obj):
         return jalali(obj.last_login)
 
-    @admin.display(description="Created (Solar Hijri)", ordering="created_at")
+    @admin.display(description="Created date", ordering="created_at")
     def solar_created_at(self, obj):
         return jalali(obj.created_at)
 
-    @admin.display(description="Updated (Solar Hijri)", ordering="updated_at")
+    @admin.display(description="Updated date", ordering="updated_at")
     def solar_updated_at(self, obj):
         return jalali(obj.updated_at)
