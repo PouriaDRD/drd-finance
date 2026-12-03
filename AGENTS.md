@@ -1,0 +1,50 @@
+# DRD Finance — engineering contract
+
+## Scope and baseline
+- One Django repository. No React, Next.js, npm runtime or frontend build pipeline.
+- Work on `dev`; never push `main`, tag or deploy without explicit acceptance.
+- Read current HEAD, diff, existing tests and relevant documentation before edits.
+- I01 is a candidate, not an accepted production release. Do not claim a test passed unless executed.
+
+## Architecture
+- Keep views thin; use Django Forms for input, services for writes, selectors/repositories for reads.
+- Preserve user scoping at every query and mutation. Do not trust an ID from a request as authorization.
+- Maintain clear app boundaries, explicit imports, typed public service contracts and useful docstrings.
+- Use comments to explain invariants, tradeoffs and security decisions, not obvious syntax.
+- Prefer simple functions over unnecessary abstractions. Avoid duplicated business logic.
+- Keep user-visible strings Persian and code identifiers English. Local CSS tokens and SVG icons; no external runtime asset dependencies.
+
+## Financial invariants
+- Integer toman only; never use float or silently convert rial/toman.
+- Income positive, expense negative; zero invalid. Reports return positive expense and signed net balance.
+- Gregorian date is authoritative; derive Solar Hijri year/month dynamically in Asia/Tehran.
+- Category and transaction owners must match; never silently reclassify historical transactions.
+- Use atomic writes. Do not bypass validation through bulk update, raw SQL or admin actions except the audited migration path.
+- Preserve UUIDs, timestamps, password hashes, historical descriptions and permissions when migrating.
+- A source DB must remain read-only; dry run first, then verified backup, then offline apply and verification.
+
+## Security and privacy
+- Never commit actual DBs, Excel/CSV statements, `.env`, secrets, logs or backups.
+- No private user details in fixtures, screenshots, logs, SEO, error messages or telemetry.
+- Session auth and CSRF required; validate redirects. Registration is disabled by default.
+- No caching of authenticated content; future PWA may cache only explicitly allowlisted public static assets and offline shell.
+- Protect production configuration, credentials, data directory and backups; rotate legacy secrets.
+- Static source assets are tracked; runtime collected static, media and database are not.
+
+## Deployment contract
+- Target `white-raven`, user `pouria`, root `/home/pouria/drd-finance` (verify at runtime).
+- Stable SQLite DB `db.sqlite3` and `media/` for Django Assistant Bot; `.env`, backups and collected static stay under the root.
+- Nginx/Systemd operations must be scoped to DRD Finance. Use immutable staged releases, locks, backup and rollback. Never stop unrelated services.
+
+## Repository conventions
+- No GitHub Actions workflows or `.github/workflows/` directory; execute quality gates locally and in installers.
+- Keep `README.md` and `AGENTS.md` at root; keep `CHANGELOG.md`, `SECURITY.md` and `CONTRIBUTING.md` inside `docs/`.
+- Use UTF-8, consistent indentation and readable source; Python uses four spaces and Ruff. Django templates, CSS, JS and SVG use two-space indentation and no compressed authoring styles.
+- Keep installer ZIP files on the developer's Windows Desktop. Artifacts and sensitive runtime files remain outside Git.
+- Generate local `.env` with a unique secret; never copy legacy secrets or expose environment values in logs. Keep `.env.example` documented and non-sensitive.
+
+## Definition of done
+- Add or update tests, migrations, docs and changelog for behavioral changes.
+- Run system checks, migration drift check, unit/integration tests, Ruff and relevant browser tests.
+- Do not skip required gates or report synthetic tests as production validation.
+- Exclude private information from reports. Report remaining blockers explicitly.

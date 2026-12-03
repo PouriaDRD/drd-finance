@@ -1,0 +1,83 @@
+<div align="center">
+  <img src="static/brand/icon.svg" width="84" alt="DRD Finance logo" />
+  <h1>DRD Finance</h1>
+  <p><strong>Personal finance, built with clarity.</strong></p>
+  <p>Unified Django · Persian-first · Privacy-conscious</p>
+  <img alt="Python 3.13" src="https://img.shields.io/badge/Python-3.13-3776AB?style=flat-square&logo=python&logoColor=white" />
+  <img alt="Django 6" src="https://img.shields.io/badge/Django-6.0-092E20?style=flat-square&logo=django" />
+  <img alt="Status: I01 candidate" src="https://img.shields.io/badge/Status-I01%20candidate-2563EB?style=flat-square" />
+</div>
+
+---
+
+## Overview
+
+DRD Finance combines the former Next.js frontend and Django backend into one server-rendered, modular Django application. It tracks integer toman amounts, preserves user-owned financial records, and uses Solar Hijri reporting periods.
+
+> **Development milestone:** I01 candidate. The foundation, migration commands, authentication and minimal dashboard are present. Full transaction UI, reporting, Excel import/export UI, PWA, SEO and deployment manager are scheduled for I02/I03. Do not deploy this candidate to production.
+
+## Architecture
+
+```text
+HTTP → Views / Forms → Services / Selectors → Repositories → Models / SQLite
+              ↓
+      Django Templates + local CSS / JS
+```
+
+| Domain | Responsibility |
+| --- | --- |
+| `accounts` | Email-based UUID identity and permissions |
+| `authentication` | Session login, opt-in registration, login history |
+| `finance` | Categories, signed transactions, aggregates, legacy migration |
+| `dashboard` | User-scoped financial presentation |
+| `core` | Shared middleware and formatting |
+
+## Local development
+
+```powershell
+py -3.13 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements/dev.txt
+.\.venv\Scripts\python.exe manage.py migrate
+.\.venv\Scripts\python.exe manage.py createsuperuser
+.\.venv\Scripts\python.exe manage.py runserver
+```
+
+If migrating a legacy database, **do not create a superuser first**; the legacy user and password hash will be imported into a fresh target.
+
+Create a local `.env` from `.env.example` with a newly generated secret before running Django. Registration is disabled by default; enable it only deliberately.
+
+Visit `http://127.0.0.1:8000/`. Development data is stored in `var/`, ignored by Git. Never reuse development settings on a public server.
+
+## Migration
+
+See [Legacy migration guide](docs/migration/legacy.md). The source is opened read-only, dry-runs roll back, conflicting records abort, and verification compares every imported field plus period totals. Sessions and legacy JWTs are not migrated.
+
+## Quality gates
+
+Run these checks locally and in guarded installers; this repository intentionally does not use GitHub Actions workflows.
+
+```powershell
+.\.venv\Scripts\python.exe manage.py check
+.\.venv\Scripts\python.exe manage.py makemigrations --check --dry-run
+.\.venv\Scripts\python.exe manage.py test --settings=config.settings.testing
+.\.venv\Scripts\python.exe -m ruff check .
+.\.venv\Scripts\python.exe -m ruff format --check .
+```
+
+## Roadmap
+
+| Package | Scope |
+| --- | --- |
+| I01 | Foundation, schema, migration, authentication, design tokens |
+| I02 | Complete financial workflows, reports, responsive UI, metadata and PWA |
+| I03 | Hardened server manager, backup/restore, performance and release validation |
+
+## Documentation
+
+- [Architecture](docs/architecture/overview.md)
+- [Data migration](docs/migration/legacy.md)
+- [Deployment contract](docs/deployment/white-raven.md)
+- [Development rules](AGENTS.md)
+- [Contributing](docs/CONTRIBUTING.md) · [Security](docs/SECURITY.md) · [Changelog](docs/CHANGELOG.md)
+
+<div align="center"><sub>DRD Finance · Built as a single Django application.</sub></div>

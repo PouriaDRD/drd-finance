@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% load finance_format %}
+
+{% block title %}داشبورد | DRD Finance{% endblock %}
+
+{% block content %}
+  <h1>داشبورد مالی</h1>
+  <p>خلاصه کل تراکنش‌های ثبت‌شده</p>
+  <div class="metrics">
+    <article>
+      <span>درآمد</span>
+      <strong class="income">{{ summary.income|toman }}</strong>
+    </article>
+    <article>
+      <span>هزینه</span>
+      <strong class="expense">{{ summary.expense|toman }}</strong>
+    </article>
+    <article>
+      <span>مانده</span>
+      <strong>{{ summary.balance|toman }}</strong>
+    </article>
+  </div>
+  <p>{{ summary.count }} تراکنش</p>
+  <p class="muted">نسخه زیرساخت I01؛ مدیریت و گزارش‌های کامل در I02 ارائه می‌شوند.</p>
+{% endblock %}
