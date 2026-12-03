@@ -21,6 +21,19 @@ with open(sys.argv[1], 'rb') as f:
 if not re.fullmatch(r'\d+\.\d+\.\d+',version):
     raise SystemExit('Development candidate cannot be bootstrapped.')
 PY
+# The stable source version alone is not release acceptance. Require the exact
+# published tag (annotated or lightweight) and current remote main commit.
+version=$(python3.13 -c 'import sys,tomllib; print(tomllib.load(open(sys.argv[1], "rb"))["project"]["version"])' "$source/pyproject.toml")
+head=$(git -C "$source" rev-parse HEAD)
+remote_main=$(git -C "$source" ls-remote --exit-code origin refs/heads/main)
+[[ "$remote_main" == "$head"$'\t'refs/heads/main ]] || { echo 'Source is not current origin/main.' >&2; exit 1; }
+tag="refs/tags/v$version"
+remote_tag=$(git -C "$source" ls-remote --exit-code origin "$tag" "$tag^{}")
+# A peeled annotated tag takes precedence over its tag-object SHA.
+release_commit=$(printf '%s\n' "$remote_tag" | awk -v ref="$tag" '$2 == ref {direct=$1} $2 == ref "^{}" {peeled=$1} END {print (peeled ? peeled : direct)}')
+[[ "$release_commit" == "$head" ]] || { echo 'Main does not match the published version tag.' >&2; exit 1; }
+# Compare the bootstrap being executed to the verified source before writing a launcher.
+cmp -s -- "${BASH_SOURCE[0]}" "$source/install.sh" || { echo 'Bootstrap source mismatch.' >&2; exit 1; }
 launcher="$HOME/.local/bin/drd-finance-manager"
 [[ ! -e "$launcher" && ! -L "$launcher" ]] || { echo 'Manager launcher already exists; preserve it.' >&2; exit 1; }
 cat > "$launcher" <<'EOF'

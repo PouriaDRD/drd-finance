@@ -13,8 +13,8 @@
       @font-face { font-family: "Vazir FD"; src: url("/static/fonts/vazirmatn/Vazirmatn-Regular-FD.woff2") format("woff2"); font-weight: 400; font-display: swap; }
       @font-face { font-family: "Vazir FD"; src: url("/static/fonts/vazirmatn/Vazirmatn-Bold-FD.woff2") format("woff2"); font-weight: 700; font-display: swap; }
       :root { color-scheme: light; --bg: #f3f7f5; --surface: #fff; --text: #142238; --muted: #50665d; --line: #d7e3de; --accent: #08734f; }
-      :root[data-theme="dark"] { color-scheme: dark; --bg: #0b1513; --surface: #14211e; --text: #f1f5f9; --muted: #9eb5ab; --line: #30453d; --accent: #55dfab; }
-      @media (prefers-color-scheme: dark) { :root[data-theme="system"] { color-scheme: dark; --bg: #0b1513; --surface: #14211e; --text: #f1f5f9; --muted: #9eb5ab; --line: #30453d; --accent: #55dfab; } }
+      :root[data-theme="dark"] { color-scheme: dark; --bg: #111418; --surface: #1b2026; --text: #f1f5f9; --muted: #a7b0bb; --line: #333b45; --accent: #55dfab; }
+      @media (prefers-color-scheme: dark) { :root[data-theme="system"] { color-scheme: dark; --bg: #111418; --surface: #1b2026; --text: #f1f5f9; --muted: #a7b0bb; --line: #333b45; --accent: #55dfab; } }
       * { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: var(--muted) var(--bg); }
       body { margin: 0; min-height: 100dvh; display: grid; grid-template-rows: auto 1fr auto; background: var(--bg); color: var(--text); font: 400 14px/1.9 "Vazir FD", Tahoma, sans-serif; }
       header { display: flex; direction: ltr; align-items: center; justify-content: space-between; padding: 10px 24px; border-bottom: 1px solid var(--line); background: var(--surface); }

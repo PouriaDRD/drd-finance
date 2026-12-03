@@ -33,6 +33,33 @@ HTTP → Views / Forms → Services / Selectors → Repositories → Models / SQ
 | `core` | Shared middleware and formatting |
 | `operations` | Restricted diagnostics, backup, restore and recovery tooling |
 
+## Production installation — one-line bootstrap
+
+Run this on the approved Ubuntu host `white-raven` as `pouria` (never root),
+**after** `main`, the `v1.0.0` tag and the official GitHub Release are published.
+Python 3.13, Git, Bash and the [manager prerequisites](docs/deployment/manager.md)
+must already be available. Review the release source before execution.
+
+```bash
+( set -eu; tmp=$(mktemp -d); trap 'rm -rf -- "$tmp"' EXIT; git clone --quiet --depth 1 --branch v1.0.0 https://github.com/PouriaDRD/drd-finance.git "$tmp/source"; test "$(git -C "$tmp/source" rev-parse HEAD)" = "$(git -C "$tmp/source" ls-remote --exit-code origin refs/heads/main | cut -f1)"; bash "$tmp/source/install.sh" )
+```
+
+This installs only the guarded operator launcher. It does not activate the site,
+change DNS, provision credentials or migrate financial data. The bootstrap rejects
+an untagged or stale main checkout, linked paths and an existing launcher.
+Use `$HOME/.local/bin/drd-finance-manager` to inspect available commands. For a
+fresh production activation, explicitly provide the reviewed main commit, domain
+and ACME email:
+
+```bash
+$HOME/.local/bin/drd-finance-manager install --commit FULL_APPROVED_SHA --domain APPROVED_DOMAIN --email ACME_EMAIL --confirm INSTALL
+```
+
+The manager stages and checks the release, installs scoped services and validates
+TLS and readiness. It never deploys a development candidate. Existing private
+state requires the separate reviewed recovery or migration procedure. See the
+[production manager guide](docs/deployment/manager.md).
+
 ## Local development
 
 ```powershell

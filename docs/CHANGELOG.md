@@ -2,6 +2,10 @@
 
 ## [1.0.0]
 
+- Restore native Django admin light/dark/auto palette and isolate public typography and scrollbars. Preserve admin branding, permission boundaries and semantic financial states. Add a real-browser native palette comparison.
+
+- Final presentation polish: neutral charcoal dark surfaces, expanded public landing with synthetic examples, animated native mobile More dismissal, and a tag-checked one-line bootstrap. No schema or runtime dependency change. Fresh QA is required for the modified tree.
+
 - Unified Persian-first personal finance application, exact integer-toman transactions, Solar Hijri reporting, accessible responsive workspace and green brand identity.
 - Secure authentication, owner-scoped financial workflows, bulk actions, CSV/XLSX transfer, private admin and diagnostics, encrypted backup and recovery tooling.
 - Prior I03-C RC2.1 candidate: 271 Django tests, 18 real-browser tests and 52 installer gates passed. The stable-version source is subject to a fresh run of the same gates before publication.

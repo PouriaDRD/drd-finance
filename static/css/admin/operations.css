@@ -1,5 +1,5 @@
 /* Scoped native-Django themes; no global overrides on model forms. */
-.ops { max-width: 1440px; margin-inline: auto; --ops-accent: #08734f; --ops-success: #047857; --ops-warning: #b45309; }
+.ops { max-width: 1440px; margin-inline: auto; --ops-accent: var(--link-fg); --ops-success: #047857; --ops-warning: #b45309; }
 html[data-theme="dark"] .ops { --ops-success: #6ee7b7; --ops-warning: #fbbf24; }
 @media (prefers-color-scheme: dark) { html[data-theme="auto"] .ops { --ops-success: #6ee7b7; --ops-warning: #fbbf24; } }
 .drd-admin-home #content-main { float: none; width: auto; }
@@ -34,13 +34,14 @@ html[data-theme="dark"] .ops { --ops-success: #6ee7b7; --ops-warning: #fbbf24; }
 /* Native dashboard otherwise fixes #content at 600px. Override only this landing page. */
 body.drd-admin-home #content { width:auto; max-width:none; min-width:0; }
 body.drd-admin-home #content-main { width:100%; min-width:0; }
-body.drd-admin-home #header, body.drd-operations-page #header { background:#142238;color:#f1f5f9; }
-body.drd-admin-home #header a, body.drd-operations-page #header a { color:#e2e8f0; }
 .ops .hub-nav a, .ops .hub-link, .ops .hub-actions a, .ops .button { text-decoration:none; }
 .ops .hub-link:hover, .ops .hub-actions a:hover { border-color:var(--ops-accent); }
 .ops .hub-app h3, .ops .hub-model, .ops .hub-link strong { overflow-wrap:anywhere; }
 .ops .hub-link { grid-template-columns:minmax(0,1fr) auto; }
-.ops .button, .ops button.default { background:#08734f;color:#fff;border:1px solid #08734f; }
-.ops .button:hover,.ops button.default:hover { background:#07593e; }
+.ops .button, .ops button.default { background:var(--button-bg);color:var(--button-fg);border:1px solid var(--button-bg); }
+.ops .button:hover,.ops button.default:hover { background:var(--button-hover-bg); }
 .ops button:not(.default) { background:var(--darkened-bg);color:var(--body-fg);border:1px solid var(--border-color); }
 @media (prefers-color-scheme: dark) { html:not([data-theme="light"]) .ops { --ops-success:#6ee7b7;--ops-warning:#fbbf24; } }
+
+.ops button.default { background:var(--default-button-bg);color:var(--button-fg);border-color:var(--default-button-bg); }
+.ops button.default:hover { background:var(--default-button-hover-bg); }

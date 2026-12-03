@@ -109,7 +109,7 @@ def manifest(request):
             "start_url": "/",
             "scope": "/",
             "display": "standalone",
-            "background_color": "#0b1513",
+            "background_color": "#111418",
             "theme_color": "#142238",
             "icons": [
                 {"src": static("brand/icon-192.png"), "sizes": "192x192", "type": "image/png"},

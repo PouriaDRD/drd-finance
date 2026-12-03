@@ -489,3 +489,119 @@ class WorkspaceBrowserTests(StaticLiveServerTestCase):
                 )
                 self.assert_no_overflow()
         self.assertEqual(self.errors, [])
+
+    def test_mobile_more_exit_motion_and_reduced_motion(self):
+        self.login()
+        self.page.set_viewport_size({"width": 390, "height": 844})
+        self.page.emulate_media(reduced_motion="no-preference")
+        trigger = self.page.locator("[data-mobile-more-open]")
+        dialog = self.page.locator("#mobile-more-dialog")
+        dialog.evaluate(
+            "el => el.addEventListener('animationstart', e => {"
+            "if (e.animationName === 'mobile-sheet-out' && !e.pseudoElement) "
+            "el.dataset.exitRan = 'yes'; })"
+        )
+        for method in ("button", "escape", "backdrop", "logout"):
+            dialog.evaluate("el => delete el.dataset.exitRan")
+            trigger.click()
+            expect(dialog).to_be_visible()
+            expect(dialog).to_have_css("transform", "matrix(1, 0, 0, 1, 0, 0)")
+            if method == "button":
+                dialog.locator("[data-mobile-more-close]").click()
+            elif method == "escape":
+                self.page.keyboard.press("Escape")
+            elif method == "backdrop":
+                self.page.mouse.click(10, 10)
+            else:
+                dialog.locator("[data-logout-open]").click()
+            expect(dialog).not_to_be_visible()
+            expect(dialog).to_have_attribute("data-exit-ran", "yes")
+            if method == "logout":
+                confirmation = self.page.locator("#logout-dialog")
+                expect(confirmation).to_be_visible()
+                confirmation.locator("[data-logout-close]").click()
+                expect(confirmation).not_to_be_visible()
+            expect(trigger).to_have_attribute("aria-expanded", "false")
+            expect(trigger).to_be_focused()
+        self.page.emulate_media(reduced_motion="reduce")
+        trigger.click()
+        expect(dialog).to_have_css("animation-name", "none")
+        self.page.keyboard.press("Escape")
+        expect(dialog).not_to_be_visible()
+        trigger.click()
+        self.page.set_viewport_size({"width": 1440, "height": 900})
+        expect(dialog).not_to_be_visible()
+        self.assertEqual(self.errors, [])
+
+    def test_neutral_dark_palette_and_richer_public_landing(self):
+        self.page.emulate_media(color_scheme="dark")
+        self.go("home")
+        html = self.page.locator("html")
+        expect(html).to_have_css("color-scheme", "dark")
+        self.assertEqual(
+            html.evaluate("el => getComputedStyle(el).getPropertyValue('--bg').trim()"),
+            "#111418",
+        )
+        expect(self.page.locator(".brand-highlights article")).to_have_count(3)
+        expect(self.page.locator(".brand-spending progress")).to_have_count(4)
+        question = self.page.locator(".brand-faq details").first
+        question.locator("summary").click()
+        expect(question.locator("p")).to_be_visible()
+        for width in (1440, 768, 390, 320):
+            self.page.set_viewport_size({"width": width, "height": 844})
+            self.assert_no_overflow()
+        self.page.locator("[data-theme-toggle]").click()
+        expect(html).to_have_css("color-scheme", "light")
+        self.assert_no_overflow()
+        self.assertEqual(self.errors, [])
+
+    def test_native_admin_palette_light_dark_auto(self):
+        self.login()
+        for route in (
+            "admin:index",
+            "admin:finance_categorymodel_changelist",
+            "operations:center",
+            "operations:logs",
+        ):
+            self.go(route)
+            html = self.page.locator("html")
+            for theme, scheme in (
+                ("light", "light"),
+                ("dark", "dark"),
+                ("auto", "light"),
+                ("auto", "dark"),
+            ):
+                with self.subTest(route=route, theme=theme, scheme=scheme):
+                    self.page.emulate_media(color_scheme=scheme)
+                    result = html.evaluate(
+                        """(el, theme) => {
+                          el.dataset.theme = theme;
+                          const vars = ['--primary','--secondary','--accent','--header-bg',
+                            '--header-color','--header-branding-color','--link-fg',
+                            '--link-hover-color','--link-selected-fg','--selected-row',
+                            '--button-bg','--button-hover-bg','--default-button-bg',
+                            '--default-button-hover-bg','--body-bg','--body-fg'];
+                          const snapshot = () => {
+                            const style = getComputedStyle(el);
+                            const header = document.querySelector('#header');
+                            const caption = document.querySelector('.module caption');
+                            return [vars.map(v => style.getPropertyValue(v).trim()),
+                              getComputedStyle(header).backgroundColor,
+                              getComputedStyle(header).color,
+                              caption ? getComputedStyle(caption).backgroundColor : null];
+                          };
+                          const custom = [...document.styleSheets].filter(sheet => sheet.href &&
+                            new URL(sheet.href).pathname.includes('/static/css/'));
+                          const enabled = custom.filter(sheet => !sheet.disabled);
+                          const actual = snapshot();
+                          let native;
+                          try { enabled.forEach(sheet => sheet.disabled = true); native = snapshot(); }
+                          finally { enabled.forEach(sheet => sheet.disabled = false); }
+                          return {actual, native, count: enabled.length};
+                        }""",
+                        theme,
+                    )
+                    self.assertGreater(result["count"], 0)
+                    self.assertEqual(result["actual"], result["native"])
+            expect(self.page.locator(".drd-admin-brand")).to_be_visible()
+        self.assertEqual(self.errors, [])

@@ -157,5 +157,6 @@ class AccountManagementTests(TestCase):
         self.assertIn("noindex", shell)
         self.assertNotIn("csrfmiddlewaretoken", shell)
         worker = self.client.get(reverse("service_worker"))
-        self.assertContains(worker, "drd-finance-public-v4")
+        self.assertContains(worker, 'const cacheName = "drd-finance-public-v5";')
+        self.assertNotContains(worker, "drd-finance-public-v4")
         self.assertContains(worker, "skipWaiting")

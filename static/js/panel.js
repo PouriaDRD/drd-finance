@@ -96,7 +96,7 @@
   }));
   logout?.querySelector("[data-logout-close]")?.addEventListener("click", () => logout.close());
   // Only an actual backdrop gesture dismisses a modal, never a click in its padding.
-  document.querySelectorAll("dialog").forEach((modal) => {
+  document.querySelectorAll("dialog:not(#mobile-more-dialog)").forEach((modal) => {
     let beganOutside = false;
     const outside = (event) => {
       const rect = modal.getBoundingClientRect();
