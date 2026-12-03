@@ -1,0 +1,12 @@
+{% if user.is_active and user.is_staff and user.is_superuser %}
+<div class="app-operations module" id="admin-operations">
+  <table><caption><a href="{% url 'operations:center' %}" class="section">Operations</a></caption>
+    <thead class="visually-hidden"><tr><th scope="col">Tool</th>{% if show_changelinks %}<th scope="col">Open</th>{% endif %}</tr></thead>
+    <tbody>
+      {% url 'operations:center' as ops_center %}{% url 'operations:logs' as ops_logs %}
+      <tr class="model-operations-center{% if request.path == ops_center %} current-model{% endif %}"><th scope="row"><a href="{{ ops_center }}"{% if request.path == ops_center %} aria-current="page"{% endif %}>Operations center</a></th>{% if show_changelinks %}<td><a class="viewlink" href="{{ ops_center }}">View</a></td>{% endif %}</tr>
+      <tr class="model-log-center{% if request.path == ops_logs %} current-model{% endif %}"><th scope="row"><a href="{{ ops_logs }}"{% if request.path == ops_logs %} aria-current="page"{% endif %}>Log center</a></th>{% if show_changelinks %}<td><a class="viewlink" href="{{ ops_logs }}">View</a></td>{% endif %}</tr>
+    </tbody>
+  </table>
+</div>
+{% endif %}

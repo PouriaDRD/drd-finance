@@ -67,3 +67,30 @@ Full UI, import/export workflows, PWA/SEO and production deployment manager are 
 - RC2: flush the private SQLite snapshot through a writable non-truncating descriptor on Windows/POSIX; keep durability errors fatal and add regression coverage.
 - Add superuser-only Admin operations center, sanitized logs, readiness and system diagnostics.
 - Add guarded Linux manager, scoped Nginx/systemd/logrotate and scheduled worker/backup. Full Linux deployment, browser, concurrent load, schema-changing rollback and actual data migration remain release gates.
+
+### I03-B.1 — Admin and workspace UX / regression expansion
+
+- Redesign the permission-aware admin index, Operations center, private account and data transfer views. Humanize disk and backup sizes without changing raw metrics.
+- Keep native file selection, owner-bound preview and explicit final apply; add accessible Persian drag/drop validation.
+- Add cross-domain regression tests, an explicit real-browser suite and measured branch coverage. No runtime dependency or migration change. See [UI acceptance](architecture/ui-acceptance.md).
+
+### I03-B.1 RC2 — Bulk finance and native admin index
+
+- Restore native admin index with a restricted Operations group. Separate account identity lines.
+- Add confirmed bulk hide, activate and delete actions; preserve uncategorized transactions and exact financial amounts.
+- Add selectable tables and progressive file preview without reselecting a file. Expand regression and browser coverage. No schema or runtime dependency change.
+
+### I03-B.1 RC3 — Reporting clarity and per-app QA
+
+- Replace financial meters with integer-scaled, accessible grouped columns and exact report tables.
+- Separate transfer modes into exclusive, deep-linkable tabs; retain explicit preview and apply.
+- Improve login activity presentation and add dedicated authentication/dashboard tests. No schema or runtime dependency change.
+
+### I03-B.1 RC4 — Compact transfer and final presentation polish
+
+- Keep native admin groups and permissions; display Users, Login Histories, Categories and Transactions in the index/sidebar. Operations is available in both native navigation surfaces for active superusers.
+- Show Tehran's current Solar Hijri date and independent current-month totals; reuse the current-year aggregate on the default dashboard.
+- Separate category income and expense rankings with exact amounts, transaction counts and rounded, direction-specific shares. Preserve overflow fallback and owner isolation.
+- Redesign the transaction table and destructive confirmation; cancel closes the modal, successful deletion returns to the transaction's reporting month.
+- Keep the selected file in memory during a successful preview, show replacement and explicit apply above a scrollable sample, omit redundant apply for an all-duplicate file. Keep native no-JavaScript fallback and existing server proof.
+- Add 18 Django and 3 real-browser regressions. No schema or runtime dependency change.

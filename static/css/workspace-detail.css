@@ -1,0 +1,45 @@
+/* Scoped account and transfer layouts. Shared workspace theme and typography. */
+.detail-page { max-width: 1240px; margin-inline:auto; }
+.detail-page .detail-heading { margin-block: 0 1.4rem; }.detail-page .detail-heading h1 { font-size:clamp(1.35rem,2.1vw,1.8rem); }.detail-kicker { color:var(--drd-accent);font-size:.76rem;font-weight:700; }.detail-grid { display:grid;gap:1rem;align-items:start; }.account-grid { grid-template-columns:minmax(0,1.45fr) minmax(0,1fr); }.transfer-layout { grid-template-columns:minmax(0,1.55fr) minmax(0,1fr); }.detail-page .detail-card { margin:0 0 1rem;padding:clamp(1rem,2vw,1.5rem);min-width:0; }.detail-page .detail-card h2 { font-size:1.04rem; }.detail-page p { line-height:1.85; }.detail-page .detail-card-heading,.identity-heading { display:flex;align-items:center;gap:.85rem;margin-bottom:1.25rem; }.detail-card-heading p,.identity-heading p { margin:.25rem 0 0; }.detail-avatar { display:grid;place-items:center;flex:none;width:64px;height:64px;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--drd-accent); }.detail-avatar .ui-icon { width:30px;height:30px; }.detail-avatar.small { width:42px;height:42px;border-radius:10px; }.detail-avatar.small .ui-icon { width:21px;height:21px; }.identity-heading > div { min-width:0;overflow-wrap:anywhere; }.detail-facts { margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem; }.detail-facts > div { border:1px solid var(--line);border-radius:9px;padding:.85rem;min-width:0; }.detail-facts dt { color:var(--muted);font-size:.78rem;margin-bottom:.3rem; }.detail-facts dd { margin:0;font-weight:600;overflow-wrap:anywhere; }.detail-status { display:inline-block;border:1px solid var(--line);padding:.25rem .55rem;border-radius:6px;white-space:nowrap;font-size:.78rem; }.detail-note { border-inline-start:3px solid var(--primary);background:var(--bg);padding:.85rem 1rem;border-radius:8px;margin:1rem 0;color:var(--text);font-size:.83rem; }.detail-note p { margin:.3rem 0 0; }.detail-table { border:1px solid var(--line);border-radius:9px; }.detail-table td { overflow-wrap:anywhere; }.detail-table tr:last-child td { border-bottom:0; }.detail-table th { background:var(--bg); }.security-card > .detail-avatar { margin-bottom:1rem; }
+.detail-page .detail-nav { margin-block:0 1rem; }.detail-page .detail-nav a { padding:.65rem 1rem; }.detail-page section[id] { scroll-margin-top:76px; }.detail-steps { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem;list-style:none;padding:0;margin:0 0 1.2rem; }.detail-steps li { border:1px solid var(--line);padding:.55rem .4rem;border-radius:8px;display:flex;align-items:center;justify-content:center;gap:.4rem;font-size:.76rem;color:var(--muted); }.detail-steps li span { width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--bg); }.detail-steps li[aria-current] { border-color:var(--primary);color:var(--drd-accent);font-weight:700; }.detail-steps li[aria-current] span { background:var(--primary);color:white; }
+/* Keep the actual native input keyboard-focusable and clickable; no fake file submission. */
+.detail-upload-form label.detail-drop { display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.75rem;position:relative;min-height:218px;padding:1.5rem 1rem;cursor:pointer;overflow:hidden;border:1.5px dashed var(--line); }.detail-upload-form .detail-drop:hover,.detail-upload-form .detail-drop.drag-active,.detail-upload-form .detail-drop:focus-within { border-color:var(--primary);outline:2px solid var(--primary);outline-offset:2px; }.detail-drop .ui-icon { width:38px;height:38px; }.detail-picker { display:inline-flex;align-items:center;justify-content:center;background:var(--primary);color:#fff;border-radius:8px;min-height:38px;padding:.5rem 1.1rem;font-weight:650; }body.js-panel .detail-upload-form .detail-drop input[type=file] { position:absolute;inset:0;width:100%;height:100%;max-width:none;opacity:0;cursor:pointer;padding:0; }.detail-drop [data-file-name] { max-width:100%;overflow-wrap:anywhere;font-size:.78rem;color:var(--muted); }.detail-file-tools { display:flex;justify-content:space-between;align-items:center;gap:.5rem;min-height:1rem;flex-wrap:wrap;margin:.6rem 0; }.detail-file-tools [hidden] { display:none!important; }.detail-file-tools [data-file-error] { font-size:.8rem; }.detail-submit { justify-content:flex-start;flex-wrap:wrap; }.detail-submit button { flex:1 1 125px; }.detail-result { margin:0 0 1rem; }.detail-result div { display:flex;gap:1.5rem;flex-wrap:wrap;margin-top:.5rem; }.detail-help { border-top:1px solid var(--line);padding-top:1.2rem;margin-top:1.25rem; }.detail-help .section-heading { flex-wrap:wrap; }.detail-help .detail-facts > div { background:var(--bg); }.detail-export-options { display:grid;grid-template-columns:1fr 1fr;gap:.7rem; }.detail-export-options button { display:flex;flex-direction:column;align-items:center;gap:.25rem;min-width:0;padding:1rem; }.detail-export-options small { font-size:.7rem; }.detail-page a:focus-visible,.detail-page button:focus-visible { outline:2px solid var(--drd-accent);outline-offset:3px; }
+@media(max-width:1050px){.account-grid,.transfer-layout { grid-template-columns:1fr; }}
+@media(max-width:460px){.detail-facts { grid-template-columns:1fr; }.detail-steps li { flex-direction:column;gap:.25rem;font-size:.7rem; }.detail-page .detail-card { padding:.9rem; }.detail-avatar { width:48px;height:48px; }.detail-page .section-heading { flex-wrap:wrap; }}
+
+body:not(.js-panel) .detail-picker, body:not(.js-panel) .detail-drop [data-file-name] { display:none; }
+body:not(.js-panel) .detail-upload-form .detail-drop input[type=file] { max-width:100%; width:auto; }
+.detail-submit button:disabled { opacity:.65; cursor:not-allowed; }
+
+.identity-heading .identity-name { display:block; margin:0 0 .35rem; line-height:1.55; text-align:start; }
+.identity-heading .identity-email { display:block; margin:0; color:var(--muted); line-height:1.6; overflow-wrap:anywhere; }
+.identity-email bdi { unicode-bidi:isolate; }
+/* Direction of a name never determines the alignment of the whole heading. */
+.identity-heading {align-items:center;justify-content:flex-start}
+.identity-heading .identity-copy {direction:rtl;text-align:right;flex:1;display:grid;justify-items:start;gap:.25rem;min-width:0}
+.identity-heading .identity-name,.identity-heading .identity-email,.identity-heading .identity-caption {text-align:right;width:100%;margin:0;line-height:1.65;overflow-wrap:anywhere}
+.identity-heading .identity-name {font-size:1.15rem!important;font-weight:700}
+.identity-heading .identity-email {font-size:.9rem}
+.identity-heading .identity-caption {font-size:.78rem}
+.identity-copy bdi {unicode-bidi:isolate}
+/* The real file input remains in its form and is never disabled when applying. */
+.detail-upload-form [hidden],.detail-upload-form .detail-drop[hidden],.detail-upload-form .detail-file-tools[hidden] {display:none!important}
+.preview-file-summary {display:flex;align-items:center;gap:.7rem;padding:.7rem .85rem;border:1px solid var(--line);background:var(--bg);border-radius:9px;margin:.65rem 0}
+.preview-file-summary > div {display:grid;gap:.15rem;min-width:0}
+.preview-file-summary strong {font-size:.8rem;color:var(--muted)}
+.preview-file-summary bdi {font-size:.87rem;overflow-wrap:anywhere}
+.detail-upload-form[data-preview-ready] .detail-submit {display:flex;gap:.6rem;margin-block:.75rem 0}
+.detail-upload-form[data-preview-ready] .detail-submit button {flex:0 1 auto;padding-inline:1rem}
+.detail-upload-form[data-preview-ready] button[value=apply] {order:-1;min-width:135px}
+.preview-validity {font-size:.83rem;margin:.4rem 0}
+.preview-table-heading {display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin:.75rem 0 .5rem;flex-wrap:wrap}
+.preview-table-heading h3 {font-size:.91rem;margin:0}
+.preview-table-heading span,.preview-table-note {font-size:.76rem}
+.preview-scroll {max-height:clamp(240px,45vh,420px);overflow:auto;overscroll-behavior:contain}
+.preview-scroll table {min-width:500px;margin:0;border-collapse:separate;border-spacing:0}
+.preview-scroll thead th {position:sticky;top:0;z-index:1;background:var(--bg);white-space:nowrap;border-bottom:1px solid var(--line)}
+.preview-scroll td {vertical-align:middle}
+.preview-scroll td:nth-child(3) {white-space:nowrap;font-weight:650}
+.preview-row-status {font-size:.78rem;font-weight:550;border:1px solid var(--line);border-radius:6px;padding:.2rem .5rem;white-space:nowrap}
+.next-file-link {margin:.5rem 0}
+@media(max-width:480px){.detail-upload-form[data-preview-ready] .detail-submit button {flex:1 1 125px}}

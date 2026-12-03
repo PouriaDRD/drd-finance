@@ -1,0 +1,383 @@
+"""Explicit real-browser suite; QA dependency only, never discovered in normal tests."""
+
+import os
+from concurrent.futures import ThreadPoolExecutor
+from uuid import uuid4
+
+from django.contrib.staticfiles.testing import StaticLiveServerTestCase
+from django.db import connections
+from django.urls import reverse
+from playwright.sync_api import expect, sync_playwright
+
+from apps.accounts.models import UserModel
+from apps.finance.models import TransactionModel
+from apps.finance.services.category import save_category
+
+
+class WorkspaceBrowserTests(StaticLiveServerTestCase):
+    def setUp(self):
+        self.password = "Browser-synthetic-strong-932!"
+        self.owner = UserModel.objects.create_superuser(
+            "browser-owner@example.invalid", self.password, name="Browser fixture"
+        )
+        self.member = UserModel.objects.create_user("browser-member@example.invalid", self.password)
+        self.category = save_category(user=self.owner, name="Browser expense", kind="expense")
+        # Start Playwright after ORM fixtures are committed. Close its loop before
+        # Django flushes the test database; never disable Django async safety.
+        self.playwright = sync_playwright().start()
+        self.addCleanup(self.playwright.stop)
+        self.browser = self.playwright.chromium.launch(
+            executable_path=os.environ["DRD_QA_BROWSER"], headless=True
+        )
+        self.addCleanup(self.browser.close)
+        self.context = self.browser.new_context(viewport={"width": 1440, "height": 900})
+        self.addCleanup(self.context.close)
+        self.page = self.context.new_page()
+        self.page.set_default_timeout(12000)
+        self.errors = []
+        self.page.on("pageerror", lambda exc: self.errors.append(str(exc)))
+
+    def read_db(self, fn):
+        """Use a separate synchronous connection while Playwright's loop runs."""
+
+        def read():
+            try:
+                return fn()
+            finally:
+                connections.close_all()
+
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            return pool.submit(read).result(timeout=10)
+
+    def go(self, route, *args):
+        response = self.page.goto(
+            self.live_server_url + reverse(route, args=args), wait_until="load"
+        )
+        self.assertIsNotNone(response)
+        self.assertEqual(response.status, 200)
+
+    def login(self, user=None):
+        self.go("login")
+        self.page.locator('input[name="username"]').fill((user or self.owner).email)
+        self.page.locator('input[name="password"]').fill(self.password)
+        self.page.locator('form.auth-form button[type="submit"]').click()
+        self.page.wait_for_url("**/panel/dashboard/")
+
+    def assert_no_overflow(self):
+        self.assertTrue(
+            self.page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 2")
+        )
+
+    def csv(self, pk):
+        return {
+            "name": "browser-fixture.csv",
+            "mimeType": "text/csv",
+            "buffer": f"id,date,persian_date,type,category,amount_toman,description\n{pk},2023-03-21,1402/01/01,expense,Browser expense,-1234,synthetic\n".encode(),
+        }
+
+    def test_account_and_transfer_responsive_themes(self):
+        self.login()
+        for route in ("profile", "import_file"):
+            self.go(route)
+            self.assert_no_overflow()
+            self.page.locator("[data-theme-toggle]").click()
+            self.assertIn(self.page.locator("html").get_attribute("data-theme"), ("light", "dark"))
+            self.assert_no_overflow()
+            self.page.set_viewport_size({"width": 390, "height": 844})
+            self.assert_no_overflow()
+            self.page.set_viewport_size({"width": 1440, "height": 900})
+        self.assertEqual(self.errors, [])
+
+    def test_file_selection_validation_clear_and_drop(self):
+        self.login()
+        self.go("import_file")
+        field = self.page.locator('input[type="file"]')
+        submit = self.page.locator('button[value="preview"]')
+        expect(submit).to_be_disabled()
+        field.set_input_files({"name": "bad.txt", "mimeType": "text/plain", "buffer": b"bad"})
+        expect(self.page.locator("[data-file-error]")).to_contain_text("CSV")
+        expect(submit).to_be_disabled()
+        field.set_input_files(
+            {"name": "big.csv", "mimeType": "text/csv", "buffer": b"x" * (2 * 1024 * 1024 + 1)}
+        )
+        expect(submit).to_be_disabled()
+        expect(self.page.locator("[data-file-error]")).to_contain_text("MiB")
+        field.set_input_files(self.csv(uuid4()))
+        expect(submit).to_be_enabled()
+        expect(self.page.locator("[data-file-name]")).to_contain_text("browser-fixture.csv")
+        self.page.locator("[data-file-clear]").click()
+        expect(submit).to_be_disabled()
+        self.page.locator("[data-drop-zone]").evaluate("""zone => {
+            const data = new DataTransfer();
+            data.items.add(new File(['id,data'], 'dropped.csv', {type: 'text/csv'}));
+            zone.dispatchEvent(new DragEvent('drop', {bubbles:true, cancelable:true, dataTransfer:data}));
+        }""")
+        expect(self.page.locator("[data-file-name]")).to_contain_text("dropped.csv")
+        expect(submit).to_be_enabled()
+        self.page.locator("[data-drop-zone]").evaluate("""zone => {
+            const data = new DataTransfer();
+            data.items.add(new File(['one'], 'one.csv', {type: 'text/csv'}));
+            data.items.add(new File(['two'], 'two.csv', {type: 'text/csv'}));
+            zone.dispatchEvent(new DragEvent('drop', {bubbles:true, cancelable:true, dataTransfer:data}));
+        }""")
+        expect(submit).to_be_disabled()
+        expect(self.page.locator("[data-file-error]")).to_contain_text("فقط یک فایل")
+        self.assertEqual(field.evaluate("node => node.files.length"), 0)
+        self.assertEqual(self.errors, [])
+
+    def test_real_preview_and_apply(self):
+        self.login()
+        self.go("import_file")
+        pk = uuid4()
+        self.page.locator('input[type="file"]').set_input_files(self.csv(pk))
+        self.page.locator('button[value="preview"]').click()
+        expect(self.page.locator('[aria-current="step"]')).to_contain_text("پیش‌نمایش")
+        self.assertFalse(self.read_db(lambda: TransactionModel.objects.filter(pk=pk).exists()))
+        expect(self.page.locator('button[value="apply"]')).to_be_enabled()
+        self.assertEqual(
+            self.page.locator('input[type="file"]').evaluate("el => el.files.length"), 1
+        )
+        self.page.locator('button[value="apply"]').click()
+        expect(self.page.locator(".detail-result")).to_contain_text("ثبت موفق")
+        self.assertEqual(self.read_db(lambda: TransactionModel.objects.get(pk=pk).amount), -1234)
+        expect(self.page.locator('[aria-current="step"]')).to_contain_text("ثبت نهایی")
+        self.assertEqual(self.errors, [])
+
+    def test_password_modal_and_no_javascript_fallback(self):
+        self.login()
+        self.go("profile")
+        self.page.locator('a[data-modal][href="' + reverse("password_change") + '"]').click()
+        expect(self.page.locator("#action-dialog")).to_be_visible()
+        self.page.locator("[data-dialog-close]").click()
+        expect(self.page.locator("#action-dialog")).not_to_be_visible()
+        cookies = self.context.cookies()
+        fallback = self.browser.new_context(java_script_enabled=False)
+        self.addCleanup(fallback.close)
+        fallback.add_cookies(cookies)
+        page = fallback.new_page()
+        page.goto(self.live_server_url + reverse("profile"))
+        page.locator('a[data-modal][href="' + reverse("password_change") + '"]').click()
+        expect(page.locator('input[name="old_password"]')).to_be_visible()
+        page.goto(self.live_server_url + reverse("import_file"))
+        self.assertFalse(page.locator('button[value="preview"]').is_disabled())
+
+    def test_admin_root_and_operations_mobile(self):
+        self.login()
+        self.go("admin:index")
+        expect(self.page.locator("#admin-operations")).to_be_visible()
+        expect(self.page.locator("#recent-actions-module")).to_be_visible()
+        expect(self.page.locator("#admin-operations caption")).to_have_text("Operations")
+        for width in (1440, 390):
+            self.page.set_viewport_size({"width": width, "height": 844})
+            self.assert_no_overflow()
+        self.page.locator("#admin-operations").get_by_role(
+            "link", name="Operations center", exact=True
+        ).click()
+        expect(self.page.locator("#ops-health")).to_be_visible()
+        expect(self.page.locator("#ops-backup")).to_be_visible()
+        expect(self.page.locator("#ops-restore")).to_be_visible()
+        self.assert_no_overflow()
+        self.assertEqual(self.errors, [])
+
+    def test_member_cannot_open_operations(self):
+        self.login(self.member)
+        self.page.goto(self.live_server_url + reverse("operations:center"))
+        self.assertEqual(self.page.url, self.live_server_url + reverse("home"))
+        expect(self.page.locator("#ops-backup")).to_have_count(0)
+        self.assertEqual(self.errors, [])
+
+    def test_bulk_category_selection_and_confirmation(self):
+        self.login()
+        self.go("categories")
+        form = self.page.locator("[data-bulk-form]")
+        expect(form.locator("[data-bulk-submit]")).to_be_disabled()
+        form.locator("[data-select-all]").check()
+        form.locator('select[name="action"]').select_option("hide")
+        expect(form.locator("[data-bulk-submit]")).to_be_enabled()
+        form.locator("[data-bulk-submit]").click()
+        expect(self.page.locator("main h1")).to_contain_text("تأیید")
+        self.assertFalse(
+            self.read_db(
+                lambda: self.category.__class__.objects.get(pk=self.category.pk).is_archived
+            )
+        )
+        self.page.locator('form.finance-form button[type="submit"]').click()
+        expect(self.page.locator(".list-table tbody")).to_contain_text("پنهان")
+        self.assertTrue(
+            self.read_db(
+                lambda: self.category.__class__.objects.get(pk=self.category.pk).is_archived
+            )
+        )
+        self.page.set_viewport_size({"width": 390, "height": 844})
+        self.assert_no_overflow()
+        self.assertEqual(self.errors, [])
+
+    def test_profile_identity_lines_and_new_file_invalidates_preview(self):
+        self.login()
+        self.go("profile")
+        name = self.page.locator(".identity-name").bounding_box()
+        email = self.page.locator(".identity-email").bounding_box()
+        self.assertGreaterEqual(email["y"], name["y"] + name["height"] - 1)
+        self.go("import_file")
+        field = self.page.locator('input[type="file"]')
+        field.set_input_files(self.csv(uuid4()))
+        self.page.locator('button[value="preview"]').click()
+        expect(self.page.locator('button[value="apply"]')).to_be_enabled()
+        field.set_input_files(self.csv(uuid4()))
+        expect(self.page.locator('button[value="apply"]')).to_have_count(0)
+        expect(self.page.locator('input[name="proof"]')).to_have_value("")
+        self.assertEqual(self.errors, [])
+
+    def test_transfer_tabs_hash_history_keyboard_and_file_retention(self):
+        self.login()
+        self.go("import_file")
+        expect(self.page.locator("#import")).to_be_visible()
+        expect(self.page.locator("#export")).not_to_be_visible()
+        file_input = self.page.locator('input[type="file"]')
+        file_input.set_input_files(self.csv(uuid4()))
+        self.page.locator('[data-transfer-tab="export"]').click()
+        expect(self.page.locator("#import")).not_to_be_visible()
+        expect(self.page.locator("#export")).to_be_visible()
+        expect(self.page.locator('[data-transfer-tab="export"]')).to_have_attribute(
+            "aria-selected", "true"
+        )
+        self.page.go_back()
+        expect(self.page.locator("#import")).to_be_visible()
+        self.assertEqual(file_input.evaluate("el => el.files.length"), 1)
+        self.page.locator('[data-transfer-tab="import"]').focus()
+        self.page.keyboard.press("End")
+        expect(self.page.locator("#export")).to_be_visible()
+        self.page.goto(self.live_server_url + reverse("import_file") + "#export")
+        expect(self.page.locator("#export")).to_be_visible()
+        self.assertEqual(self.errors, [])
+
+    def test_native_transfer_tabs_without_javascript(self):
+        self.login()
+        fallback = self.browser.new_context(java_script_enabled=False)
+        self.addCleanup(fallback.close)
+        fallback.add_cookies(self.context.cookies())
+        page = fallback.new_page()
+        page.goto(self.live_server_url + reverse("import_file"))
+        expect(page.locator("#import")).to_be_visible()
+        expect(page.locator("#export")).not_to_be_visible()
+        page.locator('[data-transfer-tab="export"]').click()
+        expect(page.locator("#export")).to_be_visible()
+        expect(page.locator("#import")).not_to_be_visible()
+        page.goto(self.live_server_url + reverse("import_file") + "#import")
+        expect(page.locator("#import")).to_be_visible()
+        expect(page.locator("#export")).not_to_be_visible()
+
+    def test_real_report_chart_colors_details_and_mobile(self):
+        from datetime import date
+        from apps.finance.services.transaction import create_transaction
+
+        def seed_chart():
+            income = save_category(user=self.owner, name="Browser income", kind="income")
+            create_transaction(
+                user=self.owner, category_id=income.pk, amount=25000, date=date(2023, 3, 21)
+            )
+            create_transaction(
+                user=self.owner, category_id=self.category.pk, amount=12345, date=date(2023, 3, 21)
+            )
+
+        self.read_db(seed_chart)
+        self.login()
+        for url in (
+            reverse("dashboard") + "?year=1402",
+            reverse("reports") + "?year=1402&month=1",
+            reverse("reports") + "?year=1402&period=year",
+        ):
+            self.page.goto(self.live_server_url + url)
+            expect(self.page.locator("svg.report-chart")).to_be_visible()
+            income = self.page.locator(".report-chart rect.chart-income")
+            expense = self.page.locator(".report-chart rect.chart-expense")
+            expect(income).to_have_count(1)
+            expect(expense).to_have_count(1)
+            self.assertNotEqual(
+                income.evaluate("el => getComputedStyle(el).fill"),
+                expense.evaluate("el => getComputedStyle(el).fill"),
+            )
+            self.assertEqual(self.page.locator("meter").count(), 0)
+            self.page.locator(".report-data summary").click()
+            expect(self.page.locator(".report-data table")).to_be_visible()
+            for width in (1440, 390):
+                self.page.set_viewport_size({"width": width, "height": 844})
+                self.assert_no_overflow()
+            self.page.locator("[data-theme-toggle]").click()
+            self.assert_no_overflow()
+        self.assertEqual(self.errors, [])
+
+    def test_delete_modal_cancel_and_permanent_delete(self):
+        from datetime import date
+        from apps.finance.services.transaction import create_transaction
+
+        pk = self.read_db(
+            lambda: create_transaction(
+                user=self.owner,
+                category_id=self.category.pk,
+                amount=12345,
+                date=date(2023, 3, 21),
+                description="Delete fixture",
+            ).pk
+        )
+        self.login()
+        url = self.live_server_url + reverse("transactions") + "?year=1402&month=1"
+        self.page.goto(url)
+        link = self.page.locator(
+            'a[data-modal][href="' + reverse("transaction_delete", args=[pk]) + '"]'
+        )
+        link.click()
+        dialog = self.page.locator("#action-dialog")
+        expect(dialog).to_be_visible()
+        expect(dialog.locator(".delete-facts")).to_contain_text("Delete fixture")
+        expect(dialog.locator("[data-dialog-cancel]")).to_be_focused()
+        dialog.locator("[data-dialog-cancel]").click()
+        expect(dialog).not_to_be_visible()
+        self.assertEqual(self.page.url, url)
+        self.assertTrue(self.read_db(lambda: TransactionModel.objects.filter(pk=pk).exists()))
+        link.click()
+        dialog.locator('button[type="submit"]').click()
+        self.page.wait_for_url(url)
+        expect(link).to_have_count(0)
+        self.assertFalse(self.read_db(lambda: TransactionModel.objects.filter(pk=pk).exists()))
+        self.assertEqual(self.errors, [])
+
+    def test_preview_picker_hidden_top_actions_and_replace(self):
+        self.login()
+        self.go("import_file")
+        field = self.page.locator('input[type="file"]')
+        field.set_input_files(self.csv(uuid4()))
+        self.page.locator('button[value="preview"]').click()
+        expect(self.page.locator('[data-preview-ready="true"]')).to_be_visible()
+        expect(self.page.locator("[data-drop-zone]")).not_to_be_visible()
+        expect(self.page.locator("[data-file-replace]")).to_be_visible()
+        apply = self.page.locator('button[value="apply"]')
+        expect(apply).to_be_enabled()
+        self.assertLess(
+            apply.bounding_box()["y"], self.page.locator(".preview-scroll").bounding_box()["y"]
+        )
+        self.assertEqual(field.evaluate("el => el.files.length"), 1)
+        with self.page.expect_file_chooser() as chooser:
+            self.page.locator("[data-file-replace]").click()
+        chooser.value.set_files(self.csv(uuid4()))
+        expect(self.page.locator("[data-drop-zone]")).to_be_visible()
+        expect(apply).to_have_count(0)
+        expect(self.page.locator('input[name="proof"]')).to_have_value("")
+        self.assertEqual(self.errors, [])
+
+    def test_profile_alignment_and_current_month_mobile(self):
+        self.login()
+        for width in (1440, 390):
+            self.page.set_viewport_size({"width": width, "height": 844})
+            self.go("profile")
+            for selector in (".identity-name", ".identity-email", ".identity-caption"):
+                self.assertEqual(
+                    self.page.locator(selector).evaluate("el => getComputedStyle(el).textAlign"),
+                    "right",
+                )
+            self.assert_no_overflow()
+            self.go("dashboard")
+            expect(self.page.locator("[data-dashboard-today]")).to_be_visible()
+            expect(self.page.locator('[data-summary-scope="current-month"]')).to_be_visible()
+            self.assert_no_overflow()
+        self.assertEqual(self.errors, [])

@@ -1,0 +1,17 @@
+/* Independent workspaces; hide inactive controls including for keyboard users. */
+.transfer-detail .transfer-layout {display:block;max-width:920px;margin-inline:auto}
+.transfer-detail .detail-nav {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem;padding:.4rem;border:1px solid var(--line);border-radius:11px;background:var(--surface);max-width:920px;margin-inline:auto;margin-bottom:1.2rem}
+.transfer-detail .detail-nav a {display:flex;align-items:center;justify-content:center;gap:.45rem;min-height:44px;border:0;border-radius:8px;color:var(--muted);font-weight:600}
+.transfer-detail .detail-nav a[aria-selected="true"],.transfer-detail .detail-nav a[aria-current="page"] {background:var(--primary);color:#fff}
+.transfer-detail[data-transfer-mode="import"] #export,.transfer-detail[data-transfer-mode="export"] #import,.transfer-detail .transfer-section[hidden] {display:none!important}
+/* Support old direct fragment links without a script or a second visible mode. */
+body:not(.js-panel) .transfer-detail:has(#export:target) #import {display:none!important}
+body:not(.js-panel) .transfer-detail:has(#export:target) #export {display:block!important}
+body:not(.js-panel) .transfer-detail:has(#import:target) #export {display:none!important}
+body:not(.js-panel) .transfer-detail:has(#import:target) #import {display:block!important}
+body:not(.js-panel) .transfer-detail:has(#export:target) [data-transfer-tab="import"],body:not(.js-panel) .transfer-detail:has(#import:target) [data-transfer-tab="export"] {background:transparent;color:var(--muted)}
+body:not(.js-panel) .transfer-detail:has(#export:target) [data-transfer-tab="export"],body:not(.js-panel) .transfer-detail:has(#import:target) [data-transfer-tab="import"] {background:var(--primary);color:#fff}
+.transfer-detail .detail-card {margin-bottom:0}
+.transfer-detail .detail-upload-form label.detail-drop {min-height:185px}
+.transfer-detail .detail-help .detail-facts {grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:700px){.transfer-detail .detail-help .detail-facts {grid-template-columns:repeat(2,minmax(0,1fr))}}

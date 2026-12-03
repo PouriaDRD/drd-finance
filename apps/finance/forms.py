@@ -18,7 +18,11 @@ class CategoryForm(forms.Form):
     description = forms.CharField(
         label="توضیحات", required=False, max_length=2000, widget=forms.Textarea(attrs={"rows": 3})
     )
-    is_archived = forms.BooleanField(label="آرشیو", required=False)
+    is_archived = forms.BooleanField(
+        label="پنهان شدن",
+        required=False,
+        help_text="از فهرست انتخاب تراکنش جدید پنهان می‌شود؛ تراکنش‌های قبلی بدون تغییر باقی می‌مانند.",
+    )
 
 
 class CategorySelect(forms.Select):
@@ -74,6 +78,12 @@ class TransactionForm(forms.Form):
         self.fields["category"].queryset = CategoryModel.objects.filter(user=user).filter(
             Q(is_archived=False) | Q(pk=getattr(instance, "category_id", None))
         )
+        if instance is not None and instance.category_id is None:
+            self.fields["category"].required = False
+            self.fields["category"].empty_label = "فاقد دسته‌بندی"
+            self.fields[
+                "category"
+            ].help_text = "در صورت انتخاب نکردن دسته‌بندی، نوع و علامت مبلغ قبلی حفظ می‌شود."
         self.initial.setdefault("date", jalali(timezone.localdate()))
         if instance:
             self.initial.update(

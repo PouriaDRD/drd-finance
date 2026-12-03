@@ -1,43 +1,31 @@
 {% extends "admin/base_site.html" %}
-{% load static %}
+{% load static operations_format %}
 {% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/admin/operations.css' %}">{% endblock %}
+{% block bodyclass %}{{ block.super }} drd-operations-page{% endblock %}
+{% block content_title %}{% endblock %}
 {% block breadcrumbs %}<div class="breadcrumbs"><a href="{% url 'admin:index' %}">Home</a> › Operations center</div>{% endblock %}
 {% block content %}
 <div class="ops" dir="ltr">
-  <div class="ops-head"><div><h2>System operations</h2><p>Private diagnostics, encrypted snapshots and audited requests.</p></div><a class="button" href="{% url 'operations:logs' %}">Log center</a></div>
-  {% if error %}<p class="errornote">Operations storage is unavailable or requires review. Use the local CLI for diagnostics.</p>{% endif %}
+  <header class="ops-head hub-header"><div><p class="ops-kicker">SYSTEM / RESTRICTED</p><h1>Operations center</h1><p>Private diagnostics, encrypted snapshots and audited requests.</p></div><div class="ops-actions"><a class="button" href="{% url 'operations:center' %}">Refresh</a><a class="button" href="{% url 'operations:logs' %}">Log center</a></div></header>
+  {% if error %}<p class="errornote" role="alert">Operations storage is unavailable or requires review. Use the local CLI for diagnostics.</p>{% endif %}
+  <nav class="hub-nav" aria-label="Operations sections"><a href="#ops-health">Health</a><a href="#ops-backup">Backups</a><a href="#ops-restore">Restore</a><a href="#ops-jobs">Recent operations</a></nav>
+  <section id="ops-health" aria-labelledby="health-heading"><div class="ops-section-head"><h2 id="health-heading">System health</h2><span>Point-in-time snapshot</span></div>
   <div class="ops-metrics">
-    <div><small>Readiness</small><strong>{% if metrics.ready %}Ready{% else %}Unavailable{% endif %}</strong></div>
-    <div><small>CPU</small><strong>{{ metrics.cpu_percent|default_if_none:'—' }}%</strong></div>
-    <div><small>Memory</small><strong>{{ metrics.memory_percent|default_if_none:'—' }}%</strong></div>
-    <div><small>Disk free (bytes)</small><strong>{{ metrics.disk_free_bytes|default_if_none:'—' }}</strong></div>
+    <div><small>Readiness</small><strong class="{% if metrics.ready %}ops-good{% else %}ops-warn{% endif %}">{% if metrics.ready %}Ready{% elif error %}Unknown{% else %}Unavailable{% endif %}</strong></div>
+    <div><small>CPU usage</small><strong>{% if not error and metrics.cpu_percent != None %}{{ metrics.cpu_percent }}%{% else %}—{% endif %}</strong>{% if not error and metrics.cpu_percent != None %}<meter min="0" max="100" value="{{ metrics.cpu_percent }}" aria-label="CPU usage"></meter>{% endif %}</div>
+    <div><small>Memory usage</small><strong>{% if not error and metrics.memory_percent != None %}{{ metrics.memory_percent }}%{% else %}—{% endif %}</strong>{% if not error and metrics.memory_percent != None %}<meter min="0" max="100" value="{{ metrics.memory_percent }}" aria-label="Memory usage"></meter>{% endif %}</div>
+    <div><small>Disk free</small><strong title="{{ metrics.disk_free_bytes|default_if_none:'—' }} bytes">{{ metrics.disk_free_bytes|storage_size }}</strong><small>of {{ metrics.disk_total_bytes|storage_size }} total · SI</small></div>
     <div><small>Backups</small><strong>{{ metrics.backup_count|default_if_none:'—' }}</strong></div>
-    <div><small>Latest backup age (seconds)</small><strong>{{ metrics.last_backup_age_seconds|default_if_none:'—' }}</strong></div>
+    <div><small>Latest backup age</small><strong>{{ metrics.last_backup_age_seconds|default_if_none:'—' }}</strong><small>seconds</small></div>
   </div>
-  <section class="ops-panel">
-    <h2>Service diagnostics</h2>
-    <p>Operator snapshot: {{ metrics.service_snapshot|default:'unavailable' }} · {{ metrics.service_checked_at|default:'Not collected' }}</p>
-    <p>Release: {{ metrics.active_release|default:'—' }} · Port: {{ metrics.port|default:'—' }} · TLS expiry: {{ metrics.tls_expires|default:'—' }}</p>
-    <p>System uptime: {{ metrics.system_uptime_seconds|default_if_none:'—' }} seconds · SQLite: {{ metrics.sqlite_version|default:'—' }}</p>
-    <table><tbody>{% for service, status in metrics.services.items %}<tr><th>{{ service }}</th><td>{{ status }}</td></tr>{% empty %}<tr><td>Run the operator status command to collect service state.</td></tr>{% endfor %}</tbody></table>
-  </section>
-  <section class="ops-panel">
-    <h2>Backup center</h2>
-    <p>Database-only authenticated encryption. Nonempty media blocks snapshot and restore. Keys stay outside archives.</p>
-    <form method="post" action="{% url 'operations:submit' %}">{% csrf_token %}<input type="hidden" name="operation" value="backup"><input type="hidden" name="request_id" value="{{ request_id }}"><button type="submit" class="default">Request backup</button></form>
-    <div class="ops-scroll"><table><thead><tr><th>Backup ID</th><th>Encrypted bytes</th><th>Action</th></tr></thead><tbody>
-      {% for row in backups %}<tr><td><code>{{ row.backup_id }}</code></td><td>{{ row.encrypted_bytes }}</td><td><a href="{% url 'operations:download' row.backup_id %}">Encrypted download</a></td></tr>{% empty %}<tr><td colspan="3">No backups.</td></tr>{% endfor %}
-    </tbody></table></div>
+  <section class="ops-panel"><h2>Service diagnostics</h2><dl class="ops-detail-grid"><div><dt>Operator snapshot</dt><dd>{{ metrics.service_snapshot|default:'unavailable' }} · {{ metrics.service_checked_at|default:'Not collected' }}</dd></div><div><dt>Active release</dt><dd>{{ metrics.active_release|default:'—' }}</dd></div><div><dt>Loopback port</dt><dd>{{ metrics.port|default:'—' }}</dd></div><div><dt>TLS expiry</dt><dd>{{ metrics.tls_expires|default:'—' }}</dd></div><div><dt>System uptime</dt><dd>{{ metrics.system_uptime_seconds|default_if_none:'—' }} seconds</dd></div><div><dt>SQLite</dt><dd>{{ metrics.sqlite_version|default:'—' }}</dd></div></dl>
+    <div class="ops-scroll"><table><tbody>{% for service, status in metrics.services.items %}<tr><th scope="row">{{ service }}</th><td>{{ status }}</td></tr>{% empty %}<tr><td>Run the operator status command to collect service state.</td></tr>{% endfor %}</tbody></table></div>
+  </section></section>
+  <section id="ops-backup" class="ops-panel"><div class="ops-head"><div><p class="ops-kicker">DATA PROTECTION</p><h2>Backup center</h2><p>Database-only authenticated encryption. Nonempty media blocks snapshot and restore. Keys stay outside archives.</p></div><form method="post" action="{% url 'operations:submit' %}">{% csrf_token %}<input type="hidden" name="operation" value="backup"><input type="hidden" name="request_id" value="{{ request_id }}"><button type="submit" class="default">Request backup</button></form></div>
+    <div class="ops-scroll"><table><thead><tr><th>Backup ID</th><th>Encrypted size</th><th>Action</th></tr></thead><tbody>{% for row in backups %}<tr><td><code>{{ row.backup_id }}</code></td><td title="{{ row.encrypted_bytes }} bytes">{{ row.encrypted_bytes|storage_size }}</td><td><a href="{% url 'operations:download' row.backup_id %}">Encrypted download</a></td></tr>{% empty %}<tr><td colspan="3">No backups.</td></tr>{% endfor %}</tbody></table></div>
     <form class="ops-form" method="post" action="{% url 'operations:submit' %}">{% csrf_token %}<input type="hidden" name="operation" value="verify"><input type="hidden" name="request_id" value="{{ verify_id }}"><label>Backup ID <input name="backup_id" maxlength="36" required></label><button type="submit">Request verification</button></form>
   </section>
-  <section class="ops-panel">
-    <h2>Restore request</h2><p>This only queues an offline request. The web application cannot restore the database or stop services.</p>
-    <form class="ops-form" method="post" action="{% url 'operations:submit' %}">{% csrf_token %}<input type="hidden" name="operation" value="restore"><input type="hidden" name="request_id" value="{{ restore_id }}"><label>Backup ID <input name="backup_id" maxlength="36" required></label><label>Repeat backup ID <input name="confirm" maxlength="36" required></label><label>Current password <input type="password" name="password" autocomplete="current-password" maxlength="1024" required></label><button type="submit">Request offline restore</button></form>
-  </section>
-  <section class="ops-panel"><h2>Recent operations</h2><p>Refresh to view status. An interrupted job needs review and is not automatically repeated.</p>
-    <div class="ops-scroll"><table><thead><tr><th>Job ID</th><th>Operation</th><th>State</th><th>Updated (UTC)</th><th>Result</th><th>Action</th></tr></thead><tbody>
-      {% for job in jobs %}<tr><td><code>{{ job.id }}</code></td><td>{{ job.operation }}</td><td>{{ job.state }}</td><td>{{ job.updated_at }}</td><td>{% if job.result.code %}{{ job.result.code }}{% elif job.result.status %}{{ job.result.status }}{% elif job.result.backup_id %}{{ job.result.backup_id }}{% else %}—{% endif %}</td><td>{% if job.state == 'queued' or job.state == 'awaiting_operator' %}<form method="post" action="{% url 'operations:cancel' job.id %}">{% csrf_token %}<button type="submit">Cancel</button></form>{% endif %}</td></tr>{% empty %}<tr><td colspan="6">No requests.</td></tr>{% endfor %}
-    </tbody></table></div>
-  </section>
+  <section id="ops-restore" class="ops-panel ops-caution"><p class="ops-kicker">OFFLINE ONLY</p><h2>Restore request</h2><p>This only queues an offline request. The web application cannot restore the database or stop services.</p><form class="ops-form" method="post" action="{% url 'operations:submit' %}">{% csrf_token %}<input type="hidden" name="operation" value="restore"><input type="hidden" name="request_id" value="{{ restore_id }}"><label>Backup ID <input name="backup_id" maxlength="36" required></label><label>Repeat backup ID <input name="confirm" maxlength="36" required></label><label>Current password <input type="password" name="password" autocomplete="current-password" maxlength="1024" required></label><button type="submit">Request offline restore</button></form></section>
+  <section id="ops-jobs" class="ops-panel"><h2>Recent operations</h2><p>Refresh to view status. An interrupted job needs review and is not automatically repeated.</p><div class="ops-scroll"><table><thead><tr><th>Job ID</th><th>Operation</th><th>State</th><th>Updated (UTC)</th><th>Result</th><th>Action</th></tr></thead><tbody>{% for job in jobs %}<tr><td><code>{{ job.id }}</code></td><td>{{ job.operation }}</td><td><span class="ops-state ops-state-{{ job.state }}">{{ job.state }}</span></td><td>{{ job.updated_at }}</td><td>{% if job.result.code %}{{ job.result.code }}{% elif job.result.status %}{{ job.result.status }}{% elif job.result.backup_id %}{{ job.result.backup_id }}{% else %}—{% endif %}</td><td>{% if job.state == 'queued' or job.state == 'awaiting_operator' %}<form method="post" action="{% url 'operations:cancel' job.id %}">{% csrf_token %}<button type="submit">Cancel</button></form>{% endif %}</td></tr>{% empty %}<tr><td colspan="6">No requests.</td></tr>{% endfor %}</tbody></table></div></section>
 </div>
 {% endblock %}

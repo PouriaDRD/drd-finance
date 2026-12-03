@@ -1,36 +1,20 @@
 {% extends "base.html" %}
-{% load finance_format l10n %}
+{% load static finance_format l10n report_charts %}
 {% block title %}تراکنش‌ها | DRD Finance{% endblock %}
+{% block extrahead %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/finance-tables.css' %}"><script src="{% static 'js/bulk-selection.js' %}" defer></script>{% endblock %}
 {% block content %}
-  <div class="page-heading">
-    <div><h1>{% include "components/icon.html" with icon="wallet" only %} تراکنش‌ها</h1><p class="muted">مدیریت جریان مالی ماهانه</p></div>
-    <a class="button" data-modal href="{% url 'transaction_new' %}">{% include "components/icon.html" with icon="plus" only %} تراکنش جدید</a>
-  </div>
-  {% include "components/period.html" %}
-  {% include "components/metrics.html" %}
-  <section class="panel table-wrap">
-    <form method="get" class="period-form">
-      <input type="hidden" name="year" value="{{ year|unlocalize }}">
-      <input type="hidden" name="month" value="{{ month|unlocalize }}">
-      <input name="q" value="{{ q }}" maxlength="100" placeholder="جست‌وجو در توضیحات" aria-label="جست‌وجو">
-      <button type="submit">{% include "components/icon.html" with icon="search" only %} جست‌وجو</button>
-    </form>
-    <table>
-      <thead><tr><th>تاریخ</th><th>دسته‌بندی</th><th>توضیحات</th><th>مبلغ</th><th>عملیات</th></tr></thead>
-      <tbody>
-        {% for row in rows %}
-          <tr>
-            <td><bdi>{{ row.date|jalali }}</bdi></td>
-            <td>{{ row.category|default:"—" }}</td>
-            <td>{{ row.description|default:"—" }}</td>
-            <td class="{{ row.type }}"><bdi>{{ row.amount|toman }}</bdi></td>
-            <td><a data-modal href="{% url 'transaction_edit' row.pk %}">{% include "components/icon.html" with icon="edit" only %} ویرایش</a> · <a data-modal href="{% url 'transaction_delete' row.pk %}">{% include "components/icon.html" with icon="trash" only %} حذف</a></td>
-          </tr>
-        {% empty %}
-          <tr><td colspan="5">تراکنشی در این دوره وجود ندارد.</td></tr>
-        {% endfor %}
-      </tbody>
-    </table>
-    {% include "components/pagination.html" %}
+<div class="finance-list transaction-list">
+  <header class="page-heading"><div><p class="muted list-kicker">مدیریت مالی</p><h1>{% include "components/icon.html" with icon="wallet" only %} تراکنش‌ها</h1><p class="muted">مدیریت جریان مالی ماهانه</p></div><a class="button" data-modal href="{% url 'transaction_new' %}">{% include "components/icon.html" with icon="plus" only %} تراکنش جدید</a></header>
+  {% include "components/period.html" %}{% include "components/metrics.html" %}
+  <section class="panel list-card"><div class="list-heading transaction-list-heading"><div><h2>فهرست تراکنش‌ها</h2><p class="muted">{{ month|month_name }} {{ year }} · {{ rows.paginator.count }} مورد{% if q %} مطابق جست‌وجو{% endif %}</p></div><span class="list-caption">تازه‌ترین تاریخ در ابتدا</span></div>
+    <form method="get" class="list-search finance-form"><input type="hidden" name="year" value="{{ year|unlocalize }}"><input type="hidden" name="month" value="{{ month|unlocalize }}"><input name="q" value="{{ q }}" maxlength="100" placeholder="جست‌وجو در توضیحات تراکنش‌ها…" aria-label="جست‌وجو"><button type="submit">{% include "components/icon.html" with icon="search" only %} جست‌وجو</button>{% if q %}<a class="button secondary" href="?year={{ year|unlocalize }}&amp;month={{ month|unlocalize }}">پاک کردن</a>{% endif %}</form>
+    <form method="post" action="{% url 'transaction_bulk' %}?year={{ year|unlocalize }}&amp;month={{ month|unlocalize }}" data-bulk-form>{% csrf_token %}
+      <div class="bulk-toolbar"><div class="selection-summary"><span data-selection-count aria-live="polite">۰ مورد انتخاب شده</span><small class="muted">انتخاب همه، فقط همین صفحه</small></div><div class="bulk-controls"><label for="transaction-action">عملیات گروهی</label><select id="transaction-action" name="action" required><option value="">انتخاب عملیات</option><option value="delete">حذف تراکنش‌ها</option></select><button type="submit" class="secondary" data-bulk-submit>ادامه</button></div></div>
+      <p class="muted table-scroll-note">برای مشاهده همه ستون‌ها، جدول را افقی پیمایش کنید.</p>
+      <div class="table-wrap list-table transaction-table" tabindex="0" role="region" aria-label="فهرست تراکنش‌های دوره انتخاب‌شده"><table><colgroup><col class="col-select"><col class="col-date"><col class="col-description"><col class="col-category"><col class="col-amount"><col class="col-actions"></colgroup><thead><tr><th scope="col" class="select-cell"><input type="checkbox" data-select-all disabled aria-label="انتخاب همه موارد این صفحه"></th><th scope="col">تاریخ</th><th scope="col">توضیحات</th><th scope="col">دسته‌بندی</th><th scope="col" class="amount-cell">مبلغ (تومان)</th><th scope="col" class="transaction-actions">عملیات</th></tr></thead><tbody>
+      {% for row in rows %}<tr><td class="select-cell"><input type="checkbox" name="ids" value="{{ row.pk }}" aria-label="انتخاب تراکنش {{ forloop.counter }}"></td><td><bdi class="list-date">{{ row.date|jalali }}</bdi></td><td class="description-cell">{{ row.description|default:"—" }}</td><td><span class="transaction-category{% if not row.category %} muted{% endif %}">{{ row.category|default:"فاقد دسته‌بندی" }}</span></td><td class="amount-cell {{ row.type }}"><bdi>{{ row.amount|toman }}</bdi><small class="direction-label">{% if row.type == 'income' %}درآمد{% else %}هزینه{% endif %}</small></td><td class="transaction-actions"><div class="row-actions"><a class="list-action" data-modal href="{% url 'transaction_edit' row.pk %}">{% include "components/icon.html" with icon="edit" only %} ویرایش</a><a class="list-action delete-action" data-modal href="{% url 'transaction_delete' row.pk %}">{% include "components/icon.html" with icon="trash" only %} حذف</a></div></td></tr>{% empty %}<tr><td colspan="6" class="empty-state">تراکنشی در این دوره وجود ندارد.</td></tr>{% endfor %}
+      </tbody></table></div>
+    </form>{% include "components/pagination.html" %}
   </section>
+</div>
 {% endblock %}

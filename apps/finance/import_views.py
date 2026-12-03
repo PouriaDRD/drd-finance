@@ -77,6 +77,10 @@ def import_file(request):
                 None, "ورود فایل موفق نبود. فایل، مالکیت، تاریخ و پیش‌نمایش معتبر را بررسی کنید."
             )
     year, month = selected_period(request)
+    mode = "export" if request.method == "GET" and request.GET.get("mode") == "export" else "import"
+    scope = request.GET.get("scope", "month")
+    if scope not in {"month", "year", "all"}:
+        scope = "month"
     return render(
         request,
         "finance/import.html",
@@ -84,6 +88,8 @@ def import_file(request):
             "form": form,
             "result": result,
             "proof": proof,
+            "transfer_mode": mode,
+            "export_scope": scope,
             "year": year,
             "month": month,
             "months": enumerate(MONTHS, 1),

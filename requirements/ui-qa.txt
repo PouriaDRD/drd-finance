@@ -1,0 +1,3 @@
+# Isolated QA only; not included by runtime/dev requirements.
+coverage==7.13.3
+playwright==1.57.0

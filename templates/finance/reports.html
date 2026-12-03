@@ -1,56 +1,18 @@
 {% extends "base.html" %}
-{% load finance_format l10n %}
+{% load static finance_format l10n report_charts %}
 {% block title %}گزارش مالی | DRD Finance{% endblock %}
+{% block extrahead %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/reporting.css' %}">{% endblock %}
 {% block content %}
-  <div class="page-heading">
-    <div><h1>{% include "components/icon.html" with icon="chart" only %} گزارش مالی</h1><p class="muted">درآمد، هزینه و مانده</p></div>
-    <nav>
-      <a class="button secondary" href="{% url 'import_file' %}?year={{ year|unlocalize }}&amp;month={{ month|unlocalize }}#export">{% include "components/icon.html" with icon="download" only %} خروجی</a>
-      <a class="button secondary" href="?year={{ year|unlocalize }}&amp;month={{ month|unlocalize }}">ماهانه</a>
-      <a class="button secondary" href="?year={{ year|unlocalize }}&amp;month={{ month|unlocalize }}&amp;period=year">سالانه</a>
-    </nav>
-  </div>
+<div class="report-workspace">
+  <header class="page-heading report-heading"><div><h1>{% include "components/icon.html" with icon="chart" only %} گزارش مالی</h1><p>مقایسه درآمد، هزینه و مانده در دوره انتخاب‌شده</p></div><a class="button secondary" href="{% url 'import_file' %}?mode=export&amp;scope={% if yearly %}year{% else %}month{% endif %}&amp;year={{ year|unlocalize }}&amp;month={{ month|unlocalize }}#export">{% include "components/icon.html" with icon="download" only %} دریافت خروجی دوره</a></header>
+  <nav class="report-period-tabs" aria-label="نوع گزارش"><a href="?year={{ year|unlocalize }}&amp;month={{ month|unlocalize }}"{% if not yearly %} aria-current="page"{% endif %}>گزارش ماهانه</a><a href="?year={{ year|unlocalize }}&amp;month={{ month|unlocalize }}&amp;period=year"{% if yearly %} aria-current="page"{% endif %}>گزارش سالانه</a></nav>
   {% include "components/period.html" %}
+  <div class="report-section-heading"><div><h2>خلاصه {% if yearly %}سال {{ year }}{% else %}{{ month|month_name }} {{ year }}{% endif %}</h2><p class="muted">تمام مبالغ به تومان؛ هزینه به صورت قدرمطلق نمایش داده می‌شود.</p></div><span class="muted">{{ summary.count }} تراکنش</span></div>
   {% include "components/metrics.html" %}
-  <section class="panel">
-    <h2>روند درآمد و هزینه</h2>
-    {% if yearly %}
-      {% for row in rows %}
-        <div class="chart-row"><span>{{ row.label }}</span><meter min="0" max="{{ scale|unlocalize }}" value="{{ row.income|unlocalize }}" aria-label="درآمد" title="{{ row.income|toman }}"></meter><meter class="expense-meter" min="0" max="{{ scale|unlocalize }}" value="{{ row.expense|unlocalize }}" aria-label="هزینه" title="{{ row.expense|toman }}"></meter></div>
-      {% endfor %}
-    {% else %}
-      {% for row in daily %}
-        <div class="chart-row"><span>{{ row.date|jalali }}</span><meter min="0" max="{{ scale|unlocalize }}" value="{{ row.income|unlocalize }}" aria-label="درآمد" title="{{ row.income|toman }}"></meter><meter class="expense-meter" min="0" max="{{ scale|unlocalize }}" value="{{ row.expense|unlocalize }}" aria-label="هزینه" title="{{ row.expense|toman }}"></meter></div>
-      {% empty %}<p class="muted">اطلاعاتی برای نمایش وجود ندارد.</p>{% endfor %}
-    {% endif %}
-  </section>
-  {% if yearly %}
-    <section class="panel table-wrap">
-      <table>
-        <thead><tr><th>ماه</th><th>درآمد</th><th>هزینه</th><th>مانده</th></tr></thead>
-        <tbody>
-          {% for row in rows %}
-            <tr><td>{{ row.label }}</td><td>{{ row.income|toman }}</td><td>{{ row.expense|toman }}</td><td>{{ row.balance|toman }}</td></tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </section>
-  {% else %}
-    <section class="panel table-wrap">
-      <h2>تفکیک دسته‌بندی‌ها</h2>
-      <table>
-        <thead><tr><th>دسته‌بندی</th><th>درآمد</th><th>هزینه</th></tr></thead>
-        <tbody>
-          {% for row in categories %}
-            <tr><td>{{ row.category__name|default:"بدون دسته‌بندی" }}</td><td>{{ row.income|toman }}</td><td>{{ row.expense|toman }}</td></tr>
-          {% empty %}<tr><td colspan="3">اطلاعاتی موجود نیست.</td></tr>{% endfor %}
-        </tbody>
-      </table>
-    </section>
-    <section class="panel">
-      <h2>خروجی ماه انتخاب‌شده</h2>
-      <a class="button secondary" href="{% url 'export_month' 'csv' %}?year={{ year|unlocalize }}&amp;month={{ month|unlocalize }}">{% include "components/icon.html" with icon="download" only %} CSV</a>
-      <a class="button secondary" href="{% url 'export_month' 'xlsx' %}?year={{ year|unlocalize }}&amp;month={{ month|unlocalize }}">{% include "components/icon.html" with icon="download" only %} Excel</a>
-    </section>
+  <section class="panel report-panel"><div class="report-section-heading"><div><h2>{% if yearly %}مقایسه ماهانه درآمد و هزینه{% else %}مقایسه روزانه درآمد و هزینه{% endif %}</h2><p class="muted">{% if yearly %}۱۲ ماه سال شمسی{% else %}روزهای {{ month|month_name }}{% endif %} · مقیاس مشترک برای مقایسه درست</p></div></div>{% if yearly %}{% report_chart rows year %}{% else %}{% report_chart daily year month %}{% endif %}</section>
+  {% if not yearly %}
+    {% include "components/category_breakdown.html" %}
   {% endif %}
+  <section class="panel report-panel"><div class="report-section-heading"><div><h2>خروجی گزارش {% if yearly %}سالانه{% else %}ماهانه{% endif %}</h2><p class="muted">دریافت تراکنش‌های همین دوره، بدون تغییر داده‌ها</p></div><div class="report-actions"><a class="button secondary" href="{% url 'export_month' 'csv' %}?scope={% if yearly %}year{% else %}month{% endif %}&amp;year={{ year|unlocalize }}&amp;month={{ month|unlocalize }}">CSV</a><a class="button secondary" href="{% url 'export_month' 'xlsx' %}?scope={% if yearly %}year{% else %}month{% endif %}&amp;year={{ year|unlocalize }}&amp;month={{ month|unlocalize }}">Excel</a></div></div></section>
+</div>
 {% endblock %}

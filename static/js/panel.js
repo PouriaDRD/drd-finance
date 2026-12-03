@@ -62,7 +62,14 @@
         if (current !== generation) return;
         if (!response.ok || response.redirected || !loadContent(await response.text(), link.href)) { location.assign(link.href); return; }
         if (!dialog.open) dialog.showModal();
+        target.querySelector("[data-dialog-cancel]")?.focus();
       } catch { if (current === generation) location.assign(link.href); }
+    });
+    dialog.addEventListener("click", (event) => {
+      const cancel = event.target.closest("[data-dialog-cancel]");
+      if (!cancel) return;
+      event.preventDefault();
+      if (!pending()) dialog.close();
     });
     dialog.addEventListener("submit", async (event) => {
       const form = event.target;
@@ -114,17 +121,44 @@
   const zone = document.querySelector("[data-drop-zone]");
   if (zone) {
     const input = zone.querySelector("input[type=file]");
-    const name = document.querySelector("[data-file-name]");
-    const refresh = () => {
-      const file = input.files[0];
-      name.textContent = file ? `${file.name} · ${(file.size / 1024).toFixed(1)} KB` : "فایلی انتخاب نشده است";
+    const form = input?.form;
+    const name = zone.querySelector("[data-file-name]");
+    if (!input || !form || !name) return;
+    const clear = form.querySelector("[data-file-clear]");
+    const error = form.querySelector("[data-file-error]");
+    const buttons = [...form.querySelectorAll('button[name="action"]')];
+    const validate = (files) => {
+      if (files.length !== 1) return "فقط یک فایل انتخاب کنید.";
+      const file = files[0];
+      if (!/\.(csv|xlsx)$/i.test(file.name)) return "فقط فایل CSV یا XLSX مجاز است.";
+      if (file.size === 0 || file.size > 2 * 1024 * 1024) return "حجم فایل باید بیشتر از صفر و حداکثر ۲ MiB باشد.";
+      return "";
     };
-    input.addEventListener("change", refresh);
+    const refresh = (message = "") => {
+      const file = input.files[0];
+      const invalid = message || (file ? validate(input.files) : "");
+      if (invalid) input.value = "";
+      const selected = input.files[0];
+      name.textContent = selected ? `${selected.name} · ${(selected.size / 1024).toFixed(1)} KiB` : "فایلی انتخاب نشده است";
+      if (error) error.textContent = invalid;
+      if (clear) clear.hidden = !selected;
+      buttons.forEach((button) => { button.disabled = !selected; });
+    };
+    input.addEventListener("change", () => refresh());
+    clear?.addEventListener("click", () => { input.value = ""; refresh(); input.focus(); });
     ["dragenter", "dragover"].forEach((type) => zone.addEventListener(type, (event) => { event.preventDefault(); zone.classList.add("drag-active"); }));
     ["dragleave", "drop"].forEach((type) => zone.addEventListener(type, (event) => { event.preventDefault(); zone.classList.remove("drag-active"); }));
     zone.addEventListener("drop", (event) => {
-      if (event.dataTransfer.files.length !== 1) { name.textContent = "فقط یک فایل انتخاب کنید."; return; }
-      try { input.files = event.dataTransfer.files; refresh(); } catch { name.textContent = "از دکمه انتخاب فایل استفاده کنید."; }
+      const files = event.dataTransfer?.files;
+      const invalid = files ? validate(files) : "فایلی انتخاب نشده است.";
+      if (invalid) { refresh(invalid); return; }
+      try { input.files = files; refresh(); } catch { refresh("از دکمه انتخاب فایل استفاده کنید."); }
     });
+    form.addEventListener("submit", (event) => {
+      const invalid = validate(input.files);
+      if (invalid) { event.preventDefault(); refresh(invalid); input.focus(); }
+    });
+    window.addEventListener("pageshow", () => refresh());
+    refresh();
   }
 })();

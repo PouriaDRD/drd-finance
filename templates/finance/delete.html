@@ -1,14 +1,23 @@
 {% extends "base.html" %}
-{% load finance_format %}
+{% load finance_format l10n %}
 {% block title %}حذف تراکنش | DRD Finance{% endblock %}
 {% block content %}
-  <section class="panel form-panel" data-modal-content>
-    <h1>{% include "components/icon.html" with icon="trash" only %} حذف تراکنش</h1>
-    <p>آیا از حذف تراکنش به مبلغ {{ row.amount|toman }} مطمئن هستید؟</p>
-    <form method="post" data-modal-form>
-      {% csrf_token %}
-      <button class="danger" type="submit">{% include "components/icon.html" with icon="trash" only %} تأیید حذف</button>
-      <a href="{% url 'transactions' %}">انصراف</a>
-    </form>
-  </section>
+<section class="panel form-panel delete-confirm" data-modal-content>
+  <h1>حذف تراکنش</h1>
+  <div class="delete-intro"><span class="delete-symbol" aria-hidden="true">{% include "components/icon.html" with icon="trash" only %}</span><div><h2>این تراکنش حذف شود؟</h2><p class="muted">این عملیات دائمی است و مبلغ از گزارش‌های حساب حذف می‌شود.</p></div></div>
+  <dl class="delete-facts">
+    <div><dt>مبلغ</dt><dd class="{{ row.type }}"><bdi>{{ row.amount|toman }}</bdi></dd></div>
+    <div><dt>نوع</dt><dd>{% if row.type == 'income' %}درآمد{% else %}هزینه{% endif %}</dd></div>
+    <div><dt>دسته‌بندی</dt><dd>{{ row.category|default:"فاقد دسته‌بندی" }}</dd></div>
+    <div><dt>تاریخ</dt><dd><bdi>{{ row.date|jalali }}</bdi></dd></div>
+    <div class="delete-description"><dt>توضیحات</dt><dd>{{ row.description|default:"—" }}</dd></div>
+  </dl>
+  <form method="post" data-modal-form>
+    {% csrf_token %}
+    <div class="delete-actions">
+      <a class="button secondary" data-dialog-cancel href="{% url 'transactions' %}?year={{ row.year|unlocalize }}&amp;month={{ row.month|unlocalize }}">انصراف</a>
+      <button class="danger" type="submit">{% include "components/icon.html" with icon="trash" only %} حذف دائمی</button>
+    </div>
+  </form>
+</section>
 {% endblock %}

@@ -3,11 +3,14 @@
 from django.urls import path
 
 from . import views
+from .bulk_views import bulk
 from .exports import export_center, export_month, export_template
 from .import_views import import_file
 
 urlpatterns = [
     path("categories/", views.categories, name="categories"),
+    path("categories/bulk/", bulk, {"resource": "categories"}, name="category_bulk"),
+    path("transactions/bulk/", bulk, {"resource": "transactions"}, name="transaction_bulk"),
     path("categories/new/", views.category_form, name="category_new"),
     path("categories/<uuid:pk>/edit/", views.category_form, name="category_edit"),
     path("transactions/", views.transactions, name="transactions"),

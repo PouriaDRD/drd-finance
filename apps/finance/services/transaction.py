@@ -34,10 +34,20 @@ def create_transaction(*, user, category_id, amount: int, date, description=""):
 def update_transaction(*, user, transaction_id, category_id, amount: int, date, description=""):
     """Update an owned transaction, allowing its existing archived category."""
     row = owned_transactions(user).get(pk=transaction_id)
-    category = CategoryModel.objects.get(pk=category_id, user=user)
-    if category.is_archived and category.pk != row.category_id:
-        raise ValidationError({"category": "Category is archived."})
-    row.category, row.type, row.amount = category, category.type, _signed_amount(amount, category)
+    if category_id is None:
+        if row.category_id is not None:
+            raise ValidationError({"category": "Category is required."})
+        validate_stored_amount(amount, signed=False)
+        row.amount = amount if row.type == "income" else -amount
+    else:
+        category = CategoryModel.objects.get(pk=category_id, user=user)
+        if category.is_archived and category.pk != row.category_id:
+            raise ValidationError({"category": "Category is archived."})
+        row.category, row.type, row.amount = (
+            category,
+            category.type,
+            _signed_amount(amount, category),
+        )
     row.date, row.description = date, description
     row.save()
     audit_on_commit(Event.TRANSACTION_UPDATED)

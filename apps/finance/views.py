@@ -8,6 +8,7 @@ from django.core.paginator import Paginator
 from django.db import IntegrityError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.urls import reverse
 from django.views.decorators.http import require_http_methods, require_safe
 
 from apps.core.formatting import english_digits
@@ -15,6 +16,7 @@ from apps.finance.forms import CategoryForm, TransactionForm
 from apps.finance.models import CategoryModel
 from apps.finance.repositories.transaction import owned_transactions
 from apps.finance.selectors.reporting import grouped_summary, period_summary
+from apps.finance.selectors.breakdown import category_sections
 from apps.finance.services.category import save_category
 from apps.finance.services.transaction import (
     create_transaction,
@@ -129,7 +131,10 @@ def transaction_form(request, pk=None):
         try:
             if pk:
                 update_transaction(
-                    user=request.user, transaction_id=pk, category_id=category.pk, **values
+                    user=request.user,
+                    transaction_id=pk,
+                    category_id=category.pk if category else None,
+                    **values,
                 )
             else:
                 create_transaction(user=request.user, category_id=category.pk, **values)
@@ -153,7 +158,7 @@ def transaction_delete(request, pk):
     if request.method == "POST":
         delete_transaction(user=request.user, transaction_id=pk)
         messages.success(request, "تراکنش حذف شد.")
-        return redirect("transactions")
+        return redirect(f"{reverse('transactions')}?year={row.year}&month={row.month}")
     return render(request, "finance/delete.html", {"row": row})
 
 
@@ -173,7 +178,11 @@ def reports(request):
         else []
     )
     categories = (
-        [] if yearly else grouped_summary(request.user, year=year, month=month, by="category__name")
+        []
+        if yearly
+        else grouped_summary(
+            request.user, year=year, month=month, by="category__name", split_direction=True
+        )
     )
     daily = [] if yearly else grouped_summary(request.user, year=year, month=month, by="date")
     scale = max([1, *(max(row["income"], row["expense"]) for row in rows + daily)])
@@ -188,6 +197,7 @@ def reports(request):
             "rows": rows,
             "yearly": yearly,
             "categories": categories,
+            "category_sections": category_sections(categories, summary) if not yearly else [],
             "daily": daily,
             "scale": scale,
         },

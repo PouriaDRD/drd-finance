@@ -1,0 +1,23 @@
+{% load finance_format l10n %}
+<figure class="report-figure" data-financial-chart>
+  <div class="report-chart-header"><div class="report-legend"><span><i class="chart-income"></i> درآمد</span><span><i class="chart-expense"></i> هزینه</span><span><i class="chart-future"></i> دوره آینده</span></div><span class="muted">مقیاس مشترک · تومان</span></div>
+  {% if show_totals %}<dl class="chart-period-totals"><div><dt>درآمد این سال</dt><dd class="income"><bdi>{{ chart.totals.income|toman }}</bdi></dd></div><div><dt>هزینه این سال</dt><dd class="expense"><bdi>{{ chart.totals.expense|toman }}</bdi></dd></div><div><dt>مانده این سال</dt><dd><bdi>{{ chart.totals.balance|toman }}</bdi></dd></div></dl>{% endif %}
+  {% if chart.has_data %}
+  <div class="report-chart-scroll" tabindex="0" role="region" aria-label="نمودار قابل پیمایش درآمد و هزینه">
+    <svg class="report-chart {% if chart.daily %}daily-chart{% endif %}" viewBox="0 0 {{ chart.width|unlocalize }} 296" width="{{ chart.width|unlocalize }}" height="296" role="img" aria-labelledby="finance-chart-title finance-chart-desc">
+      <title id="finance-chart-title">مقایسه درآمد و هزینه</title><desc id="finance-chart-desc">ستون سبز درآمد و ستون قرمز هزینه است. مقادیر دقیق و مانده هر دوره در جدول زیر نمودار آمده است. ترتیب زمانی از راست به چپ است.</desc>
+      {% for tick in chart.ticks %}<line class="chart-gridline{% if forloop.first %} chart-baseline{% endif %}" x1="16" y1="{{ tick.y|unlocalize }}" x2="{{ chart.axis|unlocalize }}" y2="{{ tick.y|unlocalize }}"/><text class="chart-axis-label" x="{{ chart.axis|add:12|unlocalize }}" y="{{ tick.y|add:4|unlocalize }}" text-anchor="start" direction="ltr">{{ tick.label }}</text>{% endfor %}
+      {% for point in chart.points %}<g class="chart-point{% if point.future %} chart-point-future{% endif %}" data-chart-period="{{ point.label }}" role="img" aria-label="{{ point.description }}" tabindex="0"><title>{{ point.description }}</title>
+        {% if point.income_h %}<rect class="chart-income" x="{{ point.income_x|unlocalize }}" y="{{ point.income_y|unlocalize }}" width="{{ chart.bar|unlocalize }}" height="{{ point.income_h|unlocalize }}" rx="2"/>{% endif %}
+        {% if point.expense_h %}<rect class="chart-expense" x="{{ point.expense_x|unlocalize }}" y="{{ point.expense_y|unlocalize }}" width="{{ chart.bar|unlocalize }}" height="{{ point.expense_h|unlocalize }}" rx="2"/>{% endif %}
+        {% if not point.income_h and not point.expense_h %}<circle class="chart-zero" cx="{{ point.x|unlocalize }}" cy="{{ chart.base|unlocalize }}" r="2.5"/>{% endif %}
+        <text class="chart-period-label" x="{{ point.x|unlocalize }}" y="267" text-anchor="middle">{{ point.short }}</text>
+      </g>{% endfor %}
+      <text class="chart-axis-label" x="{{ chart.axis|unlocalize }}" y="290" text-anchor="end">{% if chart.daily %}روز ماه{% else %}ماه شمسی{% endif %}</text>
+    </svg>
+  </div>
+  <p class="chart-scroll-hint">در صفحه‌های باریک، برای دیدن تمام دوره‌ها نمودار را به چپ بکشید.</p>
+  <figcaption class="muted">ستون‌ها از صفر آغاز می‌شوند. برای مبالغ دقیق، جدول زیر را باز کنید؛ مبالغ بسیار کوچک ممکن است فقط یک پیکسل دیده شوند.</figcaption>
+  {% else %}<div class="report-empty"><strong>تراکنشی در این دوره ثبت نشده است.</strong><p class="muted">با ثبت اولین تراکنش، نمودار درآمد و هزینه نمایش داده می‌شود.</p></div>{% endif %}
+  <details class="report-data"><summary>مشاهده اعداد دقیق و مانده هر {% if chart.daily %}روز{% else %}ماه{% endif %}</summary><div class="table-wrap report-table"><table><thead><tr><th scope="col">دوره</th><th scope="col">درآمد</th><th scope="col">هزینه</th><th scope="col">مانده</th></tr></thead><tbody>{% for point in chart.points %}<tr><th scope="row">{{ point.label }}</th>{% if point.future %}<td colspan="3" class="muted">هنوز نرسیده</td>{% else %}<td class="income"><bdi>{{ point.income|toman }}</bdi></td><td class="expense"><bdi>{{ point.expense|toman }}</bdi></td><td><bdi>{{ point.balance|toman }}</bdi></td>{% endif %}</tr>{% endfor %}</tbody></table></div></details>
+</figure>

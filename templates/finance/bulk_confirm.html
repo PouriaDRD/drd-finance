@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}تأیید عملیات گروهی | DRD Finance{% endblock %}
+{% block content %}
+<section class="panel form-panel">
+  <h1>تأیید {{ label }} گروهی</h1>
+  <p>تعداد موارد انتخاب‌شده: {{ count }}</p>
+  {% if action == 'delete' %}<p class="expense">این عملیات قابل بازگشت نیست. {% if resource == 'categories' %}تراکنش‌های مرتبط حذف نمی‌شوند و فاقد دسته‌بندی خواهند شد.{% else %}تراکنش‌های انتخاب‌شده برای همیشه حذف می‌شوند.{% endif %}</p>{% endif %}
+  <form method="post" class="finance-form">
+    {% csrf_token %}
+    {% for id in ids %}<input type="hidden" name="ids" value="{{ id }}">{% endfor %}
+    <input type="hidden" name="action" value="{{ action }}"><input type="hidden" name="proof" value="{{ proof }}">
+    <div class="form-actions"><button type="submit"{% if action == 'delete' %} class="danger"{% endif %}>تأیید {{ label }}</button><a class="button secondary" href="{{ back }}">انصراف</a></div>
+  </form>
+</section>
+{% endblock %}

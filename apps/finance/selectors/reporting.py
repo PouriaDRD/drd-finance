@@ -58,22 +58,28 @@ def period_summary(user, *, year=None, month=None):
     return values
 
 
-def grouped_summary(user, *, year, month=None, by="month"):
+def grouped_summary(user, *, year, month=None, by="month", split_direction=False):
     """Aggregate a bounded group key; no caller-supplied ORM expressions."""
     if by not in {"month", "date", "category__name"}:
         raise ValueError("Unsupported grouping.")
+    if split_direction and by != "category__name":
+        raise ValueError("Direction split requires category grouping.")
+    fields = (by, "type") if split_direction else (by,)
     rows = _period(user, year, month)
     try:
-        result = list(rows.order_by().values(by).annotate(**_aggregates()).order_by(by))
+        result = list(rows.order_by().values(*fields).annotate(**_aggregates()).order_by(*fields))
     except OperationalError as error:
         if not _overflow(rows, error):
             raise
         grouped = {}
         for key, amount, kind in (
-            rows.order_by(by).values_list(by, "amount", "type").iterator(chunk_size=1000)
+            rows.order_by(*fields).values_list(by, "amount", "type").iterator(chunk_size=1000)
         ):
-            _add(grouped.setdefault(key, _zero()), amount, kind)
-        return [{by: key, **values} for key, values in grouped.items()]
+            group = (key, kind) if split_direction else (key,)
+            _add(grouped.setdefault(group, _zero()), amount, kind)
+        return [
+            {**dict(zip(fields, key, strict=True)), **values} for key, values in grouped.items()
+        ]
     for row in result:
         row["expense"] = -row["expense"]
     return result

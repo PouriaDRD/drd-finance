@@ -1,0 +1,57 @@
+/* Scoped financial tables. No layout or color overrides outside these pages. */
+.finance-list { max-width: 1440px; margin-inline: auto; }
+.finance-list .list-kicker { font-size: .75rem; color: var(--drd-accent); margin: 0 0 .25rem; }
+.finance-list .list-card { padding: 0; overflow: hidden; }
+.list-heading { padding: 1.15rem 1.25rem .75rem; }
+.list-heading h2, .list-heading p { margin: 0; }
+.list-heading p { font-size: .82rem; margin-top: .25rem; }
+.bulk-toolbar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.75rem; padding:.75rem 1.25rem; background:var(--bg); border-block:1px solid var(--line); font-size:.82rem; }
+.bulk-controls { display:flex; align-items:center; gap:.6rem; flex-wrap:wrap; }
+.bulk-controls select { font:inherit; border:1px solid var(--line); color:var(--text); background:var(--surface); padding:.45rem .65rem; border-radius:7px; min-height:36px; }
+.bulk-toolbar button:disabled { opacity:.55; cursor:not-allowed; }
+.finance-list .list-table { overflow-x:auto; }
+.list-table table { min-width: 620px; table-layout:auto; }
+.list-table th { background:var(--surface); white-space:nowrap; font-weight:650; }
+.authenticated .list-table th, .authenticated .list-table td { padding:.85rem 1rem; vertical-align:middle; }
+.list-table tbody tr:hover { background:var(--bg); }
+.list-table tbody tr.is-selected { background:color-mix(in srgb,var(--primary) 12%,var(--surface)); }
+.list-table .select-cell { width:42px; text-align:center; }
+.select-cell input { width:16px; height:16px; accent-color:var(--primary); cursor:pointer; }
+.category-name { display:flex; align-items:center; gap:.65rem; }
+.category-name small { display:block; font-size:.75rem; color:var(--muted); overflow-wrap:anywhere; }
+.category-name strong { font-weight:650; overflow-wrap:anywhere; }
+.category-mark { display:grid; place-items:center; width:34px; height:34px; flex:none; border:1px solid var(--line); border-radius:9px; background:var(--bg); }
+.list-pill { display:inline-block; padding:.28rem .6rem; border:1px solid var(--line); border-radius:6px; font-size:.78rem; white-space:nowrap; max-width:100%; overflow-wrap:anywhere; }
+.list-table .list-action { display:inline-flex; align-items:center; gap:.35rem; padding:.4rem .55rem; background:var(--bg); border:1px solid var(--line); border-radius:7px; text-decoration:none; white-space:nowrap; color:var(--text); }
+.list-table .list-action:hover { border-color:var(--primary); color:var(--drd-accent); }
+.list-table .delete-action { color:var(--expense); }
+.list-action .ui-icon { width:15px; height:15px; }
+.row-actions { display:flex; gap:.35rem; }
+.list-date,.amount-cell { white-space:nowrap; font-variant-numeric:tabular-nums; }
+.amount-cell { text-align:end; font-weight:650; }
+.description-cell { max-width:320px; overflow-wrap:anywhere; }
+.list-search { display:flex; gap:.6rem; align-items:center; padding:.2rem 1.25rem 1rem; flex-wrap:wrap; }
+.finance-list .list-search input[name=q] { flex:1 1 200px; width:auto; min-width:0; }
+.finance-list .pagination { padding:.8rem 1.25rem; }
+.list-footnote { margin:.75rem 1.25rem; font-size:.76rem; }
+@media(max-width:600px){.list-heading,.bulk-toolbar,.list-search { padding-inline:.8rem; }.bulk-toolbar { align-items:flex-start; flex-direction:column; }.bulk-controls { width:100%; }.bulk-controls select { flex:1; }.list-table table { min-width:620px; }}
+.transaction-list-heading {display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
+.list-caption,.table-scroll-note {font-size:.76rem;color:var(--muted)}
+.selection-summary {display:grid;gap:.1rem}.selection-summary small {font-size:.7rem}
+.transaction-list .table-scroll-note {display:none;margin:.5rem .85rem}
+.transaction-table table {table-layout:fixed;min-width:760px;margin:0;border-collapse:separate;border-spacing:0}
+.transaction-table .col-select {width:46px}.transaction-table .col-date {width:114px}.transaction-table .col-category {width:19%}.transaction-table .col-amount {width:166px}.transaction-table .col-actions {width:158px}
+.authenticated .transaction-table th,.authenticated .transaction-table td {padding:.68rem .72rem;vertical-align:middle}
+.transaction-table thead th {background:var(--bg);font-size:.77rem;color:var(--muted)}
+.transaction-table .description-cell {font-weight:550;overflow-wrap:anywhere;text-align:start}
+.transaction-table .transaction-category {display:inline-block;padding:.27rem .5rem;border-radius:6px;border:1px solid var(--line);background:var(--bg);font-size:.78rem;line-height:1.5;overflow-wrap:anywhere;max-width:100%}
+.transaction-table .amount-cell {text-align:end;white-space:normal;overflow-wrap:anywhere}
+.transaction-table .amount-cell bdi {display:block;font-variant-numeric:tabular-nums;font-weight:700;line-height:1.55}
+.transaction-table .direction-label {display:block;font-size:.69rem;color:var(--muted);font-weight:400;margin-top:.15rem}
+.transaction-table .transaction-actions {text-align:center}
+.transaction-table .row-actions {justify-content:center;flex-wrap:wrap}
+.transaction-table .list-action {padding:.3rem .44rem;font-size:.76rem;min-height:30px}
+.transaction-table tbody tr:nth-child(even):not(.is-selected) {background:color-mix(in srgb,var(--bg) 40%,var(--surface))}
+.transaction-table tbody tr:hover {background:var(--bg)}
+.transaction-table tbody tr.is-selected {background:color-mix(in srgb,var(--primary) 12%,var(--surface))}
+@media(max-width:1100px){.transaction-list .table-scroll-note {display:block}}
