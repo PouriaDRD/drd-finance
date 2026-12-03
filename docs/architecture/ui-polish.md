@@ -9,3 +9,7 @@
 ## Authentication and navigation
 
 The public header contains the theme toggle and left-aligned brand. Login remains available from the landing page. Guide links remain in the landing, footer and panel sidebar. Authentication uses existing Django forms, CSRF and safe redirects; logout remains POST-only. Password visibility is browser-local. Scrollbars use CSS theme tokens with native platform fallback for unsupported select pickers.
+
+## Account management and offline shell
+
+Account administration allows only active superusers to write. Ordinary staff retain Django read permissions. Self-demotion, self-deactivation and self-deletion are blocked; other superusers must be demoted before deletion. Confirmed account deletion cascades to associated transactions, categories and login history. Direct finance admin writes remain disabled. Password changes use Django validators and hashes, with CSRF and audit events. The offline worker precaches only an anonymous static shell and its explicit assets, never private responses; GET navigation to the landing, guide and panel may receive a generic 503 fallback on network failure. Auth/admin and mutations remain network-only. Existing registrations remain unchanged except Persian labels.

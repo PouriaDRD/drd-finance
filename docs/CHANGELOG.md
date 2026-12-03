@@ -44,3 +44,7 @@ Full UI, import/export workflows, PWA/SEO and production deployment manager are 
 ### I02-D — Authentication and navigation polish
 
 - Redesigned authentication and logout dialog; compact public header and shared theme scrollbars.
+
+### I02-E — Account management and offline shell
+
+- Superuser-only account creation, edits, password changes and confirmed account deletion; themed offline shell; Persian registration labels.

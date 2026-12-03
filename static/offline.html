@@ -1,22 +1,56 @@
 <!doctype html>
-<html lang="fa" dir="rtl">
+<html lang="fa" dir="rtl" data-theme="system">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="robots" content="noindex, nofollow">
-    <link rel="stylesheet" href="/static/css/tokens.css">
-    <link rel="stylesheet" href="/static/css/base.css">
-    <link rel="stylesheet" href="/static/css/typography.css">
-    <title>آفلاین | DRD Finance</title>
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#142238">
+    <title>عدم دسترسی به سامانه | DRD Finance</title>
+    <script src="/static/js/theme.js"></script>
+    <script src="/static/js/offline.js" defer></script>
+    <style>
+      @font-face { font-family: "Vazir FD"; src: url("/static/fonts/vazirmatn/Vazirmatn-Regular-FD.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+      @font-face { font-family: "Vazir FD"; src: url("/static/fonts/vazirmatn/Vazirmatn-Bold-FD.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+      :root { color-scheme: light; --bg: #f4f7fa; --surface: #fff; --text: #142238; --muted: #52647a; --line: #dce4ed; --accent: #1d4ed8; }
+      :root[data-theme="dark"] { color-scheme: dark; --bg: #0b1019; --surface: #131c29; --text: #f1f5f9; --muted: #a3b2c7; --line: #2b394c; --accent: #91b4ff; }
+      @media (prefers-color-scheme: dark) { :root[data-theme="system"] { color-scheme: dark; --bg: #0b1019; --surface: #131c29; --text: #f1f5f9; --muted: #a3b2c7; --line: #2b394c; --accent: #91b4ff; } }
+      * { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: var(--muted) var(--bg); }
+      body { margin: 0; min-height: 100dvh; display: grid; grid-template-rows: auto 1fr auto; background: var(--bg); color: var(--text); font: 400 14px/1.9 "Vazir FD", Tahoma, sans-serif; }
+      header { display: flex; direction: ltr; align-items: center; justify-content: space-between; padding: 10px 24px; border-bottom: 1px solid var(--line); background: var(--surface); }
+      .brand { display: flex; align-items: center; gap: 8px; font: 700 14px/1.5 "Vazir FD", Tahoma, sans-serif; color: var(--text); text-decoration: none; }
+      main { display: grid; place-items: center; padding: 28px 16px; }
+      article { width: min(100%, 430px); padding: 32px 26px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); text-align: center; }
+      .symbol { display: grid; place-items: center; margin: 0 auto 18px; width: 58px; height: 58px; border-radius: 15px; border: 1px solid var(--line); background: var(--bg); color: var(--accent); }
+      h1 { font-size: 21px; margin: 0 0 10px; }
+      p { color: var(--muted); margin: 0 0 20px; }
+      .actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+      button, .button { font: inherit; border: 1px solid var(--line); border-radius: 7px; padding: 7px 15px; color: var(--text); background: var(--bg); text-decoration: none; cursor: pointer; }
+      .primary { background: #2563eb; border-color: #2563eb; color: #fff; }
+      button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+      .theme { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; }
+      .theme [data-moon], .theme[data-dark="true"] [data-sun] { display: none; }
+      .theme[data-dark="true"] [data-moon] { display: block; }
+      footer { color: var(--muted); text-align: center; padding: 12px 16px; font-size: 12px; }
+    </style>
   </head>
   <body>
-    <main class="container hero">
-      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
-        <path d="M12 3 2 21h20L12 3Zm0 6v5m0 3h.01"/>
-      </svg>
-      <h1>اتصال اینترنت برقرار نیست</h1>
-      <p>برای حفاظت از اطلاعات مالی، داده‌های خصوصی در حالت آفلاین ذخیره نمی‌شوند.</p>
-      <a class="button" href="/">تلاش مجدد</a>
+    <header>
+      <a class="brand" href="/">
+        <svg viewBox="0 0 128 128" width="27" height="27" aria-hidden="true"><rect width="128" height="128" rx="29" fill="#142238"/><path d="M33 29h25c25 0 41 13 41 35S83 99 58 99H33z" fill="none" stroke="#f1f5f9" stroke-width="8"/><path d="M48 82V69m14 13V57m14 25V45" fill="none" stroke="#34d399" stroke-width="7" stroke-linecap="round"/></svg>
+        DRD Finance
+      </a>
+      <button class="theme" type="button" data-theme-toggle aria-label="تغییر پوسته" aria-pressed="false"><svg data-sun viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><svg data-moon viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20.9 13.35A9 9 0 0 1 10.65 3.1a9 9 0 1 0 10.25 10.25Z"/></svg></button>
+    </header>
+    <main>
+      <article aria-labelledby="offline-title">
+        <div class="symbol"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M5 12.5a10 10 0 0 1 14 0M2 8.5a15 15 0 0 1 20 0"/><circle cx="12" cy="20" r=".8" fill="currentColor"/></svg></div>
+        <h1 id="offline-title">ارتباط با سامانه برقرار نیست</h1>
+        <p>اتصال شبکه یا دسترسی به سرور را بررسی کنید. برای حفظ حریم خصوصی، اطلاعات مالی شما در حالت آفلاین نمایش داده نمی‌شود.</p>
+        <div class="actions"><button class="primary" type="button" data-retry>تلاش مجدد</button><a class="button" href="/">صفحه اصلی</a></div>
+        <noscript><p>برای تلاش مجدد، صفحه را از مرورگر بازخوانی کنید.</p></noscript>
+      </article>
     </main>
+    <footer>DRD Finance · مدیریت مالی شخصی</footer>
   </body>
 </html>

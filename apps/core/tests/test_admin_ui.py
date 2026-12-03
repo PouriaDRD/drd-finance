@@ -48,7 +48,7 @@ class AdminUiTests(TestCase):
     def test_read_only_permissions_and_post_rejection(self):
         request = RequestFactory().get("/")
         request.user = self.owner
-        for model in (UserModel, CategoryModel, TransactionModel):
+        for model in (CategoryModel, TransactionModel):
             model_admin = admin.site._registry[model]
             self.assertTrue(model_admin.has_view_permission(request))
             self.assertFalse(model_admin.has_add_permission(request))

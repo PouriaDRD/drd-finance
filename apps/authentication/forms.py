@@ -21,6 +21,7 @@ class RegisterForm(UserCreationForm):
     class Meta:
         model = UserModel
         fields = ("email", "name")
+        labels = {"email": "ایمیل", "name": "نام"}
 
     def clean_email(self):
         email = self.cleaned_data["email"].strip().lower()

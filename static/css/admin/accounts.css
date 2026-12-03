@@ -1,0 +1,38 @@
+/* Native admin components retain their accessibility and permissions. */
+body.app-accounts.model-usermodel #content-main fieldset.module {
+  border: 1px solid var(--hairline-color);
+  border-radius: 8px;
+  margin-block-end: 16px;
+  overflow: hidden;
+}
+body.app-accounts.model-usermodel #content-main .form-row {
+  padding: 12px 16px;
+}
+body.app-accounts.model-usermodel #content-main input:not([type="checkbox"]):not([type="submit"]),
+body.app-accounts.model-usermodel #content-main select {
+  max-width: 100%;
+  min-height: 32px;
+  border-radius: 5px;
+}
+.drd-account-password {
+  max-width: 620px;
+  padding: 20px;
+  border: 1px solid var(--hairline-color);
+  border-radius: 8px;
+  background: var(--body-bg);
+}
+.drd-account-password label {
+  display: block;
+  margin-bottom: 6px;
+}
+.drd-account-password input[type="password"] {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 420px;
+}
+.drd-account-password .submit-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
