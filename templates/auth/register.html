@@ -2,24 +2,21 @@
 {% load static %}
 {% block title %}ایجاد حساب | DRD Finance{% endblock %}
 {% block content %}
-  <section class="auth-layout">
-    <div class="auth-intro">
-      <img src="{% static 'brand/icon.svg' %}" alt="" width="72" height="72">
-      <p class="eyebrow">DRD FINANCE</p>
-      <h1>از همین امروز امور مالی خود را مدیریت کنید</h1>
-      <p>درآمد، هزینه و گزارش‌های شمسی، در یک محیط امن و یکپارچه.</p>
-    </div>
-    <div class="auth-card">
-      <h2>{% include "components/icon.html" with icon="user" only %} ایجاد حساب</h2>
-      <form method="post" class="finance-form">
+  <section class="auth-screen" aria-labelledby="auth-title">
+    <a class="auth-back" href="{% url 'home' %}">{% include "components/icon.html" with icon="home" only %} بازگشت به خانه</a>
+    <div class="auth-card auth-modern" data-auth-page="register">
+      <div class="auth-heading">
+        <span class="auth-mark"><img src="{% static 'brand/icon.svg' %}" width="38" height="38" alt=""></span>
+        <h1 id="auth-title">ایجاد حساب</h1>
+        <p class="muted">مدیریت مالی شخصی را از همین امروز شروع کنید.</p>
+      </div>
+      <form method="post" class="finance-form auth-form">
         {% csrf_token %}
-        {{ form.as_p }}
-        {% if next %}
-          <input type="hidden" name="next" value="{{ next }}">
-        {% endif %}
-        <button type="submit">{% include "components/icon.html" with icon="user" only %} ایجاد حساب</button>
+        {% include "components/auth_fields.html" %}
+        <button type="submit" class="auth-submit">ایجاد حساب {% include "components/icon.html" with icon="arrow" only %}</button>
       </form>
-      <p><a href="{% url 'login' %}">حساب دارید؟ وارد شوید</a></p>
+      <p class="auth-switch">قبلاً ثبت‌نام کرده‌اید؟ <a href="{% url 'login' %}">وارد شوید</a></p>
     </div>
+    <p class="auth-note">{% include "components/icon.html" with icon="shield" only %} اطلاعات مالی شخصی شما · <a href="{% url 'guide' %}">راهنمای استفاده</a></p>
   </section>
 {% endblock %}

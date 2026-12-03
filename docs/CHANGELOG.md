@@ -40,3 +40,7 @@ Full UI, import/export workflows, PWA/SEO and production deployment manager are 
 ## [Unreleased] — I02 UI polish
 
 - Backdrop dismissal, private-only sidebar, admin access gate, compact controls, unified import/export and public/private guide.
+
+### I02-D — Authentication and navigation polish
+
+- Redesigned authentication and logout dialog; compact public header and shared theme scrollbars.

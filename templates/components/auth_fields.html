@@ -1,0 +1,22 @@
+{{ form.non_field_errors }}
+{% for hidden in form.hidden_fields %}
+  {{ hidden }}{{ hidden.errors }}
+{% endfor %}
+{% for field in form.visible_fields %}
+  <div class="auth-field">
+    {{ field.label_tag }}
+    {% if field.field.widget.input_type == 'password' %}
+      <div class="password-control" data-password-control>
+        {{ field }}
+        <button type="button" class="password-toggle" data-password-toggle aria-label="نمایش گذرواژه" aria-pressed="false" hidden>
+          <span data-password-show>{% include "components/icon.html" with icon="eye" only %}</span>
+          <span data-password-hide hidden>{% include "components/icon.html" with icon="eye-off" only %}</span>
+        </button>
+      </div>
+    {% else %}
+      {{ field }}
+    {% endif %}
+    {{ field.errors }}
+    {% if field.help_text %}<div class="helptext"{% if field.auto_id %} id="{{ field.auto_id }}_helptext"{% endif %}>{{ field.help_text }}</div>{% endif %}
+  </div>
+{% endfor %}

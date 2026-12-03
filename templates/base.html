@@ -17,32 +17,33 @@
     <link rel="stylesheet" href="{% static 'css/home.css' %}">
     <link rel="stylesheet" href="{% static 'css/panel.css' %}">
     <link rel="stylesheet" href="{% static 'css/controls.css' %}">
+    <link rel="stylesheet" href="{% static 'css/scrollbars.css' %}">
+    <link rel="stylesheet" href="{% static 'css/auth.css' %}">
     {% block extrahead %}{% endblock %}
     <script src="{% static 'js/finance.js' %}" defer></script>
     <script src="{% static 'js/pwa.js' %}" defer></script>
     <script src="{% static 'js/panel.js' %}" defer></script>
+    <script src="{% static 'js/auth.js' %}" defer></script>
   </head>
   <body class="{% if panel_workspace %}authenticated{% endif %}">
     <div class="workspace">
       {% if panel_workspace %}{% include "components/sidebar.html" %}{% endif %}
       <div class="workspace-main">
-        <header class="topbar compact-header">
+        <header class="topbar compact-header" data-site-header>
           <div class="header-start">
             {% if panel_workspace %}
               <button type="button" class="icon-button" data-sidebar-toggle aria-label="تغییر وضعیت منو" aria-controls="panel-sidebar" aria-expanded="true">{% include "components/icon.html" with icon="menu" only %}</button>
-              <span class="header-caption">پنل کاربری</span>
-            {% else %}
-              <a class="brand" href="{% url 'home' %}"><img src="{% static 'brand/icon.svg' %}" width="28" height="28" alt=""> DRD Finance</a>
             {% endif %}
+            {% include "components/theme_toggle.html" %}
+            {% if panel_workspace %}<span class="header-caption">پنل کاربری</span>{% endif %}
           </div>
-          <nav aria-label="تنظیمات" class="header-actions">
-            <button type="button" class="icon-button theme-toggle" data-theme-toggle aria-label="تغییر پوسته" title="تغییر پوسته"><span class="theme-sun">{% include "components/icon.html" with icon="theme" only %}</span><span class="theme-moon">{% include "components/icon.html" with icon="moon" only %}</span></button>
+          <nav aria-label="ناوبری" class="header-actions">
             {% if panel_workspace %}
-              <a class="icon-button" href="{% url 'profile' %}" aria-label="حساب کاربری" title="حساب کاربری">{% include "components/icon.html" with icon="user" only %}</a>
-            {% else %}
-              <a class="button secondary" href="{% url 'guide' %}">راهنما</a>
-              {% if user.is_authenticated %}<a class="button secondary" href="{% url 'dashboard' %}">داشبورد</a>{% else %}<a class="button secondary" href="{% url 'login' %}">{% include "components/icon.html" with icon="login" only %} ورود</a>{% endif %}
+              <a class="header-profile" href="{% url 'profile' %}" aria-label="حساب کاربری" title="حساب کاربری">{% include "components/icon.html" with icon="user" only %}<span>حساب کاربری</span></a>
+            {% elif user.is_authenticated %}
+              <a class="header-link" href="{% url 'dashboard' %}">داشبورد</a>
             {% endif %}
+            <a class="brand header-brand" href="{% url 'home' %}"><img src="{% static 'brand/icon.svg' %}" width="26" height="26" alt=""> DRD Finance</a>
           </nav>
         </header>
         <main class="container workspace-content" id="main-content">
@@ -58,9 +59,7 @@
         <header class="dialog-head"><h2 id="dialog-title">عملیات</h2><button class="icon-button" type="button" data-dialog-close aria-label="بستن">{% include "components/icon.html" with icon="close" only %}</button></header>
         <div data-dialog-body></div>
       </dialog>
-      <dialog id="logout-dialog" class="action-dialog" aria-labelledby="logout-title">
-        <div class="dialog-body"><h2 id="logout-title">خروج از حساب</h2><p class="muted">آیا می‌خواهید از حساب خود خارج شوید؟</p><form method="post" action="{% url 'logout' %}" class="form-actions">{% csrf_token %}<button type="submit" class="danger">خروج</button><button type="button" class="secondary" data-logout-close>انصراف</button></form></div>
-      </dialog>
+      {% include "components/logout_dialog.html" %}
     {% endif %}
   </body>
 </html>

@@ -1,0 +1,23 @@
+/* Shared light/dark scrollbars, including Django admin and customizable select pickers. */
+:root { --drd-scroll-thumb: #a7b3c2; --drd-scroll-hover: #78889b; --drd-scroll-track: #e9eef4; }
+:root[data-theme="dark"] { --drd-scroll-thumb: #46566b; --drd-scroll-hover: #65778e; --drd-scroll-track: #101824; }
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"], :root[data-theme="auto"] { --drd-scroll-thumb: #46566b; --drd-scroll-hover: #65778e; --drd-scroll-track: #101824; }
+}
+* { scrollbar-width: thin; scrollbar-color: var(--drd-scroll-thumb) var(--drd-scroll-track); }
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-track { background: var(--drd-scroll-track); border-radius: 8px; }
+*::-webkit-scrollbar-thumb { background: var(--drd-scroll-thumb); border: 2px solid var(--drd-scroll-track); border-radius: 8px; }
+*::-webkit-scrollbar-thumb:hover { background: var(--drd-scroll-hover); }
+*::-webkit-scrollbar-corner { background: var(--drd-scroll-track); }
+@supports (appearance: base-select) {
+  :is(.workspace, .action-dialog) select::picker(select) {
+    scrollbar-width: thin;
+    scrollbar-color: var(--drd-scroll-thumb) var(--drd-scroll-track);
+    max-height: min(240px, 45dvh);
+    overscroll-behavior: contain;
+    font-size: .82rem;
+  }
+  :is(.workspace, .action-dialog) select::picker(select)::-webkit-scrollbar { width: 7px; }
+  :is(.workspace, .action-dialog) select option { padding: .3rem .5rem; min-height: 30px; }
+}
