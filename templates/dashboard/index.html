@@ -2,8 +2,8 @@
 {% block title %}داشبورد | DRD Finance{% endblock %}
 {% block content %}
   <div class="page-heading">
-    <div><h1>داشبورد مالی</h1><p class="muted">خلاصه کل تراکنش‌های ثبت‌شده</p></div>
-    <a class="button" href="{% url 'transaction_new' %}">+ تراکنش جدید</a>
+    <div><h1>{% include "components/icon.html" with icon="dashboard" only %} داشبورد مالی</h1><p class="muted">خلاصه کل تراکنش‌های ثبت‌شده</p></div>
+    <a class="button" href="{% url 'transaction_new' %}">{% include "components/icon.html" with icon="plus" only %} تراکنش جدید</a>
   </div>
   {% include "components/metrics.html" %}
   <section class="panel">

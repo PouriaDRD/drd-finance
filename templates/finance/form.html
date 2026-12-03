@@ -2,12 +2,12 @@
 {% block title %}{{ heading }} | DRD Finance{% endblock %}
 {% block content %}
   <section class="panel form-panel">
-    <a class="muted" href="{% url back %}">بازگشت</a>
-    <h1>{{ heading }}</h1>
+    <a class="muted" href="{% url back %}">{% include "components/icon.html" with icon="arrow" only %} بازگشت</a>
+    <h1>{% include "components/icon.html" with icon="edit" only %} {{ heading }}</h1>
     <form method="post" class="finance-form">
       {% csrf_token %}
       {{ form.as_p }}
-      <button type="submit">ذخیره</button>
+      <button type="submit">{% include "components/icon.html" with icon="check" only %} ذخیره</button>
     </form>
   </section>
 {% endblock %}

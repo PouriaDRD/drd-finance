@@ -1,0 +1,10 @@
+/* Override Django's native font family without replacing native admin controls. */
+:root {
+  --font-family-primary: var(--drd-font);
+}
+
+body, input, select, textarea, button, .button, .submit-row input {
+  font-family: var(--drd-font);
+}
+
+.drd-admin-brand small { font-weight: 400; }

@@ -23,3 +23,10 @@ Full UI, import/export workflows, PWA/SEO and production deployment manager are 
 - Add development-only debug toolbar, CORS allowlist, secure headers, generic errors, private metadata and PWA offline policy.
 - Add RTL transaction/category management, account profile, reporting, CSV/XLSX import/export and central formatting.
 - Browser, actual migration and production stress acceptance remain mandatory.
+
+## [Unreleased] — I02 UI and CSRF correction
+
+- Restore same-origin referrer policy and add bounded CSRF diagnostics; retain strict token/origin checks.
+- Redesign the public landing page and add a reusable SVG icon component and local Vazir FD typography.
+- Restrict service worker navigation fallback to the public root; preserve native admin behavior.
+- Add actual CSRF-enforced admin login and privacy regression tests.

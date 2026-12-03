@@ -1,9 +1,13 @@
 """Privacy-safe error pages, independent of the database or logged-in account."""
 
+import logging
+
 from django.conf import settings
 from django.shortcuts import render
 from django.templatetags.static import static
 from django.utils.cache import add_never_cache_headers
+
+from apps.core.logging.events import Event, emit
 
 MESSAGES = {
     400: "درخواست نامعتبر است.",
@@ -16,10 +20,11 @@ MESSAGES = {
 }
 
 
-def error_response(request, status: int):
+def error_response(request, status: int, *, csrf_rejected: bool = False):
     """Use a generic template with no exception details or personal context."""
     context = {
         "status": status,
+        "csrf_rejected": csrf_rejected,
         "message": MESSAGES[status],
         "seo": {
             "public": False,
@@ -49,8 +54,25 @@ def server_error(request):
 
 
 def csrf_failure(request, reason=""):
-    """Never expose the internal CSRF rejection reason."""
-    return error_response(request, 403)
+    """Expose only a fixed diagnostic category in logs, not the actual reason."""
+    if reason.startswith("Origin checking failed"):
+        code = "origin"
+    elif reason.startswith("Referer checking failed"):
+        code = "referer"
+    elif "cookie" in reason.lower():
+        code = "cookie"
+    elif "token" in reason.lower():
+        code = "token"
+    else:
+        code = "other"
+    emit(
+        logging.getLogger("drd.security"),
+        Event.CSRF_REJECTED,
+        logging.WARNING,
+        status=403,
+        reason_code=code,
+    )
+    return error_response(request, 403, csrf_rejected=True)
 
 
 class ErrorResponseMiddleware:

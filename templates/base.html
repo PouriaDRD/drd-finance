@@ -13,6 +13,9 @@
     <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
     <link rel="stylesheet" href="{% static 'css/base.css' %}">
     <link rel="stylesheet" href="{% static 'css/finance.css' %}">
+    <link rel="stylesheet" href="{% static 'css/typography.css' %}">
+    <link rel="stylesheet" href="{% static 'css/home.css' %}">
+    {% block extrahead %}{% endblock %}
     <script src="{% static 'js/finance.js' %}" defer></script>
     <script src="{% static 'js/pwa.js' %}" defer></script>
   </head>
@@ -23,7 +26,7 @@
         DRD Finance
       </a>
       <nav aria-label="تنظیمات">
-        <label for="theme">پوسته</label>
+        <label class="icon-label" for="theme">{% include "components/icon.html" with icon="theme" only %} <span>پوسته</span></label>
         <select id="theme">
           <option value="system">سیستم</option>
           <option value="light">روشن</option>
@@ -32,22 +35,22 @@
         {% if user.is_authenticated %}
           <form action="{% url 'logout' %}" method="post">
             {% csrf_token %}
-            <button type="submit" class="secondary">خروج</button>
+            <button type="submit" class="secondary">{% include "components/icon.html" with icon="logout" only %} خروج</button>
           </form>
         {% else %}
-          <a href="{% url 'login' %}">ورود</a>
+          <a class="icon-label" href="{% url 'login' %}">{% include "components/icon.html" with icon="login" only %} ورود</a>
         {% endif %}
       </nav>
     </header>
     <div class="app-shell {% if user.is_authenticated %}with-sidebar{% endif %}">
       {% if user.is_authenticated %}
         <aside class="sidebar" aria-label="منوی اصلی">
-          <a href="{% url 'dashboard' %}">داشبورد</a>
-          <a href="{% url 'transactions' %}">تراکنش‌ها</a>
-          <a href="{% url 'categories' %}">دسته‌بندی‌ها</a>
-          <a href="{% url 'reports' %}">گزارش‌ها</a>
-          <a href="{% url 'import_file' %}">ورود اطلاعات</a>
-          <a href="{% url 'profile' %}">حساب کاربری</a>
+          <a href="{% url 'dashboard' %}">{% include "components/icon.html" with icon="dashboard" only %} داشبورد</a>
+          <a href="{% url 'transactions' %}">{% include "components/icon.html" with icon="wallet" only %} تراکنش‌ها</a>
+          <a href="{% url 'categories' %}">{% include "components/icon.html" with icon="layers" only %} دسته‌بندی‌ها</a>
+          <a href="{% url 'reports' %}">{% include "components/icon.html" with icon="chart" only %} گزارش‌ها</a>
+          <a href="{% url 'import_file' %}">{% include "components/icon.html" with icon="upload" only %} ورود اطلاعات</a>
+          <a href="{% url 'profile' %}">{% include "components/icon.html" with icon="user" only %} حساب کاربری</a>
         </aside>
       {% endif %}
       <main class="container">
@@ -57,6 +60,10 @@
         {% block content %}{% endblock %}
       </main>
     </div>
-    <footer class="footer">DRD Finance · مدیریت مالی شخصی</footer>
+    <footer class="footer site-footer">
+      <a class="brand" href="{% url 'home' %}"><img src="{% static 'brand/icon.svg' %}" width="28" height="28" alt=""> DRD Finance</a>
+      <span>مدیریت مالی شخصی، با تمرکز بر سادگی و حریم خصوصی</span>
+      <a class="icon-label" href="{% url 'home' %}">{% include "components/icon.html" with icon="home" only %} خانه</a>
+    </footer>
   </body>
 </html>

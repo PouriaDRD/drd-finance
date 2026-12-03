@@ -10,5 +10,5 @@
   </label>
   {% block period_extra %}{% endblock %}
   {% if yearly %}<input type="hidden" name="period" value="year">{% endif %}
-  <button type="submit">نمایش</button>
+  <button type="submit">{% include "components/icon.html" with icon="calendar" only %} نمایش</button>
 </form>

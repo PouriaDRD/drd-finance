@@ -10,14 +10,14 @@
       <p>درآمد، هزینه و گزارش‌های شمسی، در یک محیط امن و یکپارچه.</p>
     </div>
     <div class="auth-card">
-      <h2>ایجاد حساب</h2>
+      <h2>{% include "components/icon.html" with icon="user" only %} ایجاد حساب</h2>
       <form method="post" class="finance-form">
         {% csrf_token %}
         {{ form.as_p }}
         {% if next %}
           <input type="hidden" name="next" value="{{ next }}">
         {% endif %}
-        <button type="submit">ایجاد حساب</button>
+        <button type="submit">{% include "components/icon.html" with icon="user" only %} ایجاد حساب</button>
       </form>
       <p><a href="{% url 'login' %}">حساب دارید؟ وارد شوید</a></p>
     </div>

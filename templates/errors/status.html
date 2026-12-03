@@ -9,14 +9,16 @@
     <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
     <link rel="stylesheet" href="{% static 'css/base.css' %}">
     <link rel="stylesheet" href="{% static 'css/finance.css' %}">
+    <link rel="stylesheet" href="{% static 'css/typography.css' %}">
     <script src="{% static 'js/theme.js' %}" defer></script>
   </head>
   <body>
     <main class="container error-page">
       <img src="{% static 'brand/icon.svg' %}" width="64" height="64" alt="DRD Finance">
       <p class="error-code">{{ status }}</p>
-      <h1>{{ message }}</h1>
-      <a class="button" href="/">بازگشت به صفحه اصلی</a>
+      <h1>{% include "components/icon.html" with icon="alert" only %} {{ message }}</h1>
+      {% if csrf_rejected %}<p class="muted">برای حفاظت از حساب، درخواست تأیید نشد. صفحه ورود را دوباره باز کنید و فرم را از همان آدرس ارسال کنید.</p>{% endif %}
+      <a class="button" href="/">{% include "components/icon.html" with icon="home" only %} بازگشت به صفحه اصلی</a>
     </main>
   </body>
 </html>

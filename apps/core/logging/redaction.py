@@ -37,6 +37,9 @@ def safe_metadata(metadata: object) -> str:
     duration = metadata.get("duration_ms")
     if type(duration) in (float, int) and 0 <= duration <= 1e12 and math.isfinite(duration):
         parts.append(f"duration_ms={duration:.2f}")
+    reason = metadata.get("reason_code")
+    if isinstance(reason, str) and reason in {"origin", "referer", "cookie", "token", "other"}:
+        parts.append(f"reason_code={reason}")
     correlation = safe_identifier(metadata.get("correlation"))
     if correlation != "-":
         parts.append(f"origin_request_id={correlation}")

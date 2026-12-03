@@ -1,0 +1,91 @@
+@font-face {
+  font-family: "Vazir FD";
+  src: url("../fonts/vazirmatn/Vazirmatn-Thin-FD.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Vazir FD";
+  src: url("../fonts/vazirmatn/Vazirmatn-Light-FD.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Vazir FD";
+  src: url("../fonts/vazirmatn/Vazirmatn-Regular-FD.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Vazir FD";
+  src: url("../fonts/vazirmatn/Vazirmatn-Medium-FD.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Vazir FD";
+  src: url("../fonts/vazirmatn/Vazirmatn-Bold-FD.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Vazir FD";
+  src: url("../fonts/vazirmatn/Vazirmatn-Black-FD.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+}
+
+:root {
+  --drd-font: "Vazir FD", Tahoma, Arial, sans-serif;
+  --drd-accent: #1d4ed8;
+}
+
+html, body, input, textarea, select, button {
+  font-family: var(--drd-font);
+}
+
+.ui-icon {
+  width: 1.15em;
+  height: 1.15em;
+  flex: 0 0 auto;
+  vertical-align: -.2em;
+  color: inherit;
+}
+
+.icon-label, .sidebar a, .button, .page-heading h1,
+.auth-card h2, .metrics article > span, .panel h1, .panel h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+}
+
+.sidebar a, .metrics article > span {
+  display: flex;
+}
+
+input[type="email"], input[type="password"], [data-money], [data-jalali] {
+  direction: ltr;
+  text-align: start;
+  font-variant-numeric: tabular-nums;
+}
+
+:root[data-theme="dark"] {
+  --drd-accent: #91b4ff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] {
+    --drd-accent: #91b4ff;
+  }
+}

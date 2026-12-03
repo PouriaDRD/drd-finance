@@ -1,6 +1,6 @@
 {% load finance_format %}
 <div class="metrics">
-  <article><span>درآمد</span><strong class="income">{{ summary.income|toman }}</strong></article>
-  <article><span>هزینه</span><strong class="expense">{{ summary.expense|toman }}</strong></article>
-  <article><span>مانده</span><strong>{{ summary.balance|toman }}</strong></article>
+  <article><span>{% include "components/icon.html" with icon="income" only %} درآمد</span><strong class="income">{{ summary.income|toman }}</strong></article>
+  <article><span>{% include "components/icon.html" with icon="expense" only %} هزینه</span><strong class="expense">{{ summary.expense|toman }}</strong></article>
+  <article><span>{% include "components/icon.html" with icon="wallet" only %} مانده</span><strong>{{ summary.balance|toman }}</strong></article>
 </div>

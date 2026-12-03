@@ -64,3 +64,9 @@
 - Do not cache private content in the PWA or publish private metadata. Rate limits and CSRF remain mandatory.
 - Never enable debug toolbar in production. Keep imports atomic and reject UUID conflicts.
 - No workflow, no Node runtime, no private artifacts in Git; run Ruff after the final Python edit.
+
+## Presentation and CSRF contract
+
+- Use self-hosted Vazir FD and the shared SVG sprite; preserve readable RTL layout and native admin controls.
+- Keep same-origin referrer policy with CSRF enabled. Never allow null origins or disable CSRF to fix login.
+- Do not expose raw CSRF reasons or credentials. Verify browser form submission and private PWA boundaries.

@@ -3,11 +3,11 @@
 {% block title %}حساب کاربری | DRD Finance{% endblock %}
 {% block content %}
   <section class="panel">
-    <h1>حساب کاربری</h1>
+    <h1>{% include "components/icon.html" with icon="user" only %} حساب کاربری</h1>
     <p><bdi>{{ user.email }}</bdi></p>
     <p>نام: {{ user.name|default:"—" }}</p>
     <p>تاریخ عضویت: {{ user.created_at|jalali }}</p>
-    <a class="button secondary" href="{% url 'password_change' %}">تغییر رمز عبور</a>
+    <a class="button secondary" href="{% url 'password_change' %}">{% include "components/icon.html" with icon="lock" only %} تغییر رمز عبور</a>
   </section>
   <section class="panel table-wrap">
     <h2>تاریخچه ورود</h2>

@@ -22,6 +22,7 @@ class Event(StrEnum):
     TRANSACTION_DELETED = "finance.transaction.deleted"
     TRANSACTIONS_IMPORTED = "finance.transactions.imported"
     RATE_LIMITED = "security.rate_limited"
+    CSRF_REJECTED = "security.csrf_rejected"
 
 
 def emit(logger: logging.Logger, event: Event, level: int = logging.INFO, **metadata) -> None:

@@ -15,7 +15,7 @@ CORS_ALLOWED_ORIGINS = list(APP_CONFIG.cors_origins)
 CORS_ALLOW_ALL_ORIGINS = False
 CORS_ALLOW_CREDENTIALS = False
 CSRF_FAILURE_VIEW = "apps.core.views.errors.csrf_failure"
-SECURE_REFERRER_POLICY = "no-referrer"
+SECURE_REFERRER_POLICY = "same-origin"
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",

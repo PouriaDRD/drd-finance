@@ -95,3 +95,7 @@ Development log files are created on demand under `var/logs/`. The I01 domain ad
 - [Financial web workflows](docs/architecture/finance-web.md)
 
 After a verified local schema migration, open the dashboard to manage categories, transactions, reports and imports. Configure the admin prefix with `DRD_ADMIN_PATH`; registration remains controlled by `DRD_ALLOW_REGISTRATION`. Enable the local debug toolbar only for a trusted superuser. Production readiness is not yet accepted.
+
+## Presentation
+
+See [UI and login recovery](docs/architecture/presentation.md) for local fonts, SVG icons and CSRF-safe browser behavior.
