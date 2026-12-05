@@ -665,11 +665,29 @@ def unit_state(name):
 
 def stop_writers():
     sudo("systemctl", "stop", *TIMERS, WORKER, BACKUP, SERVICE, timeout=120)
+    failed_oneshots = []
+    for unit in UNIT_NAMES:
+        status = unit_state(unit)
+        if unit in {WORKER, BACKUP} and status == "failed":
+            failed_oneshots.append(unit)
+        else:
+            require(status == "inactive", "Managed writer did not stop: " + unit)
+        if unit in {WORKER, BACKUP, SERVICE}:
+            for prop in ("MainPID", "ControlPID"):
+                require(
+                    output("systemctl", "show", "--property=" + prop, "--value", unit) == "0",
+                    "Managed service processes remain: " + unit,
+                )
+    verify_no_db_users()
+    for unit in failed_oneshots:
+        print(
+            "[NOTICE] Stopped one-shot was failed; clearing its state after database check: " + unit
+        )
+        sudo("systemctl", "reset-failed", unit)
     require(
         all(unit_state(name) == "inactive" for name in UNIT_NAMES),
         "Managed writers did not stop cleanly.",
     )
-    verify_no_db_users()
 
 
 def verify_no_db_users():
@@ -687,7 +705,7 @@ def verify_no_db_users():
                     and info.st_uid == os.geteuid(),
                     "Unsafe SQLite file.",
                 )
-                result = sudo("fuser", "--", path, capture=True, check=False)
+                result = sudo("fuser", path, capture=True, check=False)
                 require(
                     result.returncode == 1 and not result.stdout and not result.stderr,
                     "Database still has users or writer check failed.",

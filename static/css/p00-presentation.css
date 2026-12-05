@@ -1,36 +1,4 @@
-/* Shared presentation contract: sticky glass navigation and numeric table cells. */
-.compact-header[data-site-header] {
-  flex: 0 0 auto;
-  background: var(--surface);
-  border-block-end: 1px solid var(--line);
-}
-@supports (backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px)) {
-  .compact-header[data-site-header] {
-    background: color-mix(in srgb, var(--surface) 88%, transparent);
-    backdrop-filter: blur(28px) saturate(125%);
-    -webkit-backdrop-filter: blur(28px) saturate(125%);
-  }
-}
-.compact-header.public-header[data-site-header] {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  padding-inline: max(1rem, calc((100vw - 1160px) / 2));
-  gap: .6rem;
-}
-.public-header .header-actions { justify-content: flex-end; }
-.public-nav { justify-content: center; gap: clamp(.35rem, 2vw, 1.4rem); }
-.public-nav a {
-  color: var(--muted);
-  padding: .45rem .7rem;
-  font-size: .88rem;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.public-nav a:hover { color: var(--text); }
-.public-nav a[aria-current="page"] {
-  color: var(--drd-accent);
-  font-weight: 750;
-}
+/* Shared presentation contract: numeric table cells and shared landing components. */
 .authenticated table :is(th, td).money-column,
 .authenticated table :is(th, td).count-column,
 .authenticated .ledger-table :is(th, td).amount-cell { text-align: center; }
@@ -149,18 +117,7 @@
 .footer-links a:hover { color: var(--drd-accent); }
 .footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .6rem; border-block-start: 1px solid var(--line); margin-block-start: 1.5rem; padding-block-start: .9rem; color: var(--muted); font-size: .75rem; }
 @media (max-width: 760px) {
-  .compact-header.public-header[data-site-header] {
-    height: auto; min-height: 0;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-rows: minmax(42px, auto) minmax(36px, auto);
-    padding: .25rem .75rem .35rem;
-    gap: .15rem;
-  }
-  .public-header .header-start { grid-row: 1; grid-column: 1; height: auto; }
-  .public-header .header-actions { grid-row: 1; grid-column: 2; height: auto; }
-  .public-nav { grid-column: 1 / -1; grid-row: 2; gap: .65rem; flex-wrap: nowrap; }
-  body:not(.authenticated) main [id] { scroll-margin-top: 100px; }
-  .public-nav a { padding: .25rem .65rem; font-size: .85rem; min-height: 36px; display: inline-flex; align-items: center; }
+  body:not(.authenticated) main [id] { scroll-margin-top: 72px; }
   .brand-landing .brand-highlights { margin-block-start: 0; }
   .landing-install, .download-hero, .download-platform-grid { grid-template-columns: 1fr; }
   .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

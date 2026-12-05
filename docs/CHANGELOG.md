@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.0.2] — navigation and deployment compatibility hotfix
+
+- Center public navigation with equal outer grid tracks, hide the header brand wordmark at mobile widths, preserve accessible branding, and use an independent sticky/fixed glass layer with a solid fallback.
+- Keep native blur in Gecko with a stronger tint against compositor ghosting; calibrate screenshot capture independently and record any Firefox optical verification limitation explicitly.
+- Version the changed stylesheet and fix Linux fuser invocation and stopped one-shot service handling for deployment. No schema or runtime dependency change.
+
 ## [1.0.1] — release candidate; publication pending
 
 - P00: responsive money tables, unified presentation, PWA download guidance and dashboard launch, concise copy, transaction submit lock and bounded Windows filesystem retries.

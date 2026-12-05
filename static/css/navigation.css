@@ -1,0 +1,126 @@
+/* Shared top and mobile bottom navigation. Geometry and glass are independent. */
+:root { --nav-glass: rgba(255, 255, 255, .80); }
+:root[data-theme="dark"] { --nav-glass: rgba(27, 32, 38, .76); }
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] { --nav-glass: rgba(27, 32, 38, .76); }
+}
+/* Gecko's screenshot and compositor paths can disagree about backdrop-filter.
+   Keep the real blur, but limit ghosting even when the compositor omits it.
+   Do not use UA sniffing or apply this stronger tint to Chromium/WebKit. */
+@supports (-moz-appearance: none) {
+  :root { --nav-glass: rgba(255, 255, 255, .94); }
+  :root[data-theme="dark"] { --nav-glass: rgba(27, 32, 38, .94); }
+  @media (prefers-color-scheme: dark) {
+    :root[data-theme="system"] { --nav-glass: rgba(27, 32, 38, .94); }
+  }
+}
+.compact-header[data-site-header], .mobile-nav[data-mobile-nav] {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.compact-header[data-site-header] {
+  flex: 0 0 auto;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: 56px;
+  min-height: 56px;
+  border-block-end: 1px solid var(--line);
+  padding-block: 0;
+}
+/* Positive z-index for controls; no negative layer, transform, opacity or
+   isolation on the glass parent. The layer itself samples the scrolled page. */
+.compact-header[data-site-header]::before, .mobile-nav[data-mobile-nav]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-color: var(--surface);
+}
+.compact-header[data-site-header] > *, .mobile-nav[data-mobile-nav] > * {
+  position: relative;
+  z-index: 1;
+}
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .compact-header[data-site-header]::before, .mobile-nav[data-mobile-nav]::before {
+    background-color: var(--nav-glass);
+    -webkit-backdrop-filter: blur(24px);
+    backdrop-filter: blur(24px);
+  }
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  .compact-header[data-site-header]::before, .mobile-nav[data-mobile-nav]::before {
+    background-color: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+.compact-header.public-header[data-site-header] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr);
+  gap: .5rem;
+  padding-inline: max(1rem, calc((100% - 1160px) / 2));
+  align-items: center;
+  direction: rtl;
+}
+.compact-header .header-start { justify-content: flex-start; }
+.compact-header .header-actions { justify-content: flex-end; }
+.compact-header .header-brand { flex: 0 0 auto; min-height: 40px; }
+.public-header .public-nav {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  align-items: center;
+  justify-self: center;
+  gap: clamp(.35rem, 2vw, 1.4rem);
+  margin: 0;
+  min-width: 0;
+}
+.public-header .public-nav a {
+  color: var(--muted);
+  padding: .35rem .7rem;
+  font-size: .88rem;
+  font-weight: 600;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+}
+.public-header .public-nav a:hover { color: var(--text); }
+.public-header .public-nav a[aria-current="page"] { color: var(--drd-accent); font-weight: 750; }
+@media (max-width: 760px) {
+  .compact-header[data-site-header] {
+    height: 54px;
+    min-height: 54px;
+    padding-inline: .5rem;
+    padding-inline: max(.5rem, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  }
+  .compact-header.public-header[data-site-header] {
+    grid-template-columns: minmax(40px, 1fr) max-content minmax(40px, 1fr);
+    gap: .2rem;
+    padding-inline: .5rem;
+    padding-inline: max(.5rem, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  }
+  .compact-header .header-brand-text { display: none; }
+  .compact-header .header-brand { width: 40px; justify-content: center; }
+  .public-header .public-nav { gap: clamp(.1rem, 1.2vw, .65rem); }
+  .public-header .public-nav a { padding-inline: clamp(.28rem, 1.3vw, .65rem); font-size: .84rem; }
+  .mobile-nav[data-mobile-nav] {
+    padding-inline: .2rem;
+    padding-inline: max(.2rem, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  }
+}
+/* At unusually narrow widths, keep all actions accessible without overlap. */
+@media (max-width: 300px) {
+  .compact-header.public-header[data-site-header] {
+    height: auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: 44px auto;
+  }
+  .public-header .header-start { grid-area: 1 / 1; }
+  .public-header .header-actions { grid-area: 1 / 2; }
+  .public-header .public-nav { grid-area: 2 / 1 / 3 / -1; }
+}
