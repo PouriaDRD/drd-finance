@@ -2,7 +2,6 @@
 
 import hashlib
 import hmac
-import ipaddress
 import logging
 import time
 
@@ -11,17 +10,15 @@ from django.db import connection, DatabaseError
 
 from apps.core.logging.events import Event, emit
 from apps.core.models import RateBucket
+from apps.core.security.client_info import resolve_client_address
 
 
 def client_address(request) -> str:
     """Never trust forwarded addresses unless the managed proxy is local and enabled."""
-    address = request.META.get("REMOTE_ADDR", "")
-    if settings.APP_CONFIG.trust_proxy and address in {"127.0.0.1", "::1"}:
-        address = request.META.get("HTTP_X_REAL_IP", address)
-    try:
-        return str(ipaddress.ip_address(address))
-    except ValueError:
-        return "unknown"
+    return (
+        resolve_client_address(request.META, trust_proxy=settings.APP_CONFIG.trust_proxy)
+        or "unknown"
+    )
 
 
 def consume(scope: str, identity: str, limit: int, *, seconds: int = 60) -> bool:

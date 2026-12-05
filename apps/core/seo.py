@@ -1,7 +1,7 @@
 """Central SEO policy: only explicitly public routes may be indexed."""
 
 from django.conf import settings
-from django.http import HttpResponse, JsonResponse
+from django.http import HttpResponse, HttpResponseRedirect, JsonResponse
 from django.templatetags.static import static
 from django.urls import reverse
 from django.utils.cache import add_never_cache_headers
@@ -98,6 +98,14 @@ def sitemap(request):
         f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>',
         content_type="application/xml",
     )
+
+
+@require_safe
+def browser_icon(request, *, asset):
+    """Handle standard root icon probes without exposing media or private paths."""
+    if asset not in {"brand/favicon.ico", "brand/icon-180.png"}:
+        raise ValueError("Unexpected browser icon asset.")
+    return HttpResponseRedirect(static(asset))
 
 
 @require_safe

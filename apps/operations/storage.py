@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import contextlib
+import errno
 import json
 import os
 import stat
@@ -14,6 +15,10 @@ from uuid import UUID
 
 class OperationError(RuntimeError):
     """An operation failed a safety precondition."""
+
+
+class OperationBusy(OperationError):
+    """A verified lock is held by another process, not an I/O failure."""
 
 
 def require(condition, message: str) -> None:
@@ -163,12 +168,14 @@ def read_json(path: Path, limit: int = 32768) -> dict:
 
 
 @contextlib.contextmanager
-def fence(root: Path):
+def fence(root: Path, *, wait_seconds: float = 0):
     """One shared lock for backup, restore, queue and deployment.
 
     Never remove the lock inode. OS locks are released after a process exits.
     A separate journal marks interrupted operations that require investigation.
     """
+    require(0 <= wait_seconds <= 60, "Invalid operation lock wait.")
+    deadline = time.monotonic() + wait_seconds
     directory = private_dir(safe(root, ".operations"))
     path = safe(directory, "operation.lock")
     require(not path.is_symlink() and not path.is_junction(), "Linked lock.")
@@ -190,10 +197,16 @@ def fence(root: Path):
             if info.st_size == 0:
                 os.write(fd, b"0")
             os.lseek(fd, 0, os.SEEK_SET)
-            try:
+
+            def acquire():
+                os.lseek(fd, 0, os.SEEK_SET)
                 msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
-            except OSError as exc:
-                raise OperationError("Another operation is active.") from exc
+
+            def busy(exc):
+                return getattr(exc, "winerror", None) == 33 or (
+                    getattr(exc, "winerror", None) is None
+                    and exc.errno in {errno.EACCES, errno.EAGAIN, errno.EDEADLK}
+                )
         else:
             import fcntl
 
@@ -201,10 +214,24 @@ def fence(root: Path):
                 info.st_uid == os.geteuid() and stat.S_IMODE(info.st_mode) & 0o077 == 0,
                 "Unsafe lock permissions.",
             )
-            try:
+
+            def acquire():
                 fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+            def busy(exc):
+                return exc.errno in {errno.EACCES, errno.EAGAIN}
+
+        while True:
+            try:
+                acquire()
+                break
             except OSError as exc:
-                raise OperationError("Another operation is active.") from exc
+                if not busy(exc):
+                    raise
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise OperationBusy("Another operation is active.") from exc
+                time.sleep(min(0.2, remaining))
         locked = True
         yield directory
     finally:

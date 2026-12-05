@@ -27,7 +27,7 @@ HTTP → Views / Forms → Services / Selectors → Repositories → Models / SQ
 | Domain | Responsibility |
 | --- | --- |
 | `accounts` | Email-based UUID identity and permissions |
-| `authentication` | Session login, opt-in registration, login history |
+| `authentication` | Session login, configurable registration, login history |
 | `finance` | Categories, signed transactions, aggregates, legacy migration |
 | `dashboard` | User-scoped financial presentation |
 | `core` | Shared middleware and formatting |
@@ -72,7 +72,7 @@ py -3.13 -m venv .venv
 
 If migrating a legacy database, **do not create a superuser first**; the legacy user and password hash will be imported into a fresh target.
 
-Create a local `.env` from `.env.example` with a newly generated secret before running Django. Registration is disabled by default; enable it only deliberately.
+Create a local `.env` from `.env.example` with a newly generated secret before running Django. Registration is enabled by default; set `DRD_ALLOW_REGISTRATION=0` to disable it explicitly.
 
 Visit `http://127.0.0.1:8000/`. Development data is stored in `var/`, ignored by Git. Never reuse development settings on a public server.
 

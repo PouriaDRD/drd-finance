@@ -8,6 +8,8 @@ from django.http import Http404
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_http_methods
 
+from apps.core.security.client_info import login_metadata
+
 from .forms import LoginForm, RegisterForm
 from .models import LoginHistoryModel
 
@@ -23,8 +25,7 @@ class AccountLoginView(LoginView):
         response = super().form_valid(form)
         LoginHistoryModel.objects.create(
             user=self.request.user,
-            ip_address=self.request.META.get("REMOTE_ADDR") or None,
-            user_agent=self.request.META.get("HTTP_USER_AGENT", "")[:2048],
+            **login_metadata(self.request.META, trust_proxy=settings.APP_CONFIG.trust_proxy),
             is_successful=True,
         )
         return response
@@ -42,7 +43,11 @@ def register(request):
         try:
             with transaction.atomic():
                 user = form.save()
-                LoginHistoryModel.objects.create(user=user, is_successful=True)
+                LoginHistoryModel.objects.create(
+                    user=user,
+                    is_successful=True,
+                    **login_metadata(request.META, trust_proxy=settings.APP_CONFIG.trust_proxy),
+                )
         except IntegrityError:
             form.add_error(None, "ایجاد حساب ممکن نیست؛ اطلاعات را بررسی کنید.")
         else:

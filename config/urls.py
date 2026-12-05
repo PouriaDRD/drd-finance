@@ -42,6 +42,16 @@ urlpatterns = [
     path("readyz/", operations_views.ready, name="readyz"),
     path("robots.txt", seo.robots, name="robots"),
     path("sitemap.xml", seo.sitemap, name="sitemap"),
+    path("favicon.ico", seo.browser_icon, {"asset": "brand/favicon.ico"}, name="favicon"),
+    path(
+        "apple-touch-icon.png", seo.browser_icon, {"asset": "brand/icon-180.png"}, name="apple_icon"
+    ),
+    path(
+        "apple-touch-icon-precomposed.png",
+        seo.browser_icon,
+        {"asset": "brand/icon-180.png"},
+        name="apple_icon_precomposed",
+    ),
     path("manifest.webmanifest", seo.manifest, name="manifest"),
     path("service-worker.js", seo.service_worker, name="service_worker"),
 ]

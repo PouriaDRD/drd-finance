@@ -73,17 +73,21 @@ class Engine:
         return value
 
     def _recover(self):
-        for row in self._rows():
-            if row["state"] == "running":
-                self._update(row, "needs_review", {"code": "interrupted"})
+        rows = self._rows()
+        return [
+            self._update(row, "needs_review", {"code": "interrupted"})
+            if row["state"] == "running"
+            else row
+            for row in rows
+        ]
 
     def _ready(self, *, deployment_owned=False):
-        self._recover()
         require(not safe(self.ops, "restore.json").exists(), "Restore recovery pending.")
         require(
             deployment_owned or not safe(self.ops, "deployment.json").exists(),
             "Deployment recovery pending.",
         )
+        return self._recover()
 
     def protected_backups(self):
         """Protect queued targets and recovery artifacts from scheduled retention."""
@@ -100,6 +104,12 @@ class Engine:
         return list(reversed(self._rows()))[:100]
 
     def submit(self, operation: Operation, *, actor: str, backup_id=None, request_id=None):
+        with fence(self.root):
+            return self._submit_locked(
+                operation, actor=actor, backup_id=backup_id, request_id=request_id
+            )
+
+    def _submit_locked(self, operation: Operation, *, actor: str, backup_id=None, request_id=None):
         operation = Operation(operation)
         if actor != "local":
             identifier(actor)
@@ -108,36 +118,33 @@ class Engine:
         else:
             require(backup_id is None, "Backup operation takes no target.")
         job_id = identifier(request_id) if request_id else str(uuid4())
-        with fence(self.root):
-            self._ready()
-            path = self._path(job_id)
-            if path.exists():
-                row = self._load(job_id)
-                require(
-                    (row["operation"], row["actor"], row["backup_id"])
-                    == (operation, actor, backup_id),
-                    "Idempotency key conflict.",
-                )
-                return row
-            rows = self._rows()
+        rows = self._ready()
+        path = self._path(job_id)
+        if path.exists():
+            row = self._load(job_id)
             require(
-                len(rows) < 1000 and sum(row["state"] not in TERMINAL for row in rows) < 32,
-                "Job queue is full.",
+                (row["operation"], row["actor"], row["backup_id"]) == (operation, actor, backup_id),
+                "Idempotency key conflict.",
             )
-            if operation != Operation.BACKUP:
-                require(BackupStore(self.root).path(backup_id).is_file(), "Backup not found.")
-            row = {
-                "id": job_id,
-                "operation": operation.value,
-                "actor": actor,
-                "backup_id": backup_id,
-                "state": "awaiting_operator" if operation == Operation.RESTORE else "queued",
-                "created_at": utc_now(),
-                "updated_at": utc_now(),
-                "result": {},
-            }
-            write_json(path, row, replace=False)
             return row
+        require(
+            len(rows) < 1000 and sum(row["state"] not in TERMINAL for row in rows) < 32,
+            "Job queue is full.",
+        )
+        if operation != Operation.BACKUP:
+            require(BackupStore(self.root).path(backup_id).is_file(), "Backup not found.")
+        row = {
+            "id": job_id,
+            "operation": operation.value,
+            "actor": actor,
+            "backup_id": backup_id,
+            "state": "awaiting_operator" if operation == Operation.RESTORE else "queued",
+            "created_at": utc_now(),
+            "updated_at": utc_now(),
+            "result": {},
+        }
+        write_json(path, row, replace=False)
+        return row
 
     def _execute(self, row, action):
         row = self._update(row, "running")
@@ -155,21 +162,34 @@ class Engine:
 
     def work(self, authorized, *, job_id=None):
         with fence(self.root):
-            self._ready()
-            rows = [self._load(job_id)] if job_id else self._rows()
-            row = next((item for item in rows if item["state"] == "queued"), None)
-            if row is None:
-                return None
-            require(
-                row["operation"] in {Operation.BACKUP, Operation.VERIFY}, "Worker cannot restore."
-            )
-            if row["actor"] != "local" and not authorized(row["actor"]):
-                return self._update(row, "failed", {"code": "authorization_revoked"})
-            store = BackupStore(self.root)
-            if row["operation"] == Operation.BACKUP:
-                # Artifact identity equals job identity: recovery can locate completed output.
-                return self._execute(row, lambda: store.create(row["id"]))
-            return self._execute(row, lambda: store.verify(row["backup_id"]))
+            return self._work_locked(authorized, job_id=job_id)
+
+    def run_local(self, operation, *, backup_id=None, requested, authorized):
+        """Reserve and execute a synchronous CLI job under one fence."""
+        require(operation in {Operation.BACKUP, Operation.VERIFY}, "Invalid synchronous operation.")
+        with fence(self.root, wait_seconds=30):
+            row = self._submit_locked(operation, actor="local", backup_id=backup_id)
+            requested()
+            return self._work_queued(row, authorized)
+
+    def _work_locked(self, authorized, *, job_id=None):
+        rows = self._ready()
+        rows = [self._load(job_id)] if job_id else rows
+        row = next((item for item in rows if item["state"] == "queued"), None)
+        if row is None:
+            return None
+        return self._work_queued(row, authorized)
+
+    def _work_queued(self, row, authorized):
+        require(row["state"] == "queued", "Job is not queued.")
+        require(row["operation"] in {Operation.BACKUP, Operation.VERIFY}, "Worker cannot restore.")
+        if row["actor"] != "local" and not authorized(row["actor"]):
+            return self._update(row, "failed", {"code": "authorization_revoked"})
+        store = BackupStore(self.root)
+        if row["operation"] == Operation.BACKUP:
+            # Artifact identity equals job identity: recovery can locate completed output.
+            return self._execute(row, lambda: store.create(row["id"]))
+        return self._execute(row, lambda: store.verify(row["backup_id"]))
 
     def restore_locked(
         self, job_id, *, confirmation, offline_confirmed, authorized, deployment_owned=False

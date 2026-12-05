@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased] — v1.0.1 I01 RC1 candidate
+
+- Centralize proxy-aware client IP and bounded UA metadata; preserve generic failed-auth audit and existing registration overrides, default registration on.
+- Bound secure TLS reload retries, bootstrap pip in an isolated venv, bind main approval to the release tag, and add provenance-bound fresh recovery.
+- Separate genuine lock contention from I/O failures; defer timer worker safely, hold one fence across synchronous backup/verify, and reduce redundant queue scans.
+- Handle standard browser icon aliases and keep unmatched-route diagnostics private. No schema change or production activation.
+
 ## [1.0.0]
 
 - Restore native Django admin light/dark/auto palette and isolate public typography and scrollbars. Preserve admin branding, permission boundaries and semantic financial states. Add a real-browser native palette comparison.

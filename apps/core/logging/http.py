@@ -20,7 +20,11 @@ def resolve_http_log_level(status: int) -> int:
 def route_name(request) -> str:
     """Return a static resolver name, never a concrete path or query string."""
     match = getattr(request, "resolver_match", None)
-    return match.view_name if match and match.url_name else "unmatched"
+    if match and match.url_name:
+        return match.view_name
+    if getattr(request, "path_info", "").startswith("/static/"):
+        return "unmatched_static"
+    return "unmatched"
 
 
 class HttpRequestLoggingMiddleware:

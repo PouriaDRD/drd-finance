@@ -20,7 +20,7 @@ from apps.operations.integration import (
     expected_migrations,
 )
 from apps.operations.logs import SOURCES, query
-from apps.operations.storage import fence, require, safe
+from apps.operations.storage import OperationBusy, fence, require, safe
 
 
 class Command(BaseCommand):
@@ -78,7 +78,7 @@ class Command(BaseCommand):
                     page=opts["page"],
                 )
             elif action in {"init-keys", "rotate-key", "list", "retain"}:
-                with fence(root):
+                with fence(root, wait_seconds=30 if action == "retain" else 0):
                     require(
                         not safe(root, ".operations", "restore.json").exists(),
                         "Restore recovery pending.",
@@ -119,14 +119,17 @@ class Command(BaseCommand):
                         "verify": Operation.VERIFY,
                         "restore-request": Operation.RESTORE,
                     }[action]
-                    result = engine.submit(
-                        operation,
-                        actor="local",
-                        backup_id=opts["id"] if action != "backup" else None,
-                    )
-                    audit_requested()
-                    if action != "restore-request":
-                        result = engine.work(authorized, job_id=result["id"])
+                    backup_id = opts["id"] if action != "backup" else None
+                    if action == "restore-request":
+                        result = engine.submit(operation, actor="local", backup_id=backup_id)
+                        audit_requested()
+                    else:
+                        result = engine.run_local(
+                            operation,
+                            backup_id=backup_id,
+                            requested=audit_requested,
+                            authorized=authorized,
+                        )
                 elif action == "restore":
                     require(opts["offline_confirmed"], "Stop all writers first.")
                     # Production restore is initiated by the local manager, not the web or worker.
@@ -161,6 +164,13 @@ class Command(BaseCommand):
             self.stdout.write(json.dumps(result, indent=2, ensure_ascii=True))
             if isinstance(result, dict) and result.get("state") in {"failed", "needs_review"}:
                 raise CommandError("Operation requires review.")
+        except OperationBusy as exc:
+            if action == "worker" and not opts["id"]:
+                self.stdout.write(json.dumps({"state": "deferred", "code": "operation_busy"}))
+                return
+            raise CommandError(
+                "Operation busy; retry after the current operation completes."
+            ) from exc
         except (OSError, RuntimeError, ValueError, KeyError, sqlite3.Error) as exc:
             raise CommandError(
                 f"Operation refused or failed ({type(exc).__name__}). Review private state."

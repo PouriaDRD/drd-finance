@@ -98,7 +98,6 @@ Environment=DRD_PUBLIC_ORIGIN=https://{domain}
 Environment=DRD_ALLOWED_HOSTS={domain}
 Environment=DRD_TRUST_PROXY=1
 Environment=DRD_DEBUG_TOOLBAR=0
-Environment=DRD_ALLOW_REGISTRATION=0
 Environment=PYTHONDONTWRITEBYTECODE=1
 UMask=0077
 NoNewPrivileges=yes

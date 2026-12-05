@@ -114,7 +114,7 @@ class AppConfig:
             allowed_hosts=items("DRD_ALLOWED_HOSTS", "localhost,127.0.0.1,[::1]"),
             cors_origins=tuple(map(origin, items("DRD_CORS_ALLOWED_ORIGINS"))),
             csrf_origins=tuple(map(origin, items("DRD_CSRF_TRUSTED_ORIGINS"))),
-            registration=flag("DRD_ALLOW_REGISTRATION"),
+            registration=flag("DRD_ALLOW_REGISTRATION", True),
             debug_toolbar=flag("DRD_DEBUG_TOOLBAR"),
             trust_proxy=flag("DRD_TRUST_PROXY"),
             rate_limit=number("DRD_RATE_LIMIT", 240),

@@ -12,7 +12,6 @@ import getpass
 import hashlib
 import json
 import os
-import pwd
 import re
 import secrets
 import shutil
@@ -25,7 +24,6 @@ import sys
 import tempfile
 import time
 import tomllib
-import venv
 from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
@@ -36,6 +34,7 @@ SOURCE_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SOURCE_DIR))
 from apps.operations.storage import (  # noqa: E402
     OperationError,
+    atomic_replace,
     atomic_write,
     fence,
     private_dir,
@@ -60,6 +59,13 @@ from deploy.render import (  # noqa: E402
     nginx,
     units,
     validate,
+)
+
+from deploy.reliability import (  # noqa: E402
+    FRESH_PROTOCOL,
+    ManagedCommandError,
+    https_probe,
+    validate_fresh_journal,
 )
 
 REMOTE = "https://github.com/PouriaDRD/drd-finance.git"
@@ -99,15 +105,23 @@ def clean_env(**extra):
 
 
 def command(*args, cwd=None, env=None, capture=False, timeout=120, check=True):
-    return subprocess.run(
-        [str(x) for x in args],
-        cwd=cwd,
-        env=env or clean_env(),
-        stdout=subprocess.PIPE if capture else None,
-        stderr=subprocess.PIPE if capture else None,
-        check=check,
-        timeout=timeout,
-    )
+    interactive = args[:2] == ("sudo", "-v") or "createsuperuser" in args
+    try:
+        return subprocess.run(
+            [str(x) for x in args],
+            cwd=cwd,
+            env=env or clean_env(),
+            stdout=subprocess.PIPE if capture else None,
+            stderr=None if interactive and not capture else subprocess.PIPE,
+            check=check,
+            timeout=timeout,
+        )
+    except subprocess.CalledProcessError as exc:
+        raise ManagedCommandError(args, exit_code=exc.returncode, stderr=exc.stderr) from None
+    except subprocess.TimeoutExpired:
+        if not check:
+            raise
+        raise ManagedCommandError(args, timed_out=True) from None
 
 
 def output(*args, **kwargs):
@@ -124,6 +138,8 @@ def host_guard():
         "Run on Linux as the approved non-root SSH account.",
     )
     require(socket.gethostname().split(".")[0] == "white-raven", "Unexpected host.")
+    import pwd
+
     identity = pwd.getpwuid(os.geteuid())
     require(
         identity.pw_name == "pouria" and identity.pw_dir == "/home/pouria",
@@ -186,13 +202,22 @@ def approved_source(commit):
     )
     git("fetch", "--prune", "origin")
     require(git("rev-parse", "origin/main") == commit, "Approved SHA is not origin/main.")
+    metadata = tomllib.loads(git("show", f"{commit}:pyproject.toml"))
+    version = metadata["project"]["version"]
+    require(re.fullmatch(r"\d+\.\d+\.\d+", version), "Development candidate cannot be deployed.")
+    tag = "refs/tags/v" + version
+    refs = dict(
+        (row.split()[1], row.split()[0])
+        for row in git(
+            "ls-remote", "--exit-code", "origin", "refs/heads/main", tag, tag + "^{}"
+        ).splitlines()
+    )
+    require(
+        refs.get("refs/heads/main") == commit and refs.get(tag + "^{}", refs.get(tag)) == commit,
+        "Approved main is not the published version tag.",
+    )
     command("git", "-C", SOURCE, "merge", "--ff-only", "origin/main", timeout=120)
     require(git("rev-parse", "HEAD") == commit, "Main checkout mismatch.")
-    metadata = tomllib.loads(git("show", f"{commit}:pyproject.toml"))
-    require(
-        re.fullmatch(r"\d+\.\d+\.\d+", metadata["project"]["version"]),
-        "Development candidate cannot be deployed.",
-    )
 
 
 def export(commit, release):
@@ -260,7 +285,6 @@ def django_env(domain, *, root=ROOT, production=True):
         DRD_ALLOWED_HOSTS=domain + ",localhost,127.0.0.1,testserver" if root != ROOT else domain,
         DRD_TRUST_PROXY="1" if production else "0",
         DRD_DEBUG_TOOLBAR="0",
-        DRD_ALLOW_REGISTRATION="0" if production else "1",
     )
 
 
@@ -296,8 +320,10 @@ def stage(commit, domain, index):
         env["DRD_SECRET_KEY"] = secrets.token_urlsafe(64)
         # No unreviewed alternate index, plaintext transport or trusted-host bypass.
         require(index == "pypi", "Only the verified HTTPS PyPI index is configured.")
+        command(sys.executable, "-m", "venv", qa / "venv", env=env, timeout=300)
+        qa_python = qa / "venv/bin/python"
         command(
-            sys.executable,
+            qa_python,
             "-m",
             "pip",
             "download",
@@ -316,8 +342,6 @@ def stage(commit, domain, index):
             timeout=1200,
         )
         wheel_hashes = {p.name: sha(p.read_bytes()) for p in wheelhouse.iterdir() if p.is_file()}
-        venv.EnvBuilder(with_pip=True).create(qa / "venv")
-        qa_python = qa / "venv/bin/python"
         offline = ("--no-index", "--find-links", wheelhouse, "--only-binary=:all:")
         command(
             qa_python,
@@ -400,7 +424,7 @@ def stage(commit, domain, index):
             == {p.name: sha(p.read_bytes()) for p in wheelhouse.iterdir() if p.is_file()},
             "Wheelhouse changed after audit.",
         )
-        venv.EnvBuilder(with_pip=True).create(release / ".venv")
+        command(sys.executable, "-m", "venv", release / ".venv", env=env, timeout=300)
         command(
             release / ".venv/bin/python",
             "-m",
@@ -438,6 +462,7 @@ def stage(commit, domain, index):
                 "source": source_hashes,
                 "wheel_sha256": wheel_hashes,
                 "runtime_dependencies": runtime_freeze,
+                "static_sha256": static_inventory(release / "staticfiles"),
             },
             replace=False,
         )
@@ -523,10 +548,17 @@ def nginx_config(state, *, maintenance=False, tls=True):
         raise
 
 
-def domain_available(domain):
+def domain_available(domain, *, own_site=False):
     config = output("sudo", "-n", "nginx", "-T", timeout=60)
-    # Refuse exact and wildcard collisions. Do not print other site configs.
+    # Ignore only the independently verified Finance site section on recovery.
+    # Refuse exact/wildcard collisions elsewhere; do not print other configs.
+    managed_section = False
     for line in config.splitlines():
+        section = re.fullmatch(r"# configuration file (.+):", line)
+        if section:
+            managed_section = own_site and section[1] in {str(SITE), str(ENABLED)}
+        if managed_section:
+            continue
         match = re.match(r"\s*server_name\s+([^;]+);", line)
         if match:
             for name in match[1].split():
@@ -541,24 +573,7 @@ def domain_available(domain):
 
 
 def tls_probe(domain, *, maintenance=False):
-    url = f"https://{domain}/healthz/"
-    status = output(
-        "curl",
-        "--noproxy",
-        "*",
-        "--silent",
-        "--show-error",
-        "--max-time",
-        "10",
-        "--resolve",
-        f"{domain}:443:127.0.0.1",
-        "--output",
-        os.devnull,
-        "--write-out",
-        "%{http_code}",
-        url,
-    )
-    require(status == ("503" if maintenance else "200"), "TLS/HTTPS probe failed.")
+    https_probe(domain, command, maintenance=maintenance)
 
 
 def ensure_certificate(state, email):
@@ -652,10 +667,24 @@ def stop_writers():
         all(unit_state(name) == "inactive" for name in UNIT_NAMES),
         "Managed writers did not stop cleanly.",
     )
-    db = ROOT / "db.sqlite3"
+    verify_no_db_users()
+
+
+def verify_no_db_users():
+    db = safe(ROOT, "db.sqlite3")
     if db.exists():
-        for path in (db, ROOT / "db.sqlite3-wal", ROOT / "db.sqlite3-shm"):
+        for path in (
+            db,
+            *(safe(ROOT, "db.sqlite3" + suffix) for suffix in ("-wal", "-shm", "-journal")),
+        ):
             if path.exists():
+                info = path.lstat()
+                require(
+                    stat.S_ISREG(info.st_mode)
+                    and info.st_nlink == 1
+                    and info.st_uid == os.geteuid(),
+                    "Unsafe SQLite file.",
+                )
                 result = sudo("fuser", "--", path, capture=True, check=False)
                 require(
                     result.returncode == 1 and not result.stdout and not result.stderr,
@@ -677,6 +706,7 @@ def direct_probe(state):
             ):
                 result = command(
                     "curl",
+                    "--disable",
                     "--noproxy",
                     "*",
                     "--silent",
@@ -691,8 +721,12 @@ def direct_probe(state):
                     capture=True,
                     check=False,
                 )
-                if result.returncode == 0 and json.loads(result.stdout) == {"status": "ok"}:
-                    return
+                if result.returncode == 0:
+                    try:
+                        if json.loads(result.stdout) == {"status": "ok"}:
+                            return
+                    except (ValueError, UnicodeError):
+                        pass
         time.sleep(1)
     raise OperationError("Managed service failed readiness or loopback ownership check.")
 
@@ -708,7 +742,7 @@ def switch_links(state):
             target /= suffix
         temporary = ROOT / (".switch-" + secrets.token_hex(8))
         temporary.symlink_to(target, target_is_directory=True)
-        os.replace(temporary, link)
+        atomic_replace(temporary, link)
     sync_directory(ROOT)
 
 
@@ -722,7 +756,7 @@ def enable_services(state):
     print("[PASS] Managed web and timers active.")
 
 
-def finish_activation(state):
+def finish_activation(state, *, fresh_journal=None):
     sudo("systemctl", "start", SERVICE)
     direct_probe(state)
     tls_probe(state["domain"], maintenance=True)
@@ -732,6 +766,9 @@ def finish_activation(state):
     try:
         tls_probe(state["domain"])
         enable_services(state)
+        if fresh_journal is not None:
+            fresh_journal["phase"] = "post_activation"
+            write_json(JOURNAL, fresh_journal)
     except Exception:
         nginx_config(state, maintenance=True)
         stop_writers()
@@ -754,6 +791,231 @@ def backup_store():
     return BackupStore(ROOT)
 
 
+def static_inventory(root, *, public=False):
+    require(
+        root.is_dir() and not root.is_symlink() and not root.is_junction(), "Static root missing."
+    )
+    owner = 0 if public else os.geteuid()
+    info = root.lstat()
+    require(info.st_uid == owner and not info.st_mode & 0o022, "Unmanaged static root.")
+    files = {}
+    for path in sorted(root.rglob("*")):
+        require(not path.is_symlink() and not path.is_junction(), "Linked static path.")
+        info = path.lstat()
+        require(info.st_uid == owner and not info.st_mode & 0o022, "Unmanaged static path.")
+        if path.is_file():
+            files[path.relative_to(root).as_posix()] = sha(
+                regular(path, 20 * 1024 * 1024, private=False)
+            )
+        else:
+            require(path.is_dir(), "Unexpected static file type.")
+    require(files, "Empty static inventory.")
+    return files
+
+
+def verify_fresh_release(journal, state):
+    release = verify_release(state["active"])
+    path = safe(release, ".release-manifest.json")
+    require(
+        sha(regular(path, 1024 * 1024)) == journal["release_manifest_sha256"],
+        "Staged manifest changed.",
+    )
+    manifest = read_json(path, 1024 * 1024)
+    expected_static = manifest.get("static_sha256")
+    require(
+        isinstance(expected_static, dict) and expected_static, "Missing audited static inventory."
+    )
+    require(
+        static_inventory(safe(release, "staticfiles")) == expected_static, "Staged static changed."
+    )
+    public_root = safe(STATIC_ROOT, state["active"], "staticfiles")
+    require(static_inventory(public_root, public=True) == expected_static, "Public static changed.")
+    frozen = output(
+        release / ".venv/bin/python", "-m", "pip", "freeze", "--all", cwd=release
+    ).splitlines()
+    require(sorted(frozen) == sorted(manifest["runtime_dependencies"]), "Staged runtime changed.")
+    return release
+
+
+def verify_fresh_paths(journal, state):
+    """Validate provenance and every managed OS collision before any resumed mutation."""
+    phase = journal["phase"]
+    target = release_path(state["active"])
+    for name, expected in (("current", target), ("staticfiles", target / "staticfiles")):
+        link = ROOT / name
+        if link.exists() or link.is_symlink():
+            require(
+                phase in {"activation", "post_activation"}
+                and link.is_symlink()
+                and link.resolve() == expected,
+                "Unexpected fresh release link.",
+            )
+    require(not safe(OPS, "restore.json").exists(), "Restore journal requires review.")
+    env = safe(ROOT, ".env")
+    if env.exists():
+        require(sha(regular(env, 32768)) == journal.get("env_sha256"), "Fresh environment changed.")
+    else:
+        require(phase == "prepared", "Fresh environment missing after preparation.")
+    db = safe(ROOT, "db.sqlite3")
+    if phase == "prepared":
+        require(
+            not db.exists()
+            and all(not any(safe(ROOT, n).iterdir()) for n in ("media", "backups", "secrets")),
+            "Unexpected fresh private data.",
+        )
+        require(
+            not any(
+                safe(ROOT, "db.sqlite3" + suffix).exists()
+                for suffix in ("-wal", "-shm", "-journal")
+            ),
+            "Unexpected fresh SQLite sidecars.",
+        )
+    elif db.exists():
+        info = db.lstat()
+        require(
+            stat.S_ISREG(info.st_mode)
+            and info.st_uid == os.geteuid()
+            and info.st_nlink == 1
+            and not info.st_mode & 0o077,
+            "Unsafe fresh database.",
+        )
+    else:
+        require(
+            phase == "migration"
+            and all(
+                not any(safe(ROOT, name).iterdir()) for name in ("media", "backups", "secrets")
+            ),
+            "Fresh database missing after private state was created.",
+        )
+        require(
+            not any(
+                safe(ROOT, "db.sqlite3" + suffix).exists()
+                for suffix in ("-wal", "-shm", "-journal")
+            ),
+            "Unexpected SQLite sidecars without database.",
+        )
+    expected_site = [
+        nginx(state["domain"], state["port"], state["active"], maintenance=True, tls=tls)
+        for tls in (True, False)
+    ]
+    if phase in {"activation", "post_activation"}:
+        expected_site.append(nginx(state["domain"], state["port"], state["active"]))
+    site = owned_file(SITE)
+    require(site is None or site in expected_site, "Fresh Nginx configuration changed.")
+    require(not ENABLED.exists() or ENABLED.is_symlink(), "Unexpected Nginx enabled site.")
+    if ENABLED.is_symlink():
+        require(ENABLED.resolve() == SITE, "Unexpected Nginx link.")
+    require(owned_file(ROTATE) in (None, logrotate()), "Fresh logrotate configuration changed.")
+    existing = []
+    for name, expected in units(state["domain"], state["port"], state["active"]).items():
+        # Fresh installation has no operator overrides to inherit. Existing updates preserve them.
+        dropin = SYSTEMD / (name + ".d")
+        require(
+            not dropin.exists() and not dropin.is_symlink(), "Fresh unit override requires review."
+        )
+        content = owned_file(SYSTEMD / name)
+        require(content in (None, expected), "Fresh service configuration changed.")
+        if content is not None:
+            require(phase != "prepared", "Unexpected service before migration.")
+            existing.append(name)
+        unit = command(
+            "systemctl",
+            "show",
+            "--property=LoadState",
+            "--property=FragmentPath",
+            "--property=ActiveState",
+            name,
+            capture=True,
+            check=False,
+        )
+        values = dict(
+            line.split("=", 1) for line in unit.stdout.decode("utf-8").splitlines() if "=" in line
+        )
+        require(
+            values.get("LoadState") in {"loaded", "not-found"}, "Unexpected service load state."
+        )
+        if values.get("LoadState") == "loaded":
+            require(
+                content is not None and values.get("FragmentPath") == str(SYSTEMD / name),
+                "Unexpected loaded service.",
+            )
+        else:
+            require(values.get("ActiveState") == "inactive", "Unexpected active missing service.")
+    return existing, site is not None
+
+
+def resume_fresh(journal, email):
+    """Resume only the new, versioned fresh install journal under the manager fence."""
+    state = validate_fresh_journal(journal, get_state(required=False))
+    release = verify_fresh_release(journal, state)
+    existing_units, has_site = verify_fresh_paths(journal, state)
+    domain = state["domain"]
+    domain_available(domain, own_site=has_site)
+    if has_site:
+        # Keep HTTP-only maintenance if issuance did not complete yet.
+        cert = Path("/etc/letsencrypt/live") / domain / "fullchain.pem"
+        has_tls = sudo("test", "-f", cert, check=False).returncode == 0
+        nginx_config(state, maintenance=True, tls=has_tls)
+    if existing_units:
+        sudo("systemctl", "daemon-reload")
+        sudo("systemctl", "stop", *existing_units, timeout=120)
+        require(
+            all(unit_state(name) == "inactive" for name in existing_units),
+            "Fresh writers did not stop.",
+        )
+    verify_no_db_users()
+    require(
+        port_free(state["port"]),
+        "Fresh managed port occupied; review without stopping other services.",
+    )
+    if journal["phase"] == "prepared":
+        env = safe(ROOT, ".env")
+        if not env.exists():
+            # No database/key/media/backup exists at this phase. Never overwrite a secret.
+            data = (
+                "DRD_SECRET_KEY="
+                + secrets.token_urlsafe(64)
+                + "\nDRD_ADMIN_PATH=admin\nDRD_ALLOW_REGISTRATION=1\n"
+            ).encode()
+            journal["env_sha256"] = sha(data)
+            write_json(JOURNAL, journal)
+            atomic_write(env, data, replace=False)
+        ensure_certificate(state, email)
+        journal["phase"] = "migration"
+        write_json(JOURNAL, journal)
+    else:
+        ensure_certificate(state, email)
+    if journal["phase"] == "migration":
+        manage(release, domain, "migrate", "--noinput")
+        manage(release, domain, "migrate", "--check")
+        manage(release, domain, "audit_money")
+        # Idempotent only when a valid active key already exists. Orphan keys refuse.
+        command(
+            release / ".venv/bin/python",
+            "-c",
+            "from pathlib import Path; from apps.operations.backups import BackupStore; BackupStore(Path('/home/pouria/drd-finance')).rotate(initial=True)",
+            cwd=release,
+            env=django_env(domain),
+        )
+        publish_units(state)
+        nginx_config(state, maintenance=True)
+        journal["phase"] = "activation"
+        write_json(JOURNAL, journal)
+    else:
+        manage(release, domain, "migrate", "--check")
+        manage(release, domain, "audit_money")
+        # Verify the existing key; activation must never create a missing key.
+        command(
+            release / ".venv/bin/python",
+            "-c",
+            "from pathlib import Path; from apps.operations.backups import BackupStore; BackupStore(Path('/home/pouria/drd-finance')).active_key()",
+            cwd=release,
+            env=django_env(domain),
+        )
+        publish_units(state)
+    finish_activation(state, fresh_journal=journal)
+
+
 def install_or_update(args, *, update):
     approve(args.confirm, "UPDATE" if update else "INSTALL")
     with fence(ROOT):
@@ -768,9 +1030,15 @@ def install_or_update(args, *, update):
             verify_release(old["active"])
         else:
             require(
-                not (ROOT / "db.sqlite3").exists()
-                and not (ROOT / ".env").exists()
-                and not (ROOT / "current").is_symlink(),
+                not safe(ROOT, "db.sqlite3").exists()
+                and not safe(ROOT, ".env").exists()
+                and not any(
+                    (ROOT / name).exists() or (ROOT / name).is_symlink()
+                    for name in ("current", "staticfiles")
+                )
+                and all(
+                    not any(safe(ROOT, name).iterdir()) for name in ("media", "backups", "secrets")
+                ),
                 "Existing private state; fresh install refused.",
             )
             domain_available(domain)
@@ -798,8 +1066,20 @@ def install_or_update(args, *, update):
             "phase": "prepared",
             "backup_id": None,
         }
+        if not old:
+            journal.update(
+                fresh_protocol=FRESH_PROTOCOL,
+                env_sha256=None,
+                release_manifest_sha256=sha(
+                    regular(release / ".release-manifest.json", 1024 * 1024)
+                ),
+            )
         write_json(JOURNAL, journal, replace=False)
         try:
+            if not old:
+                resume_fresh(journal, args.email)
+                print("[PASS] Release active; no other services changed.")
+                return
             if old:
                 nginx_config(old, maintenance=True)
                 stop_writers()
@@ -815,44 +1095,15 @@ def install_or_update(args, *, update):
                     check.returncode == 0,
                     "Schema migration requires the final recovery-approved cutover.",
                 )
-            else:
-                atomic_write(
-                    ROOT / ".env",
-                    (
-                        "DRD_SECRET_KEY="
-                        + secrets.token_urlsafe(64)
-                        + "\nDRD_ADMIN_PATH=admin\nDRD_ALLOW_REGISTRATION=0\n"
-                    ).encode(),
-                    replace=False,
-                )
-                ensure_certificate(state, args.email)
             journal["phase"] = "migration"
             write_json(JOURNAL, journal)
             manage(release, domain, "migrate", "--noinput")
             manage(release, domain, "migrate", "--check")
             manage(release, domain, "audit_money")
-            # Initialize keys only on a fresh instance, never replace existing material.
-            if not old:
-                # Direct store import needs the staged runtime; run a bounded helper
-                # as the same user while the manager owns the shared fence.
-                command(
-                    release / ".venv/bin/python",
-                    "-c",
-                    "from pathlib import Path; from apps.operations.backups import BackupStore; BackupStore(Path('/home/pouria/drd-finance')).rotate(initial=True)",
-                    cwd=release,
-                    env=django_env(domain),
-                )
             publish_units(state)
             nginx_config(state, maintenance=True)
             journal["phase"] = "activation"
             write_json(JOURNAL, journal)
-            # If initial selection races another local listener, retry only on a
-            # fresh install. Updates never change the persisted port.
-            if not old and not port_free(state["port"]):
-                state["port"] = choose_port()
-                publish_units(state)
-                nginx_config(state, maintenance=True)
-                write_json(JOURNAL, journal)
             finish_activation(state)
         except Exception:
             print(
@@ -870,10 +1121,16 @@ def rollback_or_recover(args, *, recover):
             require(JOURNAL.is_file(), "No deployment recovery journal.")
             journal = read_json(JOURNAL)
             old = journal.get("old")
-            require(
-                old and journal.get("backup_id"),
-                "Fresh/ambiguous installation requires manual recovery.",
-            )
+            if old is None:
+                target = validate_fresh_journal(journal, get_state(required=False))
+                require(
+                    not args.commit or args.commit == target["active"], "Fresh commit mismatch."
+                )
+                approved_source(target["active"])
+                resume_fresh(journal, args.email)
+                print("[PASS] Fresh deployment recovered.")
+                return
+            require(journal.get("backup_id"), "Ambiguous deployment requires manual recovery.")
             validate(old["domain"], old["port"], old["active"])
             # Never automatically restore an older schema or discard live data.
             target = verify_release(old["active"])

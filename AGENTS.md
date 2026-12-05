@@ -26,7 +26,7 @@
 ## Security and privacy
 - Never commit actual DBs, Excel/CSV statements, `.env`, secrets, logs or backups.
 - No private user details in fixtures, screenshots, logs, SEO, error messages or telemetry.
-- Session auth and CSRF required; validate redirects. Registration is disabled by default.
+- Session auth and CSRF required; validate redirects. Registration is enabled by default; an explicit operator override is preserved.
 - No caching of authenticated content; future PWA may cache only explicitly allowlisted public static assets and offline shell.
 - Protect production configuration, credentials, data directory and backups; rotate legacy secrets.
 - Static source assets are tracked; runtime collected static, media and database are not.
