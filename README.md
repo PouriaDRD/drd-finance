@@ -139,3 +139,7 @@ See [Operations architecture](docs/architecture/operations.md) and [Production m
 ## v1.0.0 release acceptance
 
 See [Final release checklist](docs/release/v1.0.0.md), [Private migration and cutover](docs/migration/release-cutover.md) and [Full backups](docs/deployment/full-backup.md). The compact transaction ledger preserves existing URLs, ownership checks and confirmation flows.
+
+### v1.0.1 unified production manager
+
+The interactive manager provides numbered operator menus and preserves explicit CLI commands. See `docs/deployment/v101-manager.md` for configuration, backup schedules, recovery and release inventory. It is not a web administration endpoint.

@@ -105,7 +105,9 @@ def clean_env(**extra):
 
 
 def command(*args, cwd=None, env=None, capture=False, timeout=120, check=True):
-    interactive = args[:2] == ("sudo", "-v") or "createsuperuser" in args
+    interactive = (
+        args[:2] == ("sudo", "-v") or "createsuperuser" in args or "finance_manager_admin" in args
+    )
     try:
         return subprocess.run(
             [str(x) for x in args],
@@ -779,7 +781,9 @@ def finish_activation(state, *, fresh_journal=None):
 
 def ensure_idle():
     require(
-        not JOURNAL.exists() and not safe(OPS, "restore.json").exists(),
+        not JOURNAL.exists()
+        and not safe(OPS, "restore.json").exists()
+        and not safe(OPS, "manager-config.json").exists(),
         "Unresolved recovery journal; no mutation allowed.",
     )
 
@@ -1271,7 +1275,9 @@ def health_status():
     services = {name: unit_state(name) for name in (*UNIT_NAMES, "nginx.service", "certbot.timer")}
     result = {
         "services": services,
-        "recovery_pending": JOURNAL.exists() or (OPS / "restore.json").exists(),
+        "recovery_pending": JOURNAL.exists()
+        or (OPS / "restore.json").exists()
+        or (OPS / "manager-config.json").exists(),
         "active": state["active"] if state else None,
         "port": state["port"] if state else None,
         "tls_expires": None,
@@ -1371,7 +1377,9 @@ def uninstall(args):
         print("[PASS] Managed units/site removed; all private data and release history retained.")
 
 
-def main():
+def main(argv=None):
+    from deploy import advanced, menu
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "action",
@@ -1413,6 +1421,7 @@ def main():
             "cleanup",
             "bootstrap-admin",
             "uninstall",
+            *sorted(advanced.ACTIONS),
         ),
     )
     parser.add_argument("--commit")
@@ -1431,10 +1440,22 @@ def main():
     parser.add_argument("--legacy-sha256")
     parser.add_argument("--legacy-xlsx", action="append", type=Path, default=[])
     parser.add_argument("--keep", type=int, default=14)
-    args = parser.parse_args()
+    parser.add_argument("--unit", choices=("operations", "backup"))
+    parser.add_argument("--key", choices=sorted(advanced.KEYS))
+    parser.add_argument("--value")
+    args = parser.parse_args(argv)
     try:
         host_guard()
-        if args.action == "menu":
+        if advanced.journal_path(sys.modules[__name__]).exists():
+            require(
+                args.action in advanced.READ_ONLY | {"config-recover"},
+                "Configuration recovery pending.",
+            )
+        if args.action in advanced.ACTIONS:
+            advanced.execute(sys.modules[__name__], args)
+        elif args.action == "menu":
+            if menu.interactive():
+                return menu.run(main, lambda: advanced.snapshot(sys.modules[__name__]))
             print("DRD FINANCE | OPERATIONS MANAGER\n" + "=" * 44)
             for action, description in (
                 ("install", "Approved release setup"),
@@ -1464,6 +1485,7 @@ def main():
             print(
                 "\nUse drd-finance-manager ACTION --help for explicit arguments; no implicit mutation."
             )
+            print("Additional I02 commands: " + ", ".join(sorted(advanced.ACTIONS)))
         elif args.action in {"install", "update"}:
             install_or_update(args, update=args.action == "update")
         elif args.action in {"rollback", "recover-deployment"}:
@@ -1489,6 +1511,11 @@ def main():
         elif args.action == "sync-logs":
             sync_logs()
         elif args.action == "uninstall":
+            schedule = advanced.schedule_path(sys.modules[__name__])
+            require(
+                not schedule.exists() and not schedule.is_symlink(),
+                "Reset managed schedule before uninstall.",
+            )
             uninstall(args)
         elif args.action == "mirrors":
             print("pypi: https://pypi.org/simple (TLS verification mandatory)")
@@ -1545,6 +1572,7 @@ def main():
                         args.commit and args.commit not in {state["active"], state.get("previous")},
                         "Active and rollback releases are protected.",
                     )
+                    advanced.verify_active_links(sys.modules[__name__], state)
                     target = verify_release(args.commit)
                     require(
                         target.parent == RELEASES and not target.is_symlink(),

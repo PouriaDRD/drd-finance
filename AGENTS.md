@@ -85,3 +85,9 @@
 - Backups are authenticated encrypted snapshots, no key material inside archives. Restore is offline and explicit; no privileged process calls in HTTP views.
 - Preserve the exact I03-A financial triggers. Any incompatible schema change requires an explicit data-recovery plan.
 - OS manager runs as the approved SSH user. Only fixed Finance-owned units/site are changed through explicit sudo. Do not deploy development candidates.
+
+## v1.0.1 I02 operator contract
+
+- Interactive actions delegate to the existing guarded CLI. Never execute arbitrary shell input or print private environment values.
+- Configuration mutations must be allowlisted, validated, fenced and recorded in a private recovery journal. Preserve operator overrides and stop on ambiguity.
+- A new domain must not replace the current production site without a separately reviewed, verified cutover.

@@ -148,7 +148,7 @@ Description=DRD Finance encrypted scheduled backup
 {base}
 Type=oneshot
 ExecStart={python} manage.py finance_ops backup
-ExecStart={python} manage.py finance_ops retain --keep 14 --confirm RETAIN
+ExecStart={python} manage.py finance_ops retain --confirm RETAIN
 ExecStart={python} manage.py prune_rate_limits
 TimeoutStartSec=300
 MemoryMax=512M

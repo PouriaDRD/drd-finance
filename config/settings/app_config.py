@@ -77,6 +77,7 @@ class AppConfig:
     login_limit: int
     registration_limit: int
     write_limit: int
+    backup_keep: int
 
     @classmethod
     def load(cls, base: Path) -> "AppConfig":
@@ -101,6 +102,9 @@ class AppConfig:
             "downloads",
         }:
             raise ImproperlyConfigured("Reserved DRD_ADMIN_PATH.")
+        backup_keep = number("DRD_BACKUP_KEEP", 14, maximum=90)
+        if backup_keep < 2:
+            raise ImproperlyConfigured("Invalid DRD_BACKUP_KEEP.")
         return cls(
             data_root=root,
             static_root=Path(os.getenv("DRD_STATIC_ROOT", str(root / "staticfiles")))
@@ -121,4 +125,5 @@ class AppConfig:
             login_limit=number("DRD_LOGIN_LIMIT", 10),
             registration_limit=number("DRD_REGISTER_LIMIT", 5),
             write_limit=number("DRD_WRITE_LIMIT", 60),
+            backup_keep=backup_keep,
         )

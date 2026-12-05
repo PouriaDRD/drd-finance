@@ -5,6 +5,7 @@ import os
 import sqlite3
 from pathlib import Path
 
+from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 from django.db import connections
 
@@ -49,7 +50,7 @@ class Command(BaseCommand):
         parser.add_argument("--id")
         parser.add_argument("--confirm")
         parser.add_argument("--offline-confirmed", action="store_true")
-        parser.add_argument("--keep", type=int, default=14)
+        parser.add_argument("--keep", type=int, default=None)
         parser.add_argument("--source", choices=sorted(SOURCES), default="info")
         parser.add_argument("--level", default="")
         parser.add_argument("--search", default="")
@@ -99,7 +100,10 @@ class Command(BaseCommand):
                         require(opts["confirm"] == "RETAIN", "Confirm with RETAIN.")
                         result = {
                             "deleted": store.retain(
-                                opts["keep"], protected=Engine(root).protected_backups()
+                                opts["keep"]
+                                if opts["keep"] is not None
+                                else settings.APP_CONFIG.backup_keep,
+                                protected=Engine(root).protected_backups(),
                             )
                         }
             else:
@@ -133,8 +137,6 @@ class Command(BaseCommand):
                 elif action == "restore":
                     require(opts["offline_confirmed"], "Stop all writers first.")
                     # Production restore is initiated by the local manager, not the web or worker.
-                    from django.conf import settings
-
                     if not settings.DEBUG:
                         require(
                             os.environ.get("DRD_OFFLINE_OPERATOR") == "1",

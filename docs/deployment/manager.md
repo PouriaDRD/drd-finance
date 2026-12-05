@@ -18,3 +18,5 @@ Systemd units: `drd-finance.service`, `drd-finance-operations.service`, `drd-fin
 These are candidate implementation instructions, not proof of Linux acceptance. Actual root permissions, systemd sandbox, Nginx config, cert renewal, load, crash/reboot, service stop/restart, backup/restore and rollback must be tested on isolated Linux before production. Existing non-Finance services must not be changed. Do not publish private QA logs or raw backup data.
 
 See [I01 hardening](../architecture/v101-i01-hardening.md) for the new journal phases, registration configuration, and pending live host acceptance.
+
+See [v1.0.1 I02 unified manager](v101-manager.md) for the new interactive menu, allowlisted configuration, schedule editing and configuration recovery. Legacy CLI commands remain supported; the newer document supersedes the RC2 limitations for these actions.

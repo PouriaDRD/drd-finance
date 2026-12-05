@@ -146,3 +146,10 @@ Full UI, import/export workflows, PWA/SEO and production deployment manager are 
 - Prevent repeated transaction-create submissions in the modal and full-page form; display pending feedback, restore controls on validation errors and retain the unknown-outcome safety guard. No server-side idempotency or schema change.
 - Fix mobile public navigation row height and sticky glass containment; increase header opacity and blur, simplify active navigation styling, and streamline public/workspace copy with a change report.
 - P00 RC3: bound Windows access/sharing/lock retries for atomic operations storage and database/media swaps; retain verified emergency backups and recovery journals on permanent failure. Add targeted synthetic regression tests.
+
+### v1.0.1 development — I02
+
+- Numbered operator menus, managed service and timer status, resource summaries, release inventory and cleanup preview.
+- Typed registration, administrator path, rate limits, scheduled local retention, and recovery-aware environment editing.
+- Managed daily backup schedule override, administrator metadata and interactive password changes.
+- Proposed-domain collision preflight only; live domain replacement remains separately gated.
