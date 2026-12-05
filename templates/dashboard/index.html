@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load static finance_format l10n report_charts %}
 {% block title %}داشبورد مالی | DRD Finance{% endblock %}
-{% block extrahead %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/reporting.css' %}">{% endblock %}
+{% block extrahead %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/reporting.css' %}"><link rel="stylesheet" href="{% static 'css/account-security.css' %}">{% endblock %}
 {% block content %}
 <div class="report-workspace">
   <header class="page-heading report-heading"><div><h1>داشبورد مالی</h1><p>{{ user.name|default:"نمای کلی حساب" }}</p><p class="dashboard-today" data-dashboard-today>{% include "components/icon.html" with icon="calendar" only %} امروز: <time datetime="{{ today|date:'Y-m-d' }}"><bdi>{{ today|jalali }}</bdi></time> </p></div><div class="dashboard-heading-actions"><a class="button" data-modal href="{% url 'transaction_new' %}">{% include "components/icon.html" with icon="plus" only %} تراکنش جدید</a>{% include "components/logout_button.html" %}</div></header>
@@ -21,6 +21,6 @@
     </section>
     <section class="panel report-panel"><h2>دسترسی سریع</h2><p class="muted">{{ category_count }} دسته‌بندی فعال · {{ summary.count }} تراکنش</p><div class="quick-links"><a data-modal class="button secondary" href="{% url 'category_new' %}">{% include "components/icon.html" with icon="layers" only %} دسته‌بندی جدید</a><a class="button secondary" href="{% url 'reports' %}">{% include "components/icon.html" with icon="chart" only %} گزارش مالی</a><a class="button secondary" href="{% url 'import_file' %}">{% include "components/icon.html" with icon="upload" only %} ورود اطلاعات</a><a class="button secondary" href="{% url 'export_center' %}">{% include "components/icon.html" with icon="download" only %} خروجی اطلاعات</a></div></section>
   </div>
-  <section class="panel report-panel"><div class="report-section-heading"><div><h2>آخرین فعالیت‌های ورود</h2><p class="muted">۵ ورود اخیر</p></div><a class="button secondary" href="{% url 'profile' %}">تاریخچه کامل ورود</a></div>{% include "components/login_activity.html" with events=history %}</section>
+  <section class="panel report-panel"><div class="report-section-heading"><div><h2>آخرین فعالیت‌های ورود</h2><p class="muted">حداکثر ۵ ورود اخیر</p></div><a class="button secondary" href="{% url 'profile' %}#login-history">تاریخچه کامل ورود</a></div>{% include "components/login_activity.html" with events=history %}</section>
 </div>
 {% endblock %}

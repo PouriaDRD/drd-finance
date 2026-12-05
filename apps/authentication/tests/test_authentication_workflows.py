@@ -165,17 +165,17 @@ class BrowserLabelTests(SimpleTestCase):
 
     def test_overlapping_browser_tokens(self):
         for agent, expected in (
-            ("Chrome/1 Edg/2 Safari/1", "Microsoft Edge"),
-            ("Chrome/1 OPR/2 Safari/1", "Opera"),
-            ("Chrome/1 SamsungBrowser/2", "Samsung Internet"),
-            ("Firefox/2", "Firefox"),
-            ("CriOS/2 Safari/1", "Chrome"),
+            ("Chrome/1 Edg/2 Safari/1", "Microsoft Edge 2"),
+            ("Chrome/1 OPR/2 Safari/1", "Opera 2"),
+            ("Chrome/1 SamsungBrowser/2", "Samsung Internet 2"),
+            ("Firefox/2", "Firefox 2"),
+            ("CriOS/2 Safari/1", "Chrome 2"),
             ("Safari/1", "Safari"),
         ):
             with self.subTest(agent=agent):
                 self.assertEqual(
                     browser_label(SimpleNamespace(browser=None, user_agent=agent)),
-                    expected + " (تقریبی)",
+                    expected,
                 )
 
     def test_unknown_does_not_expose_user_agent(self):

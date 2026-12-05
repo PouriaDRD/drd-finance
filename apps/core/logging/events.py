@@ -15,6 +15,7 @@ class Event(StrEnum):
     LOGIN_SUCCEEDED = "auth.login.succeeded"
     LOGIN_FAILED = "auth.login.failed"
     LOGOUT = "auth.logout"
+    SESSION_REVOKED = "auth.session.revoked"
     CATEGORY_CREATED = "finance.category.created"
     CATEGORY_UPDATED = "finance.category.updated"
     CATEGORIES_BULK_UPDATED = "finance.categories.bulk_updated"

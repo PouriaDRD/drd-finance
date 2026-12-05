@@ -1,0 +1,20 @@
+{% load finance_format login_activity %}
+<article class="session-card{% if session.current %} session-current{% endif %}" data-account-session>
+  <div class="session-card-top">
+    <span class="session-device-icon">{% if session|device_label == "موبایل" or session|device_label == "تبلت" %}{% include "components/icon.html" with icon="phone" only %}{% else %}{% include "components/icon.html" with icon="dashboard" only %}{% endif %}</span>
+    <div class="session-device-copy"><h3><bdi>{{ session.browser|default:"مرورگر ثبت نشده" }}</bdi></h3><p class="muted"><bdi>{{ session.operating_system|default:"سیستم‌عامل ثبت نشده" }}</bdi> · {{ session|device_label }}</p></div>
+    {% if session.current %}<span class="session-status session-status-current"><span aria-hidden="true"></span> نشست فعلی</span>{% else %}<span class="session-status">نشست فعال</span>{% endif %}
+  </div>
+  <dl class="session-facts">
+    <div><dt>{% if session.legacy %}IP مشاهده‌شده{% else %}IP هنگام ورود{% endif %}</dt><dd>{% if session.ip_address %}<bdi dir="ltr" class="activity-ip">{{ session.ip_address }}</bdi>{% else %}<span class="muted">ثبت نشده</span>{% endif %}</dd></div>
+    <div><dt>{% if session.legacy %}ثبت در سامانه نشست‌ها{% else %}زمان ورود{% endif %}</dt><dd><time datetime="{{ session.created_at|date:'c' }}"><bdi>{{ session.created_at|jalali }}</bdi> <small><bdi>{{ session.created_at|date:'H:i' }}</bdi></small></time></dd></div>
+    <div><dt>آخرین فعالیت ثبت‌شده</dt><dd>{% if session.current %}همین نشست{% elif session.last_seen_at %}<time datetime="{{ session.last_seen_at|date:'c' }}"><bdi>{{ session.last_seen_at|jalali }}</bdi> <small><bdi>{{ session.last_seen_at|date:'H:i' }}</bdi></small></time>{% else %}<span class="muted">ثبت نشده</span>{% endif %}</dd></div>
+  </dl>
+  {% if session.current %}
+    <div class="session-actions"><span class="muted">این دستگاهی است که اکنون استفاده می‌کنید.</span>{% include "components/logout_button.html" %}</div>
+  {% elif session.can_revoke %}
+    <details class="session-confirm"><summary class="session-revoke-action">{% include "components/icon.html" with icon="logout" only %} پایان دادن به نشست</summary><form method="post" action="{% url 'session_revoke' session.id %}">{% csrf_token %}<p>دسترسی این دستگاه به حساب شما قطع می‌شود.</p><button class="session-revoke-button" type="submit" name="confirm" value="1">تأیید و پایان نشست</button></form></details>
+  {% else %}
+    <div class="session-protection">{% include "components/icon.html" with icon="lock" only %}<div><strong>محافظت ۲۴ ساعته</strong><small>پایان این نشست از دستگاه فعلی پس از <bdi>{{ session_unlock_at|jalali }}</bdi>، ساعت <bdi>{{ session_unlock_at|date:'H:i' }}</bdi> ممکن است.</small></div></div>
+  {% endif %}
+</article>

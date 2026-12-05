@@ -6,7 +6,8 @@
 - I01: trusted proxy IP and login metadata, registration default on, bounded TLS/bootstrap and installation recovery, operation contention handling and safer diagnostics.
 - I02: unified interactive manager, guarded configuration and schedules, admin commands and release inventory.
 - I03: bounded private service snapshots, one-shot status and stale presentation, backup catalog and restore selection, guarded pre-issued-domain switch/recovery, approved manager handoff and release evidence gates.
-- No runtime dependency or database schema change. No external bot, offsite backup or separate Linux disaster recovery campaign.
+- I03 account-security follow-up: shared login activity table with recorded IP, device, operating system and browser; owner-scoped active session cards, guarded session termination and 24-hour protection for newer sessions. Existing signed sessions are registered conservatively by one additive authentication migration.
+- No runtime dependency change. No external bot, offsite backup or separate Linux disaster recovery campaign.
 - Source version is not a published release. Full candidate QA, review, explicit main/tag approval and target acceptance remain required.
 
 ## [1.0.0]

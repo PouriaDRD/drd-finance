@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load static finance_format %}
 {% block title %}حساب کاربری | DRD Finance{% endblock %}
-{% block extrahead %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/workspace-detail.css' %}"><link rel="stylesheet" href="{% static 'css/reporting.css' %}">{% endblock %}
+{% block extrahead %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/workspace-detail.css' %}"><link rel="stylesheet" href="{% static 'css/reporting.css' %}"><link rel="stylesheet" href="{% static 'css/account-security.css' %}">{% endblock %}
 {% block content %}
 <div class="detail-page account-detail">
   <header class="page-heading detail-heading"><div><p class="detail-kicker">تنظیمات شخصی</p><h1>{% include "components/icon.html" with icon="user" only %} حساب کاربری</h1><p class="muted">اطلاعات و امنیت حساب</p></div><div class="account-heading-actions"><a class="button secondary" href="{% url 'dashboard' %}">بازگشت به داشبورد</a>{% include "components/logout_button.html" %}</div></header>
@@ -9,6 +9,15 @@
     <section class="panel detail-card"><div class="identity-heading"><span class="detail-avatar">{% include "components/icon.html" with icon="user" only %}</span><div class="identity-copy"><h2 class="identity-name"><bdi dir="auto">{{ user.name|default:"حساب کاربری" }}</bdi></h2><p class="identity-email"><bdi dir="ltr">{{ user.email }}</bdi></p><p class="identity-caption muted">حساب شخصی <bdi dir="ltr">DRD Finance</bdi></p></div></div><dl class="detail-facts"><div><dt>نام</dt><dd>{{ user.name|default:"—" }}</dd></div><div><dt>ایمیل حساب</dt><dd><bdi>{{ user.email }}</bdi></dd></div><div><dt>تاریخ عضویت</dt><dd>{{ user.created_at|jalali }}</dd></div><div><dt>وضعیت حساب</dt><dd>{% if user.is_active %}<span class="detail-status income">فعال</span>{% else %}<span class="detail-status expense">غیرفعال</span>{% endif %}</dd></div></dl></section>
     <section class="panel detail-card security-card"><span class="detail-avatar small">{% include "components/icon.html" with icon="lock" only %}</span><h2>امنیت حساب</h2><p class="muted">از رمز عبور قوی و اختصاصی استفاده کنید.</p><a class="button secondary" data-modal href="{% url 'password_change' %}">{% include "components/icon.html" with icon="lock" only %} تغییر رمز عبور</a><p class="detail-note">اگر ورود ناشناسی دیدید، رمز عبور را تغییر دهید.</p></section>
   </div>
-  <section class="panel detail-card"><div class="section-heading"><div><h2>تاریخچه ورود</h2></div><span class="detail-status">{{ rows.paginator.count }} رویداد</span></div>{% include "components/login_activity.html" with events=rows %}{% include "components/pagination.html" %}</section>
+  <section class="panel detail-card session-section" id="active-sessions" aria-labelledby="sessions-title">
+    <div class="section-heading"><div><h2 id="sessions-title">نشست‌های فعال</h2><p class="muted">مدیریت دستگاه‌هایی که به حساب شما دسترسی دارند</p></div><span class="detail-status">{{ session_count }} نشست</span></div>
+    {% if session_protected %}<div class="session-policy-banner">{% include "components/icon.html" with icon="shield" only %}<div><strong>محافظت از حساب در ورودهای جدید</strong><p>نشست قدیمی‌تر می‌تواند نشست جدیدتر را پایان دهد. نشست فعلی پس از ۲۴ ساعت می‌تواند نشست‌های قدیمی‌تر را نیز پایان دهد.</p></div></div>{% endif %}
+    {% include "components/account_session_card.html" with session=current_session %}
+    <div class="session-other-heading"><h3>سایر نشست‌ها</h3></div>
+    <div class="session-grid">{% for card in session_cards %}{% include "components/account_session_card.html" with session=card %}{% empty %}<p class="session-empty muted">نشست دیگری فعال نیست.</p>{% endfor %}</div>
+    {% if session_pages > 1 %}<nav class="pagination pagination-refined" aria-label="صفحه‌بندی نشست‌ها"><div class="pagination-controls">{% if session_previous %}<a href="{% querystring sessions_page=session_previous %}#active-sessions">قبلی</a>{% endif %}<span class="pagination-current">صفحه {{ session_number }} از {{ session_pages }}</span>{% if session_next %}<a href="{% querystring sessions_page=session_next %}#active-sessions">بعدی</a>{% endif %}</div></nav>{% endif %}
+    <p class="muted activity-note">آخرین فعالیت هنگام استفاده، هر ۵ دقیقه یک‌بار به‌روز می‌شود و به معنی آنلاین بودن نیست. نشست‌های پیش از به‌روزرسانی با زمان ثبت در سامانه مشخص شده‌اند.</p>
+  </section>
+  <section class="panel detail-card" id="login-history"><div class="section-heading"><div><h2>تاریخچه ورود</h2></div><span class="detail-status">{{ rows.paginator.count }} رویداد</span></div>{% include "components/login_activity.html" with events=rows %}{% include "components/pagination.html" %}</section>
 </div>
 {% endblock %}

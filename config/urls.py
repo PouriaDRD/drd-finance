@@ -7,7 +7,7 @@ from django.contrib.auth.views import LogoutView, PasswordChangeView
 from django.urls import include, path, reverse_lazy
 from django.views.generic import TemplateView
 
-from apps.accounts.views import profile
+from apps.accounts.views import profile, session_revoke
 from apps.authentication.views import AccountLoginView, register
 from apps.core import seo
 from apps.dashboard.views import dashboard
@@ -26,6 +26,7 @@ urlpatterns = [
     path("auth/register/", register, name="register"),
     path("auth/logout/", LogoutView.as_view(), name="logout"),
     path("panel/account/", profile, name="profile"),
+    path("panel/account/sessions/<uuid:session_id>/revoke/", session_revoke, name="session_revoke"),
     path(
         "panel/account/password/",
         PasswordChangeView.as_view(

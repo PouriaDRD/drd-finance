@@ -108,7 +108,8 @@ class DashboardTests(TestCase):
         response = self.client.get(reverse("dashboard"))
         self.assertContains(response, "&lt;script&gt;dashboard-fixture&lt;/script&gt;")
         self.assertNotContains(response, "<script>dashboard-fixture</script>")
-        self.assertContains(response, "Chrome (تقریبی)")
+        self.assertContains(response, "Chrome 123.0")
+        self.assertNotContains(response, "تقریبی")
         self.assertNotContains(response, "Chrome/123.0")
         self.assertContains(response, "<time datetime=")
 

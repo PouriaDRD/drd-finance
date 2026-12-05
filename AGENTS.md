@@ -98,3 +98,10 @@
 - Require independent approval and an already issued certificate for a domain switch; preserve the prior certificate, configuration journal and all data.
 - Prepare the approved manager from a separate verified stable-tag checkout before update. Never execute a stale in-memory manager across release changes.
 - Report coverage and benchmark evidence honestly. Do not treat local fixture tests as real systemd or TLS acceptance.
+
+## Account session security contract
+
+- The database session registry is authoritative for authenticated requests. Reject missing or revoked bindings; never expose or accept raw session keys or authentication fingerprints in user-facing routes.
+- Terminate another session only through an owner-scoped, CSRF-protected POST and a transactional server-side age check. An older session can terminate a newer one immediately; otherwise the actor must have existed for at least 24 hours. Self logout and Django password invalidation remain independent.
+- Existing signed sessions have no reliable creation date; migration assigns a conservative age anchor without rewriting cookies or inventing historic metadata.
+- Require fresh schema-change backup and exact-source QA before publication. One additional indexed registry read per authenticated request is an explicit performance budget.

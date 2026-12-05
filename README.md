@@ -27,7 +27,7 @@ HTTP → Views / Forms → Services / Selectors → Repositories → Models / SQ
 | Domain | Responsibility |
 | --- | --- |
 | `accounts` | Email-based UUID identity and permissions |
-| `authentication` | Session login, configurable registration, login history |
+| `authentication` | Session login, configurable registration, login history and protected active-session control |
 | `finance` | Categories, signed transactions, aggregates, legacy migration |
 | `dashboard` | User-scoped financial presentation |
 | `core` | Shared middleware and formatting |

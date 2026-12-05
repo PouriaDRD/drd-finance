@@ -6,3 +6,6 @@ class AuthenticationConfig(AppConfig):
 
     default_auto_field = "django.db.models.BigAutoField"
     name = "apps.authentication"
+
+    def ready(self) -> None:
+        from . import session_signals  # noqa: F401

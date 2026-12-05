@@ -1,0 +1,57 @@
+/* Shared account activity table and responsive security cards. */
+.authenticated .account-activity-table {border-radius:12px;scrollbar-gutter:auto}
+.account-activity-table table {min-width:710px;table-layout:auto}
+.account-activity-table th:nth-child(n) {width:auto;padding:.85rem 1rem;text-align:start}
+.account-activity-table td {padding:.85rem 1rem;vertical-align:middle;line-height:1.55}
+.account-activity-table :is(th,td):last-child {text-align:center;white-space:nowrap}
+.account-activity-table td:nth-child(4) {white-space:nowrap}
+.activity-device {display:flex;align-items:center;gap:.7rem;min-width:155px}
+.activity-device > div {display:grid;gap:.15rem;min-width:0}
+.activity-device small {font-size:.77rem}
+.activity-device-icon,.session-device-icon {display:grid;place-items:center;flex:none;color:var(--income);background:var(--bg);border:1px solid var(--line);border-radius:10px;width:40px;height:40px}
+.activity-device-icon .ui-icon {width:19px;height:19px}
+.activity-ip {display:inline-block;font:500 .84rem/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere;max-width:100%;color:var(--text);padding:.15rem .35rem;border-radius:5px;background:var(--bg)}
+.session-section,.account-detail #login-history {scroll-margin-top:110px;min-width:0}
+.session-section .section-heading h2 {margin-bottom:.2rem}
+.session-section .section-heading p {margin:0;font-size:.83rem}
+.session-policy-banner {display:flex;gap:.8rem;align-items:flex-start;border:1px solid var(--line);border-inline-start:3px solid var(--income);border-radius:10px;background:var(--bg);padding:.8rem 1rem;margin-bottom:1rem}
+.session-policy-banner>.ui-icon {width:23px;height:23px;flex:none;color:var(--income);margin-top:.15rem}
+.session-policy-banner strong {font-size:.9rem}
+.session-policy-banner p {font-size:.8rem;color:var(--muted);margin:.3rem 0 0;line-height:1.8}
+.session-card {min-width:0;border:1px solid var(--line);border-radius:12px;padding:1rem;background:var(--surface);display:flex;flex-direction:column;gap:.85rem}
+.session-card.session-current {border-color:color-mix(in srgb,var(--income) 44%,var(--line));background:color-mix(in srgb,var(--income) 4%,var(--surface))}
+.session-card-top {display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
+.session-device-icon {width:48px;height:48px;border-radius:12px}
+.session-device-icon .ui-icon {width:24px;height:24px}
+.session-device-copy {min-width:0;flex:1;overflow-wrap:anywhere}
+.session-device-copy h3 {font-size:1rem;margin:0;font-weight:650}
+.session-device-copy p {font-size:.79rem;margin:.25rem 0 0}
+.session-status {display:inline-flex;align-items:center;gap:.4rem;font-size:.76rem;white-space:nowrap;padding:.3rem .6rem;border:1px solid var(--line);border-radius:7px;color:var(--muted)}
+.session-status-current {color:var(--income);border-color:color-mix(in srgb,var(--income) 45%,var(--line));background:color-mix(in srgb,var(--income) 8%,transparent)}
+.session-status-current span {width:7px;height:7px;border-radius:50%;background:currentColor}
+.session-facts {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem;margin:0;padding:.85rem 0;border-block:1px solid var(--line)}
+.session-facts dt {font-size:.74rem;color:var(--muted);margin-bottom:.35rem}
+.session-facts dd {font-size:.85rem;margin:0;overflow-wrap:anywhere;font-weight:550}
+.session-facts small {font-size:.75rem;color:var(--muted);font-weight:400}
+.session-actions {display:flex;align-items:center;justify-content:space-between;gap:.65rem;flex-wrap:wrap}
+.session-actions>.muted {font-size:.8rem}
+.session-other-heading {margin:1rem 0 .7rem}.session-other-heading h3 {font-size:.9rem;margin:0}
+.session-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem}
+.session-grid .session-facts {grid-template-columns:repeat(2,minmax(0,1fr))}
+.session-grid .session-facts>div:last-child {grid-column:1/-1}
+.session-empty {margin:0;border:1px dashed var(--line);border-radius:10px;padding:1.1rem;grid-column:1/-1;text-align:center}
+.session-confirm {margin-top:auto}
+.session-confirm summary {list-style:none;cursor:pointer;width:fit-content}
+.session-confirm summary::-webkit-details-marker {display:none}
+.session-revoke-action,.session-revoke-button {display:inline-flex;gap:.4rem;align-items:center;padding:.5rem .75rem;border-radius:8px;border:1px solid color-mix(in srgb,var(--expense) 40%,var(--line));background:transparent;color:var(--expense);font-size:.83rem;font-weight:600;cursor:pointer}
+.session-revoke-action:hover,.session-revoke-button:hover {background:color-mix(in srgb,var(--expense) 9%,transparent)}
+.session-revoke-action .ui-icon {width:17px;height:17px}
+.session-confirm form {padding:.75rem;margin-top:.6rem;background:var(--bg);border-radius:8px;border:1px solid var(--line)}
+.session-confirm form p {font-size:.8rem;margin:0 0 .6rem}
+.session-protection {margin-top:auto;display:flex;gap:.65rem;align-items:flex-start;border-radius:8px;background:var(--bg);padding:.65rem .75rem;border:1px solid var(--line)}
+.session-protection>.ui-icon {width:18px;height:18px;color:var(--muted);flex:none}
+.session-protection strong,.session-protection small {display:block;font-size:.76rem;line-height:1.65}
+.session-protection small {color:var(--muted);margin-top:.2rem}
+@media(max-width:940px){.session-grid{grid-template-columns:1fr}}
+@media(max-width:600px){.session-card{padding:.75rem}.session-facts{grid-template-columns:1fr 1fr}.session-facts>div:last-child{grid-column:1/-1}.session-status{font-size:.7rem}.session-policy-banner{padding:.7rem}.session-section .section-heading{align-items:flex-start;gap:.5rem}.account-activity-table td,.account-activity-table th:nth-child(n){padding:.7rem .75rem}}
+@media(max-width:360px){.session-facts,.session-grid .session-facts{grid-template-columns:1fr}.session-status{margin-inline-start:0}}
