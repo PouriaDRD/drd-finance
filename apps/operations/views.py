@@ -18,6 +18,7 @@ from .engine import Engine, Operation
 from .health import diagnostics, readiness
 from .integration import allowed_events, audit_requested, data_root, expected_migrations
 from .logs import LEVELS, SOURCES, query
+from .presentation import backup_rows
 from .storage import OperationError, fence, regular
 
 
@@ -48,10 +49,14 @@ def center(request):
     error = False
     try:
         jobs = Engine(root).list()
-        backups = BackupStore(root).list()[:100]
-        metrics = diagnostics(root, expected_migrations=expected_migrations())
+        backups = BackupStore(root).list()
+        metrics = diagnostics(
+            root, expected_migrations=expected_migrations(), backup_catalog=backups
+        )
+        backup_options = [row["backup_id"] for row in backups]
+        backups = backup_rows(backups[:100], jobs)
     except (OSError, RuntimeError, ValueError, KeyError):
-        jobs, backups, metrics, error = [], [], {}, True
+        jobs, backups, backup_options, metrics, error = [], [], [], {}, True
     return render(
         request,
         "admin/operations/index.html",
@@ -60,6 +65,7 @@ def center(request):
             title="Operations center",
             jobs=jobs,
             backups=backups,
+            backup_options=backup_options,
             metrics=metrics,
             error=error,
             request_id=str(uuid4()),

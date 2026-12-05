@@ -9,6 +9,7 @@ from uuid import uuid4
 
 from .backups import BackupStore, utc_now
 from .storage import (
+    OperationBusy,
     OperationError,
     fence,
     identifier,
@@ -82,6 +83,8 @@ class Engine:
         ]
 
     def _ready(self, *, deployment_owned=False):
+        if safe(self.ops, "manager-config.json").exists():
+            raise OperationBusy("Configuration recovery pending.")
         require(not safe(self.ops, "restore.json").exists(), "Restore recovery pending.")
         require(
             deployment_owned or not safe(self.ops, "deployment.json").exists(),

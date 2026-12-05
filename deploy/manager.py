@@ -1292,7 +1292,20 @@ def health_status():
             result["tls_expires"] = "unavailable"
         result["domain"] = state["domain"]
     result["checked_at"] = datetime.now(timezone.utc).isoformat()
-    write_json(safe(OPS, "system-health.json"), result)
+    if state:
+        from apps.operations.service_snapshot import refresh
+
+        try:
+            snapshot = refresh(ROOT, force=True)
+        except (OSError, RuntimeError, ValueError, KeyError, TypeError, subprocess.SubprocessError):
+            snapshot = None
+        if snapshot:
+            result = snapshot
+        else:
+            # Keep the last known detailed snapshot; do not make stale data look fresh.
+            result["snapshot_publication"] = "unavailable"
+    else:
+        write_json(safe(OPS, "system-health.json"), result)
     print(json.dumps(result, indent=2))
     if state:
         manage(verify_release(state["active"]), state["domain"], "finance_ops", "health")

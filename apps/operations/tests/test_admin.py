@@ -2,6 +2,7 @@
 
 import tempfile
 from pathlib import Path
+from unittest import mock
 from uuid import uuid4
 
 from django.test import Client, TestCase, override_settings
@@ -86,3 +87,17 @@ class OperationsAdminTests(TestCase):
         result = self.client.get(reverse("readyz"))
         self.assertEqual(result.status_code, 503)
         self.assertJSONEqual(result.content, {"status": "unavailable"})
+
+    def test_backup_selection_and_single_catalog_read(self):
+        self.client.force_login(self.owner)
+        bid = str(uuid4())
+        catalog = [{"backup_id": bid, "encrypted_bytes": 100, "modified": 1}]
+        with mock.patch("apps.operations.views.BackupStore.list", return_value=catalog) as listing:
+            response = self.client.get(self.url)
+        self.assertEqual(listing.call_count, 1)
+        self.assertContains(
+            response, '<select name="backup_id" required autocomplete="off">', count=2
+        )
+        self.assertContains(response, f'<option value="{bid}">{bid}</option>', count=2)
+        self.assertContains(response, "Not in recent history")
+        self.assertContains(response, 'autocomplete="current-password"')

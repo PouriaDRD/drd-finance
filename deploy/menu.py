@@ -126,6 +126,12 @@ GROUPS = (
                 "domain-plan",
                 (("--domain", "Proposed domain"),),
             ),
+            Item(
+                "Switch to pre-issued TLS domain",
+                "domain-switch",
+                (("--domain", "New domain (DNS and certificate ready)"),),
+                "SWITCH_DOMAIN",
+            ),
         ),
     ),
     (

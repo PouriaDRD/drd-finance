@@ -5,7 +5,7 @@
   <p>Unified Django · Persian-first · Privacy-conscious</p>
   <img alt="Python 3.13" src="https://img.shields.io/badge/Python-3.13-3776AB?style=flat-square&logo=python&logoColor=white" />
   <img alt="Django 6" src="https://img.shields.io/badge/Django-6.0-092E20?style=flat-square&logo=django" />
-  <img alt="Version: 1.0.0" src="https://img.shields.io/badge/Version-1.0.0-08734F?style=flat-square" />
+  <img alt="Version: 1.0.1" src="https://img.shields.io/badge/Version-1.0.1-08734F?style=flat-square" />
 </div>
 
 ---
@@ -14,7 +14,7 @@
 
 DRD Finance combines the former Next.js frontend and Django backend into one server-rendered, modular Django application. It tracks integer toman amounts, preserves user-owned financial records, and uses Solar Hijri reporting periods.
 
-> **Version 1.0.0:** Financial workspace, transfers, reporting, authentication and guarded operations are implemented. Source version alone does not establish a published release or production readiness. See the [release acceptance record](docs/release/v1.0.0.md) before promotion and deployment.
+> **Version 1.0.1:** Financial workspace, transfers, reporting, authentication and guarded operations are implemented. Source version alone does not establish a published release or production readiness. See the [release acceptance record](docs/release/v1.0.1.md) before promotion and deployment.
 
 ## Architecture
 
@@ -36,12 +36,12 @@ HTTP → Views / Forms → Services / Selectors → Repositories → Models / SQ
 ## Production installation — one-line bootstrap
 
 Run this on the approved Ubuntu host `white-raven` as `pouria` (never root),
-**after** `main`, the `v1.0.0` tag and the official GitHub Release are published.
+**after** `main`, the `v1.0.1` tag and the official GitHub Release are published.
 Python 3.13, Git, Bash and the [manager prerequisites](docs/deployment/manager.md)
 must already be available. Review the release source before execution.
 
 ```bash
-( set -eu; tmp=$(mktemp -d); trap 'rm -rf -- "$tmp"' EXIT; git clone --quiet --depth 1 --branch v1.0.0 https://github.com/PouriaDRD/drd-finance.git "$tmp/source"; test "$(git -C "$tmp/source" rev-parse HEAD)" = "$(git -C "$tmp/source" ls-remote --exit-code origin refs/heads/main | cut -f1)"; bash "$tmp/source/install.sh" )
+( set -eu; tmp=$(mktemp -d); trap 'rm -rf -- "$tmp"' EXIT; git clone --quiet --depth 1 --branch v1.0.1 https://github.com/PouriaDRD/drd-finance.git "$tmp/source"; test "$(git -C "$tmp/source" rev-parse HEAD)" = "$(git -C "$tmp/source" ls-remote --exit-code origin refs/heads/main | cut -f1)"; bash "$tmp/source/install.sh" )
 ```
 
 This installs only the guarded operator launcher. It does not activate the site,
@@ -136,10 +136,12 @@ See [UI polish](docs/architecture/ui-polish.md) for private workspace access, pu
 
 See [Operations architecture](docs/architecture/operations.md) and [Production manager](docs/deployment/manager.md). The operations center is superuser-only. Production activation requires explicit approval, protected backups and post-activation health checks. No Node runtime, workflow or finance schema change is introduced.
 
-## v1.0.0 release acceptance
+## v1.0.1 release acceptance
 
-See [Final release checklist](docs/release/v1.0.0.md), [Private migration and cutover](docs/migration/release-cutover.md) and [Full backups](docs/deployment/full-backup.md). The compact transaction ledger preserves existing URLs, ownership checks and confirmation flows.
+See [Final release checklist](docs/release/v1.0.1.md), [Private migration and cutover](docs/migration/release-cutover.md) and [Full backups](docs/deployment/full-backup.md). The compact transaction ledger preserves existing URLs, ownership checks and confirmation flows.
 
 ### v1.0.1 unified production manager
 
 The interactive manager provides numbered operator menus and preserves explicit CLI commands. See `docs/deployment/v101-manager.md` for configuration, backup schedules, recovery and release inventory. It is not a web administration endpoint.
+
+Existing installations: prepare the approved manager source with the separate verified-tag handoff before updating. See [v1.0.1 operator guide](docs/deployment/v101-final.md).

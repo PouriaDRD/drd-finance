@@ -51,6 +51,7 @@ ACTIONS = {
     "timer-start",
     "timer-stop",
     "domain-plan",
+    "domain-switch",
     "config-show",
     "config-set",
     "config-recover",
@@ -527,6 +528,10 @@ def recover_config(manager, args):
             "Other recovery pending; manual review required.",
         )
         journal = read_json(journal_path(manager))
+        if journal.get("kind") == "domain":
+            from deploy.domain import recover
+
+            return recover(manager, journal)
         state, release = configured_state(manager)
         require(
             (journal["active"], journal["domain"]) == (state["active"], state["domain"]),
@@ -584,6 +589,10 @@ def execute(manager, args):
                 },
             }
         )
+    if action == "domain-switch":
+        from deploy.domain import switch
+
+        return switch(manager, args)
     if action == "domain-plan":
         state = manager.get_state()
         require(

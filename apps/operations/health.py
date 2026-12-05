@@ -13,6 +13,7 @@ import psutil
 
 from .backups import BackupStore, REQUIRED_GUARDS, check_sidecars, inspect_db
 from .storage import read_json, safe
+from .service_snapshot import clean_unit, display_state
 
 
 def readiness(root: Path, *, expected_migrations=()) -> bool:
@@ -40,7 +41,7 @@ def readiness(root: Path, *, expected_migrations=()) -> bool:
         return False
 
 
-def diagnostics(root: Path, *, thorough=False, expected_migrations=()) -> dict:
+def diagnostics(root: Path, *, thorough=False, expected_migrations=(), backup_catalog=None) -> dict:
     """Private resource/backup metrics. No arbitrary commands or network requests."""
     disk = shutil.disk_usage(root)
     memory = psutil.virtual_memory()
@@ -59,7 +60,11 @@ def diagnostics(root: Path, *, thorough=False, expected_migrations=()) -> dict:
         "last_backup_age_seconds": None,
     }
     try:
-        backups = BackupStore(root).list() if safe(root, "backups").exists() else []
+        backups = (
+            backup_catalog
+            if backup_catalog is not None
+            else (BackupStore(root).list() if safe(root, "backups").exists() else [])
+        )
         result["backup_count"] = len(backups)
         if backups:
             result["last_backup_age_seconds"] = max(0, int(time.time()) - backups[0]["modified"])
@@ -99,6 +104,21 @@ def diagnostics(root: Path, *, thorough=False, expected_migrations=()) -> dict:
         }
         result["service_snapshot"] = "recent" if 0 <= age <= 300 else "stale"
         result["service_checked_at"] = stamp.isoformat()
+        details = raw.get("service_details", {})
+        if not isinstance(details, dict):
+            details = {}
+        result["service_rows"] = [
+            {
+                "name": name,
+                "status": display_state(
+                    name,
+                    details.get(name, {"active": value}),
+                    recent=result["service_snapshot"] == "recent",
+                ),
+                **clean_unit(details.get(name, {"active": value})),
+            }
+            for name, value in result["services"].items()
+        ]
         active = raw.get("active")
         if (
             isinstance(active, str)
@@ -116,6 +136,13 @@ def diagnostics(root: Path, *, thorough=False, expected_migrations=()) -> dict:
             )
     except (OSError, RuntimeError, ValueError, TypeError, KeyError, AttributeError):
         pass
+    try:
+        result["recovery_pending"] = any(
+            safe(root, ".operations", name).exists()
+            for name in ("deployment.json", "restore.json", "manager-config.json")
+        )
+    except (OSError, RuntimeError):
+        result["recovery_pending"] = None
     if thorough:
         try:
             inspect_db(safe(root, "db.sqlite3"))

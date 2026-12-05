@@ -21,6 +21,7 @@ from apps.operations.integration import (
     expected_migrations,
 )
 from apps.operations.logs import SOURCES, query
+from apps.operations.service_snapshot import scheduled_refresh
 from apps.operations.storage import OperationBusy, fence, require, safe
 
 
@@ -88,6 +89,10 @@ class Command(BaseCommand):
                         not safe(root, ".operations", "deployment.json").exists(),
                         "Deployment recovery pending.",
                     )
+                    require(
+                        not safe(root, ".operations", "manager-config.json").exists(),
+                        "Configuration recovery pending.",
+                    )
                     store = BackupStore(root)
                     if action == "list":
                         result = store.list()
@@ -115,6 +120,8 @@ class Command(BaseCommand):
                     result = {"deleted": engine.prune()}
                 elif action == "worker":
                     result = engine.work(authorized, job_id=opts["id"])
+                    if not opts["id"]:
+                        scheduled_refresh(root)
                 elif action == "cancel":
                     result = engine.cancel(opts["id"], actor="local")
                 elif action in {"backup", "verify", "restore-request"}:
@@ -168,6 +175,7 @@ class Command(BaseCommand):
                 raise CommandError("Operation requires review.")
         except OperationBusy as exc:
             if action == "worker" and not opts["id"]:
+                scheduled_refresh(root)
                 self.stdout.write(json.dumps({"state": "deferred", "code": "operation_busy"}))
                 return
             raise CommandError(

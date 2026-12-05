@@ -1,11 +1,13 @@
 # Changelog
 
-## [Unreleased] — v1.0.1 I01 RC1 candidate
+## [1.0.1] — release candidate; publication pending
 
-- Centralize proxy-aware client IP and bounded UA metadata; preserve generic failed-auth audit and existing registration overrides, default registration on.
-- Bound secure TLS reload retries, bootstrap pip in an isolated venv, bind main approval to the release tag, and add provenance-bound fresh recovery.
-- Separate genuine lock contention from I/O failures; defer timer worker safely, hold one fence across synchronous backup/verify, and reduce redundant queue scans.
-- Handle standard browser icon aliases and keep unmatched-route diagnostics private. No schema change or production activation.
+- P00: responsive money tables, unified presentation, PWA download guidance and dashboard launch, concise copy, transaction submit lock and bounded Windows filesystem retries.
+- I01: trusted proxy IP and login metadata, registration default on, bounded TLS/bootstrap and installation recovery, operation contention handling and safer diagnostics.
+- I02: unified interactive manager, guarded configuration and schedules, admin commands and release inventory.
+- I03: bounded private service snapshots, one-shot status and stale presentation, backup catalog and restore selection, guarded pre-issued-domain switch/recovery, approved manager handoff and release evidence gates.
+- No runtime dependency or database schema change. No external bot, offsite backup or separate Linux disaster recovery campaign.
+- Source version is not a published release. Full candidate QA, review, explicit main/tag approval and target acceptance remain required.
 
 ## [1.0.0]
 

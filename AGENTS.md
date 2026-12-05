@@ -4,7 +4,7 @@
 - One Django repository. No React, Next.js, npm runtime or frontend build pipeline.
 - Work on `dev`; never push `main`, tag or deploy without explicit acceptance.
 - Read current HEAD, diff, existing tests and relevant documentation before edits.
-- I01 is a candidate, not an accepted production release. Do not claim a test passed unless executed.
+- v1.0.1 is a candidate until exact-source QA, explicit release approval and target acceptance. Do not claim a test passed unless executed.
 
 ## Architecture
 - Keep views thin; use Django Forms for input, services for writes, selectors/repositories for reads.
@@ -91,3 +91,10 @@
 - Interactive actions delegate to the existing guarded CLI. Never execute arbitrary shell input or print private environment values.
 - Configuration mutations must be allowlisted, validated, fenced and recorded in a private recovery journal. Preserve operator overrides and stop on ambiguity.
 - A new domain must not replace the current production site without a separately reviewed, verified cutover.
+
+## v1.0.1 I03 acceptance
+
+- Keep private snapshots bounded and allowlisted; no privileged subprocesses from HTTP.
+- Require independent approval and an already issued certificate for a domain switch; preserve the prior certificate, configuration journal and all data.
+- Prepare the approved manager from a separate verified stable-tag checkout before update. Never execute a stale in-memory manager across release changes.
+- Report coverage and benchmark evidence honestly. Do not treat local fixture tests as real systemd or TLS acceptance.

@@ -19,3 +19,5 @@ The manager remains a local non-root operator application for `white-raven`, use
 ## Acceptance boundaries
 
 The I01 install/update/recovery and same-schema rollback contracts remain. Schema-changing updates still fail closed and require a reviewed migration/recovery plan; this candidate does not silently introduce automatic schema-changing deployments. Configuration editing uses existing scoped maintenance, writer shutdown, readiness, TLS and private filesystem primitives. A failed activation leaves the journal for explicit recovery, never guesses a new state. Tests use temporary synthetic data and mocked host operations. Actual systemd, Nginx, root-owned drop-ins, certificate renewal, permissions and live domain cutover require target-side approval and verification. No bot/offsite/Telegram implementation or independent Linux disaster-recovery rehearsal is included.
+
+I03 adds the pre-issued-certificate domain switch and existing-launcher handoff. See [final operator additions](v101-final.md); `domain-plan` itself remains read-only.
