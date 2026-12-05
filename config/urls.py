@@ -16,6 +16,7 @@ from apps.operations import views as operations_views
 urlpatterns = [
     path("", TemplateView.as_view(template_name="home.html"), name="home"),
     path("guide/", TemplateView.as_view(template_name="guide.html"), name="guide"),
+    path("downloads/", TemplateView.as_view(template_name="downloads.html"), name="downloads"),
     path(
         "panel/guide/",
         login_required(TemplateView.as_view(template_name="guide.html")),

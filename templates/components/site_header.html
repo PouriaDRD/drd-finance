@@ -1,0 +1,21 @@
+{% load static %}
+<header class="topbar compact-header {% if panel_workspace %}workspace-header{% else %}public-header{% endif %}" data-site-header>
+  <div class="header-start">
+    {% if panel_workspace %}
+      <button type="button" class="icon-button" data-sidebar-toggle aria-label="تغییر وضعیت منو" aria-controls="panel-sidebar" aria-expanded="true">{% include "components/icon.html" with icon="menu" only %}</button>
+    {% endif %}
+    {% include "components/theme_toggle.html" %}
+  </div>
+  {% if not panel_workspace %}
+    <nav class="public-nav" aria-label="ناوبری اصلی">
+      {% with route=request.resolver_match.url_name %}
+        <a href="{% url 'home' %}"{% if route == 'home' %} aria-current="page"{% endif %}>خانه</a>
+        <a href="{% url 'guide' %}"{% if route == 'guide' %} aria-current="page"{% endif %}>راهنما</a>
+        <a href="{% url 'downloads' %}"{% if route == 'downloads' %} aria-current="page"{% endif %}>دانلود</a>
+      {% endwith %}
+    </nav>
+  {% endif %}
+  <div class="header-actions">
+    <a class="brand header-brand" href="{% url 'home' %}" aria-label="DRD Finance"><img src="{% static 'brand/icon.svg' %}" width="26" height="26" alt=""> DRD Finance</a>
+  </div>
+</header>

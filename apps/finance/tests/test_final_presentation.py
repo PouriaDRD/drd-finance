@@ -156,13 +156,14 @@ class FinalPresentationTests(TestCase):
         self.assertEqual(response.context["result"]["created"], 0)
         self.assertEqual(response.context["result"]["skipped"], 1)
         self.assertNotContains(response, 'value="apply"')
-        self.assertContains(response, "نیازی به ثبت دوباره نیست")
+        self.assertContains(response, "همه ردیف‌ها قبلاً ثبت شده‌اند.")
         self.assertEqual(TransactionModel.objects.filter(pk=pk).count(), 1)
 
     def test_transactions_table_preserves_actions_and_signed_amount(self):
         page = self.client.get(reverse("transactions"), {"year": 1402, "month": 1})
         self.assertContains(page, "transaction-table")
-        self.assertContains(page, "direction-label")
+        self.assertNotContains(page, "direction-label")
+        self.assertContains(page, "مبلغ (تومان)")
         self.assertContains(page, reverse("transaction_edit", args=[self.row.pk]))
         self.assertContains(page, reverse("transaction_delete", args=[self.row.pk]))
         self.assertNotContains(page, reverse("transaction_edit", args=[self.foreign.pk]))

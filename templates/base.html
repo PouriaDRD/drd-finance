@@ -23,6 +23,7 @@
     {% include "components/calendar_assets.html" %}
     {% block extrahead %}{% endblock %}
     <link rel="stylesheet" href="{% static 'css/brand-workspace.css' %}">
+    <link rel="stylesheet" href="{% static 'css/p00-presentation.css' %}">
     <script src="{% static 'js/money.js' %}" defer></script>
     <script src="{% static 'js/finance.js' %}" defer></script>
     <script src="{% static 'js/pwa.js' %}" defer></script>
@@ -34,26 +35,12 @@
     <div class="workspace">
       {% if panel_workspace %}{% include "components/sidebar.html" %}{% endif %}
       <div class="workspace-main">
-        <header class="topbar compact-header" data-site-header>
-          <div class="header-start">
-            {% if panel_workspace %}
-              <button type="button" class="icon-button" data-sidebar-toggle aria-label="تغییر وضعیت منو" aria-controls="panel-sidebar" aria-expanded="true">{% include "components/icon.html" with icon="menu" only %}</button>
-            {% endif %}
-            {% include "components/theme_toggle.html" %}
-            {% if panel_workspace %}<span class="header-caption">پنل کاربری</span>{% endif %}
-          </div>
-          <nav aria-label="ناوبری" class="header-actions">
-            {% if panel_workspace %}
-              <a class="header-home" href="{% url 'home' %}" aria-label="صفحه اصلی">{% include "components/icon.html" with icon="home" only %}<span>صفحه اصلی</span></a>
-            {% endif %}
-            <a class="brand header-brand" href="{% url 'home' %}"><img src="{% static 'brand/icon.svg' %}" width="26" height="26" alt=""> DRD Finance</a>
-          </nav>
-        </header>
+        {% include "components/site_header.html" %}
         <main class="container workspace-content" id="main-content">
           {% for message in messages %}<p role="status" class="notice">{{ message }}</p>{% endfor %}
           {% block content %}{% endblock %}
         </main>
-        {% if not panel_workspace %}<footer class="footer site-footer"><a class="brand" href="{% url 'home' %}">DRD Finance</a><span>مدیریت مالی شخصی · <bdi>v{{ app_version }}</bdi></span><nav><a href="{% url 'home' %}">خانه</a><a href="{% url 'guide' %}">راهنما</a></nav></footer>{% endif %}
+        {% if not panel_workspace %}{% include "components/site_footer.html" %}{% endif %}
       </div>
     </div>
     {% if panel_workspace %}

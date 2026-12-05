@@ -4,11 +4,11 @@
   <section class="panel form-panel" data-modal-content>
     <a class="muted" href="{% url back %}">{% include "components/icon.html" with icon="arrow" only %} بازگشت</a>
     <h1>{% include "components/icon.html" with icon="edit" only %} {{ heading }}</h1>
-    <form method="post" data-modal-form class="finance-form">
+    <form method="post" data-modal-form class="finance-form"{% if request.resolver_match.url_name == "transaction_new" %} data-transaction-create{% endif %}>
       {% csrf_token %}
       {{ form.as_p }}
-      {% if form.category %}<p class="type-hint" data-transaction-kind role="status">نوع تراکنش از دسته‌بندی انتخاب‌شده تعیین می‌شود.</p>{% endif %}
-      <button type="submit">{% include "components/icon.html" with icon="check" only %} ذخیره</button>
+      {% if form.category %}<p class="type-hint" data-transaction-kind role="status">نوع تراکنش را دسته‌بندی تعیین می‌کند.</p>{% endif %}
+      <button type="submit">{% include "components/icon.html" with icon="check" only %} {% if request.resolver_match.url_name == "transaction_new" %}<span data-submit-label>ثبت تراکنش</span>{% else %}ذخیره{% endif %}</button>
     </form>
   </section>
 {% endblock %}

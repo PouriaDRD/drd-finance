@@ -22,7 +22,7 @@ class BrandNavigationTests(TestCase):
 
     def test_public_header_has_no_dashboard_link(self):
         self.client.force_login(self.member)
-        for name in ("home", "guide"):
+        for name in ("home", "guide", "downloads"):
             response = self.client.get(reverse(name))
             header = (
                 response.content.decode().split("data-site-header>", 1)[1].split("</header>", 1)[0]
@@ -31,11 +31,16 @@ class BrandNavigationTests(TestCase):
             self.assertNotContains(response, "data-mobile-nav")
             self.assertNotContains(response, 'id="panel-sidebar"')
 
-    def test_private_header_has_home_not_profile(self):
+    def test_private_header_has_only_brand_and_controls(self):
         self.client.force_login(self.member)
         response = self.client.get(reverse("dashboard"))
         header = response.content.decode().split("data-site-header>", 1)[1].split("</header>", 1)[0]
-        self.assertIn('class="header-home"', header)
+        self.assertNotIn('class="header-home"', header)
+        self.assertNotIn("پنل کاربری", header)
+        self.assertNotIn("صفحه اصلی", header)
+        self.assertNotIn("public-nav", header)
+        self.assertIn("header-brand", header)
+        self.assertIn("data-sidebar-toggle", header)
         self.assertNotIn(reverse("profile"), header)
 
     def test_mobile_links_and_permissions(self):

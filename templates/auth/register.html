@@ -8,7 +8,7 @@
       <div class="auth-heading">
         <span class="auth-mark"><img src="{% static 'brand/icon.svg' %}" width="38" height="38" alt=""></span>
         <h1 id="auth-title">ایجاد حساب</h1>
-        <p class="muted">مدیریت مالی شخصی را از همین امروز شروع کنید.</p>
+        <p class="muted">حساب خود را بسازید.</p>
       </div>
       <form method="post" class="finance-form auth-form">
         {% csrf_token %}
@@ -17,6 +17,6 @@
       </form>
       <p class="auth-switch">قبلاً ثبت‌نام کرده‌اید؟ <a href="{% url 'login' %}">وارد شوید</a></p>
     </div>
-    <p class="auth-note">{% include "components/icon.html" with icon="shield" only %} اطلاعات مالی شخصی شما · <a href="{% url 'guide' %}">راهنمای استفاده</a></p>
+    <p class="auth-note">{% include "components/icon.html" with icon="shield" only %} <a href="{% url 'guide' %}">راهنمای استفاده</a></p>
   </section>
 {% endblock %}

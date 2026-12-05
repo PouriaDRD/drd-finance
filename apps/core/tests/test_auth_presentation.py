@@ -19,7 +19,8 @@ class AuthPresentationTests(TestCase):
         self.assertContains(response, "data-password-toggle")
         header = response.content.decode().split("data-site-header>", 1)[1].split("</header>", 1)[0]
         self.assertNotIn(reverse("login"), header)
-        self.assertNotIn(reverse("guide"), header)
+        self.assertIn(reverse("guide"), header)
+        self.assertIn(reverse("downloads"), header)
         self.assertLess(header.index("data-theme-toggle"), header.index("header-brand"))
         self.assertContains(self.client.get(reverse("home")), reverse("login"))
 

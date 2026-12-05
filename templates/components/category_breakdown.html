@@ -1,16 +1,16 @@
 {% load finance_format l10n %}
 <section class="panel report-panel category-breakdown" data-category-breakdown>
-  <div class="report-section-heading"><div><h2>تفکیک دسته‌بندی‌ها</h2><p class="muted">مرتب‌شده بر اساس مبلغ؛ سهم هر دسته از مجموع درآمد یا هزینه همان ماه</p></div><span class="muted">تومان</span></div>
+  <div class="report-section-heading"><div><h2>تفکیک دسته‌بندی‌ها</h2><p class="muted">سهم هر دسته از درآمد یا هزینه ماه</p></div></div>
   <div class="category-report-grid">
     {% for section in category_sections %}
       <section class="category-report-card" data-category-kind="{{ section.kind }}">
         <header class="category-report-head"><div><span class="category-report-label {{ section.kind }}">{% include "components/icon.html" with icon=section.kind only %} {{ section.label }}</span><strong class="{{ section.kind }}"><bdi>{{ section.total|toman }}</bdi></strong></div><span class="muted">{{ section.count }} تراکنش</span></header>
-        <div class="table-wrap category-report-table"><table><thead><tr><th scope="col">دسته‌بندی / سهم</th><th scope="col">مبلغ</th><th scope="col">تعداد</th></tr></thead><tbody>
-        {% for item in section.items %}<tr><th scope="row"><div class="category-share-label"><span>{{ item.name }}</span><small><bdi>{{ item.share_label }}</bdi></small></div><svg class="category-share {{ section.kind }}" viewBox="0 0 1000 8" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="share-track" width="1000" height="8" rx="4"/><rect class="share-fill" width="{{ item.share_units|unlocalize }}" height="8" rx="4"/></svg></th><td class="category-report-amount {{ section.kind }}"><bdi>{{ item.amount|toman }}</bdi></td><td>{{ item.count }}</td></tr>
+        <div class="table-wrap category-report-table" tabindex="0" role="region" aria-label="جدول {{ section.label }}؛ قابل پیمایش"><table><thead><tr><th scope="col">دسته‌بندی / سهم</th><th scope="col" class="money-column">مبلغ (تومان)</th><th scope="col" class="count-column">تعداد</th></tr></thead><tbody>
+        {% for item in section.items %}<tr><th scope="row"><div class="category-share-label"><span>{{ item.name }}</span><small><bdi>{{ item.share_label }}</bdi></small></div><svg class="category-share {{ section.kind }}" viewBox="0 0 1000 8" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="share-track" width="1000" height="8" rx="4"/><rect class="share-fill" width="{{ item.share_units|unlocalize }}" height="8" rx="4"/></svg></th><td class="money-column category-report-amount {{ section.kind }}"><bdi dir="ltr">{{ item.amount|toman_number }}</bdi></td><td class="count-column">{{ item.count }}</td></tr>
         {% empty %}<tr><td colspan="3" class="empty-state">در این ماه {% if section.kind == 'income' %}درآمدی{% else %}هزینه‌ای{% endif %} ثبت نشده است.</td></tr>{% endfor %}
         </tbody></table></div>
       </section>
     {% endfor %}
   </div>
-  <p class="muted category-report-note">مبالغ دقیق هستند. درصد سهم تا یک رقم اعشار گرد شده است؛ ممکن است مجموع درصدها دقیقاً ۱۰۰٪ نباشد.</p>
+  <p class="muted category-report-note">درصدها گرد شده‌اند و ممکن است مجموع آن‌ها دقیقاً ۱۰۰٪ نباشد.</p>
 </section>

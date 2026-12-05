@@ -45,6 +45,11 @@ def jalali_datetime(value: datetime | None) -> str:
     return f"{jalali(local)} {local:%H:%M:%S}"
 
 
+def toman_number(value: int) -> str:
+    """Display exact signed integer amounts when the column already names the unit."""
+    return format_amount(value).translate(PERSIAN)
+
+
 def toman(value: int) -> str:
     """Format exact integer toman amounts without float or implicit unit conversion."""
-    return f"{format_amount(value)} تومان".translate(PERSIAN)
+    return f"{toman_number(value)} تومان"

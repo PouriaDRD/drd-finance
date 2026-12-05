@@ -1,7 +1,7 @@
 "use strict";
 
 // Only the explicitly listed static, anonymous offline shell assets are cached.
-const cacheName = "drd-finance-public-v5";
+const cacheName = "drd-finance-public-v6";
 const offline = "/static/offline.html";
 const assets = new Set([
   offline,
@@ -39,7 +39,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
   // Network-only navigation. Never store responses, never intercept POST or admin/auth.
-  if (request.mode !== "navigate" || !(url.pathname === "/" || url.pathname === "/guide/" || url.pathname.startsWith("/panel/"))) return;
+  if (request.mode !== "navigate" || !(url.pathname === "/" || url.pathname === "/guide/" || url.pathname === "/downloads/" || url.pathname.startsWith("/panel/"))) return;
   event.respondWith(fetch(request, { cache: "no-store" }).catch(async () => {
     const cache = await caches.open(cacheName);
     const shell = await cache.match(offline);

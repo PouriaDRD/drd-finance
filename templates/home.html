@@ -6,48 +6,48 @@
   <section class="brand-hero" aria-labelledby="landing-title">
     <div class="brand-hero-copy">
       <div class="brand-eyebrow"><img src="{% static 'brand/icon.svg' %}" width="36" height="36" alt="نشان DRD Finance"><span>DRD FINANCE</span><span class="brand-eyebrow-divider"></span><span>مدیریت مالی شخصی</span></div>
-      <h1 id="landing-title">مدیریت پول،<br><span>با دید روشن‌تر.</span></h1>
-      <p class="brand-lead">درآمد و هزینه‌های خود را ثبت کنید، بدانید پولتان کجا می‌رود و با گزارش‌های ماهانه و سالانه، تصمیم‌های مالی آگاهانه‌تری بگیرید.</p>
+      <h1 id="landing-title">درآمد و هزینه‌هایتان را<br><span>در یک جا مدیریت کنید.</span></h1>
+      <p class="brand-lead">تراکنش‌هایتان را ثبت کنید، مخارجتان را دسته‌بندی کنید و با گزارش‌های مالی، تصمیم‌های بهتری بگیرید.</p>
       <div class="brand-hero-actions">
-        {% if user.is_authenticated %}<a class="button" href="{% url 'dashboard' %}">ورود به فضای مالی {% include "components/icon.html" with icon="arrow" only %}</a>
+        {% if user.is_authenticated %}<a class="button" href="{% url 'dashboard' %}">رفتن به داشبورد {% include "components/icon.html" with icon="arrow" only %}</a>
         {% else %}{% if seo.registration %}<a class="button" href="{% url 'register' %}">ایجاد حساب {% include "components/icon.html" with icon="arrow" only %}</a>{% endif %}<a class="button{% if seo.registration %} secondary{% endif %}" href="{% url 'login' %}">ورود به حساب {% include "components/icon.html" with icon="login" only %}</a>{% endif %}
-        <a class="brand-guide-link" href="{% url 'guide' %}">راهنمای استفاده</a>
+        <a class="brand-guide-link" href="{% url 'downloads' %}">{% include "components/icon.html" with icon="download" only %} نصب وب‌اپ</a>
       </div>
-      <div class="brand-trust">{% include "components/icon.html" with icon="shield" only %}<span>اطلاعات مالی هر حساب، جدا از حساب‌های دیگر.</span></div>
+      <div class="brand-trust">{% include "components/icon.html" with icon="shield" only %}<span>اطلاعات مالی شما خصوصی است.</span></div>
     </div>
     <div class="brand-demo" aria-label="پیش‌نمایش مالی با داده نمونه">
-      <header><span>نمای کلی مالی</span><span class="brand-demo-label">داده نمونه</span></header>
+      <header><span>نمای کلی حساب</span><span class="brand-demo-label">داده نمونه</span></header>
       <div class="brand-demo-balance"><span>مانده ماه جاری</span><strong>۱۸٬۵۰۰٬۰۰۰ <small>تومان</small></strong></div>
       <div class="brand-demo-metrics"><div><span>درآمد</span><strong class="demo-income">۳۰٬۰۰۰٬۰۰۰</strong></div><div><span>هزینه</span><strong class="demo-expense">۱۱٬۵۰۰٬۰۰۰</strong></div></div>
-      <div class="brand-demo-chart-title"><span>درآمد و هزینه</span><small>نمونه · میلیون تومان</small></div>
+      <div class="brand-demo-chart-title"><span>درآمد و هزینه</span><small>میلیون تومان</small></div>
       <svg class="brand-demo-chart" viewBox="0 0 360 150" role="img" aria-labelledby="demo-chart-title demo-chart-desc" direction="ltr"><title id="demo-chart-title">نمونه نمودار درآمد و هزینه</title><desc id="demo-chart-desc">چهار دوره آزمایشی با دو ستون درآمد سبز و هزینه قرمز؛ اطلاعات واقعی کاربر نیست.</desc><g fill="none" stroke="#39495a"><path d="M22 18H350M22 53H350M22 88H350M22 123H350"/></g><g fill="#a4b9b2" font-size="10"><text x="0" y="22">30</text><text x="0" y="57">20</text><text x="0" y="92">10</text><text x="8" y="127">0</text></g><g fill="#34d399"><rect x="41" y="67" width="19" height="56" rx="3"/><rect x="121" y="44" width="19" height="79" rx="3"/><rect x="201" y="30" width="19" height="93" rx="3"/><rect x="281" y="18" width="19" height="105" rx="3"/></g><g fill="#f87171"><rect x="64" y="87" width="19" height="36" rx="3"/><rect x="144" y="73" width="19" height="50" rx="3"/><rect x="224" y="63" width="19" height="60" rx="3"/><rect x="304" y="83" width="19" height="40" rx="3"/></g></svg>
       <div class="brand-demo-entry"><span class="demo-entry-icon">{% include "components/icon.html" with icon="wallet" only %}</span><div><strong>خرید روزانه</strong><small>نمونه تراکنش</small></div><bdi class="demo-expense">−۳۲۰٬۰۰۰</bdi></div>
     </div>
   </section>
   <section class="brand-highlights" aria-label="ویژگی‌های اصلی">
-    <article>{% include "components/icon.html" with icon="calendar" only %}<div><strong>هماهنگ با زندگی ایرانی</strong><small>تاریخ شمسی و مبلغ به تومان</small></div></article>
-    <article>{% include "components/icon.html" with icon="shield" only %}<div><strong>حساب مالی شخصی</strong><small>نمایش داده‌ها فقط در حساب شما</small></div></article>
-    <article>{% include "components/icon.html" with icon="phone" only %}<div><strong>موبایل و دسکتاپ</strong><small>رابط واکنش‌گرا و وب‌اپ قابل نصب</small></div></article>
+    <article>{% include "components/icon.html" with icon="calendar" only %}<div><strong>ثبت آسان</strong><small>ثبت و مرتب‌سازی تراکنش‌ها</small></div></article>
+    <article>{% include "components/icon.html" with icon="shield" only %}<div><strong>حریم خصوصی</strong><small>اطلاعات در حساب خودتان</small></div></article>
+    <article>{% include "components/icon.html" with icon="phone" only %}<div><strong>موبایل و دسکتاپ</strong><small>قابل نصب روی دستگاه‌های سازگار</small></div></article>
   </section>
   <section class="brand-features" aria-labelledby="features-title">
-    <header><p class="brand-section-kicker">ابزارهایی برای هر روز</p><h2 id="features-title">همه‌چیز برای نظم مالی، در یک جا.</h2><p class="muted">به جای فایل‌های پراکنده، یک فضای مشخص برای تمام درآمدها و هزینه‌ها داشته باشید.</p></header>
+    <header><p class="brand-section-kicker">امکانات</p><h2 id="features-title">ابزارهای مدیریت مالی</h2></header>
     <div class="brand-feature-grid">
-      <article><span>{% include "components/icon.html" with icon="wallet" only %}</span><h3>دفتر تراکنش‌ها</h3><p>درآمد، خریدهای روزانه و هزینه‌های ثابت را ثبت، جست‌وجو و ویرایش کنید.</p><div class="feature-detail"><b>ثبت و ویرایش</b><b>جست‌وجو</b><b>دوره ماهانه</b></div></article>
-      <article><span>{% include "components/icon.html" with icon="chart" only %}</span><h3>گزارش‌هایی که قابل فهم‌اند</h3><p>درآمد، هزینه و مانده را در دوره‌های روزانه، ماهانه و سالانه مقایسه کنید.</p><div class="feature-detail"><b>نمودار مقایسه‌ای</b><b>سهم دسته‌بندی‌ها</b></div></article>
-      <article><span>{% include "components/icon.html" with icon="layers" only %}</span><h3>دسته‌بندی دلخواه</h3><p>مخارج و درآمدها را با دسته‌بندی‌های متناسب با سبک زندگی خود مرتب کنید.</p></article>
-      <article><span>{% include "components/icon.html" with icon="calendar" only %}</span><h3>تقویم شمسی و تومان</h3><p>تاریخ‌ها و اعداد مالی را به شکلی آشنا و دقیق دنبال کنید.</p></article>
-      <article><span>{% include "components/icon.html" with icon="download" only %}</span><h3>ورود و خروج فایل</h3><p>Excel و CSV را با پیش‌نمایش، تأیید و خروجی دوره‌ای مدیریت کنید.</p></article>
-      <article><span>{% include "components/icon.html" with icon="phone" only %}</span><h3>همیشه در دسترس</h3><p>در مرورگر موبایل یا کامپیوتر، با تم روشن و تاریک و امکان نصب PWA در دستگاه‌های سازگار.</p></article>
+      <article><span>{% include "components/icon.html" with icon="wallet" only %}</span><h3>تراکنش‌ها</h3><p>درآمد و هزینه‌ها را ثبت، جست‌وجو و ویرایش کنید.</p><div class="feature-detail"><b>ثبت و ویرایش</b><b>جست‌وجو</b><b>دوره ماهانه</b></div></article>
+      <article><span>{% include "components/icon.html" with icon="chart" only %}</span><h3>گزارش‌های مالی</h3><p>درآمد، هزینه و مانده را در دوره‌های روزانه، ماهانه و سالانه مقایسه کنید.</p><div class="feature-detail"><b>نمودار مقایسه‌ای</b><b>سهم دسته‌بندی‌ها</b></div></article>
+      <article><span>{% include "components/icon.html" with icon="layers" only %}</span><h3>دسته‌بندی دلخواه</h3><p>دسته‌بندی‌های دلخواهتان را بسازید.</p></article>
+      <article><span>{% include "components/icon.html" with icon="calendar" only %}</span><h3>مرور تراکنش‌ها</h3><p>تراکنش‌های هر ماه را به‌راحتی پیدا کنید.</p></article>
+      <article><span>{% include "components/icon.html" with icon="download" only %}</span><h3>ورود و خروج اطلاعات</h3><p>اطلاعات را از Excel یا CSV وارد کنید یا خروجی بگیرید.</p></article>
+      <article><span>{% include "components/icon.html" with icon="phone" only %}</span><h3>نصب برنامه</h3><p>روی موبایل یا کامپیوتر از برنامه استفاده کنید.</p></article>
     </div>
   </section>
   <section class="brand-insights" aria-labelledby="insights-title">
     <div class="brand-insight-copy">
-      <p class="brand-section-kicker">از ثبت تا شناخت</p><h2 id="insights-title">بدانید پولتان کجا می‌رود.</h2>
-      <p class="muted">با مرور سهم هر دسته، الگوی خرج‌کردن خود را بهتر بشناسید و ماه‌های مختلف را با یکدیگر مقایسه کنید.</p>
+      <p class="brand-section-kicker">تحلیل هزینه‌ها</p><h2 id="insights-title">ببینید پولتان کجا خرج می‌شود.</h2>
+      <p class="muted">سهم هر دسته از هزینه‌ها را ببینید و ماه‌ها را مقایسه کنید.</p>
       <ul>
         <li>{% include "components/icon.html" with icon="check" only %} مقایسه درآمد و هزینه در یک نگاه</li>
         <li>{% include "components/icon.html" with icon="check" only %} مشاهده سهم هر دسته از کل هزینه‌ها</li>
-        <li>{% include "components/icon.html" with icon="check" only %} بررسی مستقل ماه جاری و کل حساب</li>
+        <li>{% include "components/icon.html" with icon="check" only %} خلاصه ماه جاری و کل حساب</li>
       </ul>
     </div>
     <article class="brand-spending" aria-label="نمونه سهم هزینه‌ها">
@@ -61,26 +61,33 @@
     </article>
   </section>
   <section class="brand-steps" aria-labelledby="steps-title">
-    <div><p class="brand-section-kicker">شروع ساده</p><h2 id="steps-title">سه قدم تا تصویر روشن‌تر</h2></div>
+    <div><p class="brand-section-kicker">شروع ساده</p><h2 id="steps-title">شروع در سه مرحله</h2></div>
     <ol>
-      <li><b>۰۱</b><strong>دسته‌بندی بسازید</strong><small>برای حقوق، خرید، قبوض یا هر موضوع دلخواه.</small></li>
-      <li><b>۰۲</b><strong>تراکنش ثبت کنید</strong><small>مبلغ، تاریخ و توضیحات را در چند لحظه وارد کنید.</small></li>
-      <li><b>۰۳</b><strong>گزارش را ببینید</strong><small>در پایان هر ماه یا در طول سال، وضعیت مالی را مرور کنید.</small></li>
+      <li><b>۰۱</b><strong>دسته‌بندی بسازید</strong><small>مثل حقوق، خرید و قبوض.</small></li>
+      <li><b>۰۲</b><strong>تراکنش ثبت کنید</strong><small>مبلغ و تاریخ را وارد کنید.</small></li>
+      <li><b>۰۳</b><strong>گزارش را ببینید</strong><small>گزارش ماهانه یا سالانه را ببینید.</small></li>
     </ol>
   </section>
+  <section class="landing-install" aria-labelledby="install-title">
+    <div class="landing-install-visual" aria-hidden="true">
+      <div class="install-device"><img src="{% static 'brand/icon.svg' %}" width="66" height="66" alt=""><strong dir="ltr">DRD Finance</strong><span>داشبورد مالی</span><div class="device-meter"><i></i><i></i><i></i><i></i></div></div>
+      <div class="install-device-caption">{% include "components/icon.html" with icon="check" only %} دسترسی از آیکون برنامه</div>
+    </div>
+    <div><h2 id="install-title">DRD Finance را نصب کنید.</h2><p class="muted">با نصب از مرورگر، از آیکون برنامه وارد داشبورد شوید. برای مشاهده و ثبت اطلاعات به اینترنت نیاز دارید.</p><div class="install-platforms"><span>Android</span><span>iOS / iPadOS</span><span>Windows</span><span>macOS</span></div><a class="button" href="{% url 'downloads' %}">{% include "components/icon.html" with icon="download" only %} راهنمای نصب</a></div>
+  </section>
   <section class="brand-faq" aria-labelledby="faq-title">
-    <div><p class="brand-section-kicker">پیش از شروع</p><h2 id="faq-title">سؤالات متداول</h2><p class="muted">پاسخ کوتاه به چند سؤال کاربردی.</p></div>
+    <div><h2 id="faq-title">سؤالات متداول</h2></div>
     <div>
       <details><summary>مبلغ‌ها به ریال هستند یا تومان؟</summary><p>تمام تراکنش‌ها و گزارش‌ها به تومان ثبت و نمایش داده می‌شوند.</p></details>
-      <details><summary>آیا می‌توانم اطلاعاتم را از Excel وارد کنم؟</summary><p>بله؛ فایل سازگار Excel یا CSV را بارگذاری کنید، پیش‌نمایش را بررسی کنید و سپس ثبت نهایی را تأیید کنید.</p></details>
-      <details><summary>آیا اطلاعات مالی من در صفحه اصلی نمایش داده می‌شود؟</summary><p>خیر. اعداد و نمودارهای صفحه اصلی صرفاً نمونه هستند. داده‌های واقعی در فضای خصوصی حساب شما نمایش داده می‌شوند.</p></details>
-      <details><summary>آیا در موبایل هم قابل استفاده است؟</summary><p>بله. رابط واکنش‌گراست و در مرورگرهای سازگار می‌توانید وب‌اپ را نصب کنید. ثبت و مشاهده داده‌های مالی به اتصال شبکه نیاز دارد.</p></details>
+      <details><summary>آیا می‌توانم اطلاعاتم را از Excel وارد کنم؟</summary><p>بله. فایل Excel یا CSV را انتخاب و پس از بررسی، ثبت کنید.</p></details>
+      <details><summary>آیا اطلاعات مالی من در صفحه اصلی نمایش داده می‌شود؟</summary><p>خیر. اعداد این صفحه نمونه‌اند؛ اطلاعات واقعی فقط در حساب شما نمایش داده می‌شوند.</p></details>
+      <details><summary>آیا در موبایل هم قابل استفاده است؟</summary><p>بله. از مرورگر استفاده کنید یا برنامه را روی دستگاه سازگار نصب کنید. اتصال اینترنت لازم است.</p></details>
     </div>
   </section>
   <section class="brand-cta">
-    <div><h2>از امروز، تصویر روشن‌تری از امور مالی‌تان داشته باشید.</h2><p>همه درآمدها و هزینه‌ها، در فضای مالی شخصی شما.</p></div>
+    <div><h2>مدیریت مالی را شروع کنید.</h2></div>
     <div class="brand-cta-actions">
-      {% if user.is_authenticated %}<a class="button" href="{% url 'dashboard' %}">ورود به فضای مالی</a>
+      {% if user.is_authenticated %}<a class="button" href="{% url 'dashboard' %}">رفتن به داشبورد</a>
       {% elif seo.registration %}<a class="button" href="{% url 'register' %}">ایجاد حساب</a>
       {% else %}<a class="button" href="{% url 'login' %}">ورود به حساب</a>{% endif %}
       <a class="button brand-cta-guide" href="{% url 'guide' %}">راهنمای استفاده {% include "components/icon.html" with icon="arrow" only %}</a>

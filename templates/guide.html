@@ -5,40 +5,40 @@
     <header class="guide-intro">
       <span class="guide-kicker">{% include "components/icon.html" with icon="help" only %} راهنمای شروع</span>
       <h1>مدیریت مالی، قدم به قدم</h1>
-      <p class="muted">در چند دقیقه یاد بگیرید چگونه درآمد، هزینه و گزارش‌های خودتان را مدیریت کنید.</p>
+      <p class="muted">با ثبت تراکنش و گزارش‌های مالی آشنا شوید.</p>
       <a class="button" href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'login' %}{% endif %}">شروع مدیریت مالی {% include "components/icon.html" with icon="arrow" only %}</a>
     </header>
     <nav class="guide-nav" aria-label="بخش‌های راهنما">
-      <a href="#start">شروع کار</a><a href="#transactions">تراکنش‌ها</a><a href="#reports">گزارش‌ها</a><a href="#transfer">ورود و خروجی</a><a href="#faq">سوالات متداول</a>
+      <a href="#start">شروع کار</a><a href="#transactions">تراکنش‌ها</a><a href="#reports">گزارش‌ها</a><a href="#transfer">ورود و خروجی</a><a href="#faq">سؤالات متداول</a>
     </nav>
     <section class="panel guide-section" id="start">
       <h2>{% include "components/icon.html" with icon="layers" only %} ۱. دسته‌بندی‌های خود را بسازید</h2>
-      <p>پس از ورود به حساب، از بخش دسته‌بندی‌ها یک دسته برای درآمد (مثل حقوق) و یک دسته برای هزینه (مثل خرید) بسازید. نوع دسته‌بندی تعیین می‌کند تراکنش‌های آن درآمد هستند یا هزینه.</p>
+      <p>در بخش دسته‌بندی‌ها، دسته‌های درآمد و هزینه را بسازید؛ مثلاً حقوق و خرید. نوع دسته، نوع تراکنش را تعیین می‌کند.</p>
       {% if user.is_authenticated %}<a class="button secondary" href="{% url 'categories' %}">مدیریت دسته‌بندی‌ها</a>{% endif %}
     </section>
     <section class="panel guide-section" id="transactions">
       <h2>{% include "components/icon.html" with icon="wallet" only %} ۲. تراکنش‌ها را ثبت کنید</h2>
-      <p>در داشبورد یا صفحه تراکنش‌ها، تراکنش جدید را انتخاب کنید. دسته‌بندی، مبلغ مثبت به تومان، تاریخ و توضیحات اختیاری را وارد کنید. نوع و علامت مبلغ به صورت خودکار تعیین می‌شود.</p>
+      <p>تراکنش جدید را انتخاب کنید. دسته، مبلغ مثبت به تومان، تاریخ و توضیحات اختیاری را وارد کنید. علامت مبلغ خودکار تعیین می‌شود.</p>
       <p class="guide-example">مثال: خرید ۲۵۰٬۰۰۰ تومانی با دسته هزینه، به صورت <bdi>−250,000</bdi> تومان ذخیره می‌شود.</p>
       {% if user.is_authenticated %}<a class="button secondary" href="{% url 'transactions' %}">مشاهده تراکنش‌ها</a>{% endif %}
     </section>
     <section class="panel guide-section" id="reports">
       <h2>{% include "components/icon.html" with icon="chart" only %} ۳. وضعیت مالی را بررسی کنید</h2>
-      <p>داشبورد خلاصه درآمد، هزینه و مانده را نشان می‌دهد. از گزارش‌ها ماه یا سال موردنظر را انتخاب کنید تا روندها و جزئیات همان دوره را ببینید. مانده برابر درآمد منهای هزینه است.</p>
+      <p>در داشبورد خلاصه حساب را ببینید. برای جزئیات، ماه یا سال را در گزارش‌ها انتخاب کنید. مانده برابر درآمد منهای هزینه است.</p>
       {% if user.is_authenticated %}<a class="button secondary" href="{% url 'reports' %}">مشاهده گزارش‌ها</a>{% endif %}
     </section>
     <section class="panel guide-section" id="transfer">
       <h2>{% include "components/icon.html" with icon="download" only %} ۴. اطلاعات خود را منتقل کنید</h2>
-      <p>در مرکز ورود و خروجی اطلاعات، فایل CSV یا XLSX را انتخاب یا رها کنید. پیش‌نمایش، ردیف‌های جدید و تکراری را بررسی کنید. برای ثبت نهایی، همان فایل را تا ۱۵ دقیقه بعد دوباره انتخاب کنید. محدودیت ورود هر فایل ۱۰۰۰ ردیف و ۲ مگابایت است.</p>
-      <p>برای خروجی، ماه، سال یا تمام تراکنش‌ها و فرمت Excel یا CSV را انتخاب کنید. فایل خروجی خصوصی است و باید در محل امن نگهداری شود.</p>
+      <p>فایل CSV یا XLSX را انتخاب کنید و پیش‌نمایش را بررسی کنید. تا ۱۵ دقیقه برای ثبت نهایی فرصت دارید؛ اگر لازم شد همان فایل را دوباره انتخاب کنید. حداکثر ۱۰۰۰ ردیف و ۲ MiB.</p>
+      <p>برای خروجی، دوره و فرمت Excel یا CSV را انتخاب کنید. فایل خروجی را در محل امن نگه دارید.</p>
       {% if user.is_authenticated %}<a class="button secondary" href="{% url 'import_file' %}">مرکز انتقال اطلاعات</a>{% endif %}
     </section>
     <section class="panel guide-section" id="faq">
-      <h2>سوالات متداول</h2>
+      <h2>سؤالات متداول</h2>
       <details><summary>آیا مبلغ را منفی وارد کنم؟</summary><p>خیر. مبلغ مثبت وارد کنید. دسته‌بندی مشخص می‌کند تراکنش درآمد یا هزینه است.</p></details>
       <details><summary>چگونه یک تراکنش را اصلاح کنم؟</summary><p>از صفحه تراکنش‌ها، گزینه ویرایش یا حذف همان ردیف را انتخاب کنید. حذف فقط پس از تأیید انجام می‌شود.</p></details>
       <details><summary>چگونه فایل خروجی بگیرم؟</summary><p>در مرکز انتقال اطلاعات، دوره و فرمت را انتخاب کنید. خروجی فقط شامل اطلاعات حساب جاری شماست.</p></details>
-      <details><summary>چگونه رمز و ظاهر را تغییر دهم؟</summary><p>رمز عبور از حساب کاربری تغییر می‌کند و آیکون پوسته در هدر، حالت روشن و تاریک را تغییر می‌دهد.</p></details>
+      <details><summary>چگونه رمز و ظاهر را تغییر دهم؟</summary><p>رمز را در حساب کاربری و ظاهر را با دکمه تغییر پوسته عوض کنید.</p></details>
     </section>
   </div>
 {% endblock %}

@@ -1,10 +1,10 @@
 {% load l10n %}
 <section class="panel detail-card transfer-section export-detail" id="export">
-  <div class="detail-card-heading"><span class="detail-avatar small">{% include "components/icon.html" with icon="download" only %}</span><div><h2>خروجی اطلاعات</h2><p class="muted">دریافت نسخه‌ای از تراکنش‌های خودتان</p></div></div>
+  <div class="detail-card-heading"><span class="detail-avatar small">{% include "components/icon.html" with icon="download" only %}</span><div><h2>خروجی اطلاعات</h2><p class="muted">دریافت فایل تراکنش‌ها</p></div></div>
   <form method="get" class="finance-form">
     <p><label for="scope">دوره خروجی</label><select name="scope" id="scope"><option value="month"{% if export_scope == "month" %} selected{% endif %}>ماه انتخاب‌شده</option><option value="year"{% if export_scope == "year" %} selected{% endif %}>سال انتخاب‌شده</option><option value="all"{% if export_scope == "all" %} selected{% endif %}>تمام تراکنش‌ها</option></select></p>
     {% include "components/calendar_period.html" %}
     <h3>فرمت خروجی</h3><div class="detail-export-options"><button type="submit" formaction="{% url 'export_month' 'xlsx' %}"><strong>Excel</strong><small>.xlsx</small></button><button type="submit" class="secondary" formaction="{% url 'export_month' 'csv' %}"><strong>CSV</strong><small>.csv</small></button></div>
   </form>
-  <div class="detail-note"><strong>حریم خصوصی</strong><p>فایل خروجی شامل اطلاعات خصوصی حساب شماست. آن را در محل امن نگهداری کنید.</p></div><p class="muted">برای دوره سالانه ماه نادیده گرفته می‌شود. در حالت همه تراکنش‌ها، سال و ماه نادیده گرفته می‌شوند.</p>
+  <div class="detail-note"><strong>حریم خصوصی</strong><p>فایل خروجی حاوی اطلاعات خصوصی است؛ آن را در محل امن نگه دارید.</p></div><p class="muted">در خروجی سالانه فقط سال، و در خروجی همه تراکنش‌ها هیچ دوره‌ای لازم نیست.</p>
 </section>

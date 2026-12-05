@@ -1,0 +1,28 @@
+{% load static %}
+<footer class="footer site-footer" data-site-footer>
+  <div class="footer-grid">
+    <section class="footer-intro">
+      <a class="brand" href="{% url 'home' %}"><img src="{% static 'brand/icon.svg' %}" width="34" height="34" alt=""> DRD Finance</a>
+      <p>درآمد و هزینه‌هایتان را ثبت کنید و وضعیت مالی خود را بهتر بشناسید.</p>
+      <span class="footer-privacy">{% include "components/icon.html" with icon="shield" only %} اطلاعات مالی شما خصوصی است.</span>
+    </section>
+    <nav class="footer-links" aria-label="دسترسی سریع">
+      <h2>محصول</h2>
+      <a href="{% url 'home' %}">خانه</a>
+      <a href="{% url 'guide' %}">راهنمای استفاده</a>
+      <a href="{% url 'downloads' %}">دانلود و نصب</a>
+    </nav>
+    <nav class="footer-links" aria-label="حساب کاربری">
+      <h2>حساب کاربری</h2>
+      {% if user.is_authenticated %}<a href="{% url 'dashboard' %}">ورود به داشبورد</a>
+      {% else %}<a href="{% url 'login' %}">ورود به حساب</a>{% if seo.registration %}<a href="{% url 'register' %}">ایجاد حساب</a>{% endif %}{% endif %}
+      <a href="{% url 'guide' %}#transfer">ورود و خروج اطلاعات</a>
+    </nav>
+    <section class="footer-install">
+      <h2>نصب برنامه</h2>
+      <p>برنامه را از مرورگر نصب کنید.</p>
+      <a class="button secondary" href="{% url 'downloads' %}">{% include "components/icon.html" with icon="download" only %} راهنمای نصب</a>
+    </section>
+  </div>
+  <div class="footer-bottom"><span>© DRD Finance</span><bdi dir="ltr">v{{ app_version }}</bdi></div>
+</footer>

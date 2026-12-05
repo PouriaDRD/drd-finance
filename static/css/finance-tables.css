@@ -45,9 +45,8 @@
 .transaction-table thead th {background:var(--bg);font-size:.77rem;color:var(--muted)}
 .transaction-table .description-cell {font-weight:550;overflow-wrap:anywhere;text-align:start}
 .transaction-table .transaction-category {display:inline-block;padding:.27rem .5rem;border-radius:6px;border:1px solid var(--line);background:var(--bg);font-size:.78rem;line-height:1.5;overflow-wrap:anywhere;max-width:100%}
-.transaction-table .amount-cell {text-align:end;white-space:normal;overflow-wrap:anywhere}
+.transaction-table .amount-cell {text-align:center;white-space:nowrap}
 .transaction-table .amount-cell bdi {display:block;font-variant-numeric:tabular-nums;font-weight:700;line-height:1.55}
-.transaction-table .direction-label {display:block;font-size:.69rem;color:var(--muted);font-weight:400;margin-top:.15rem}
 .transaction-table .transaction-actions {text-align:center}
 .transaction-table .row-actions {justify-content:center;flex-wrap:wrap}
 .transaction-table .list-action {padding:.3rem .44rem;font-size:.76rem;min-height:30px}

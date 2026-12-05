@@ -72,6 +72,7 @@
       const submit = form.querySelector("button[type=submit]");
       const data = new FormData(form);
       form.dataset.busy = "true"; if (submit) submit.disabled = true;
+      window.drdSetTransactionSubmissionState?.(form, "pending");
       try {
         const response = await fetch(form.action, {method: "POST", body: data, credentials: "same-origin", cache: "no-store"});
         if (current !== generation) return;
@@ -86,6 +87,7 @@
         form.prepend(notice);
         delete form.dataset.busy;
         form.dataset.unknownOutcome = "true";
+        window.drdSetTransactionSubmissionState?.(form, "unknown");
         // Do not automatically replay a mutation with an unknown outcome.
       }
     });

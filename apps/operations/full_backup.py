@@ -7,7 +7,6 @@ No HTTP entry point, archive extraction, arbitrary command, or plaintext export.
 from __future__ import annotations
 
 import json
-import os
 import re
 import struct
 import tempfile
@@ -18,11 +17,13 @@ from cryptography.fernet import InvalidToken
 
 from .backups import BackupStore, MAX_DB, inspect_db, sha, snapshot, utc_now
 from .storage import (
+    atomic_replace,
     atomic_write,
     identifier,
     read_json,
     regular,
     require,
+    retry_windows_file_operation,
     safe,
     sync_directory,
     write_json,
@@ -256,10 +257,10 @@ class FullBackupStore(BackupStore):
         # in the private candidate directory until the operation completes.
         media_entries(current_media)
         if current_media.exists():
-            os.replace(current_media, candidate / "previous-media")
-        os.replace(candidate / "media", current_media)
+            atomic_replace(current_media, candidate / "previous-media")
+        atomic_replace(candidate / "media", current_media)
         sync_directory(self.root)
-        os.replace(candidate / "db.sqlite3", self.db)
+        atomic_replace(candidate / "db.sqlite3", self.db)
         sync_directory(self.root)
         require(
             sha(regular(self.db, MAX_DB)) == meta["db_sha256"], "Restored database digest mismatch."
@@ -297,7 +298,7 @@ class FullBackupStore(BackupStore):
                 replace=False,
             )
             self.swap(candidate, meta)
-            self.journal.unlink()
+            retry_windows_file_operation(self.journal.unlink)
             sync_directory(self.ops)
         return {"status": "RESTORED", "backup_id": backup_id, "recovery_id": emergency["backup_id"]}
 
@@ -324,7 +325,7 @@ class FullBackupStore(BackupStore):
                     "Current schema differs; manual recovery required.",
                 )
             self.swap(candidate, meta)
-            self.journal.unlink()
+            retry_windows_file_operation(self.journal.unlink)
             sync_directory(self.ops)
         return {"status": "RECOVERED", "backup_id": recovery_id}
 
@@ -363,12 +364,12 @@ def recover_database(store, recovery_id, *, offline_confirmed=False, confirmatio
             require(
                 inspect_db(store.db) == schema, "Current schema differs; manual recovery required."
             )
-        os.replace(target, store.db)
+        atomic_replace(target, store.db)
         sync_directory(store.root)
         require(
             inspect_db(store.db) == schema and sha(regular(store.db, MAX_DB)) == meta["db_sha256"],
             "Database recovery verification failed.",
         )
-        journal_path.unlink()
+        retry_windows_file_operation(journal_path.unlink)
         sync_directory(store.ops)
     return {"status": "RECOVERED", "backup_id": recovery_id}

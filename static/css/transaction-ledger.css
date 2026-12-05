@@ -11,7 +11,7 @@
 .ledger-table table { table-layout: fixed; min-width: 650px; }
 .ledger-table .ledger-select { width: 44px; }
 .ledger-table .ledger-date { width: 112px; }
-.ledger-table .ledger-amount { width: 192px; }
+.ledger-table .ledger-amount { width: 224px; }
 .ledger-table .ledger-action { width: 112px; }
 .authenticated .ledger-table th { padding: .65rem .65rem; background: var(--bg); }
 .authenticated .ledger-table td { padding: .5rem .65rem; vertical-align: middle; border-bottom: 1px solid var(--line); }
@@ -24,7 +24,6 @@
 .ledger-description strong { font-weight: 600; line-height: 1.5; }
 .ledger-category { font-size: .73rem; color: var(--muted); line-height: 1.45; }
 .ledger-table .amount-cell bdi { font-size: .92rem; font-variant-numeric: tabular-nums; }
-.ledger-table .direction-label { margin-top: 0; }
 .ledger-table .row-actions { flex-wrap: nowrap; gap: .3rem; }
 .ledger-table .ledger-icon-action { display: grid; place-items: center; width: 34px; min-width: 34px; height: 34px; padding: 0; background: transparent; border-color: transparent; }
 .ledger-table .ledger-icon-action .ui-icon { width: 17px; height: 17px; }
@@ -39,24 +38,8 @@
   .ledger-search { flex: 1 1 100%; }
   .ledger-page .ledger-toolbar { padding: .65rem .85rem; }
   .ledger-page .selection-summary { gap: .25rem; }
-  .ledger-table table { min-width: 0; table-layout: auto; display: block; }
-  .ledger-table colgroup { display: none; }
-  .ledger-table thead, .ledger-table tbody { display: block; }
-  .ledger-table thead tr { display: grid; grid-template-columns: 28px minmax(0,1fr) 100px; align-items: center; }
-  .ledger-table thead th:nth-child(2), .ledger-table thead th:nth-child(5) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); padding: 0; }
-  .ledger-table .ledger-row { display: grid; grid-template-columns: 28px minmax(0,1fr) minmax(95px,40%); grid-template-areas: 'select detail amount' 'select date actions'; gap: .25rem .4rem; align-items: center; padding: .65rem .7rem; border-bottom: 1px solid var(--line); }
-  .authenticated .ledger-table .ledger-row td { padding: 0; border: 0; min-width: 0; }
-  .ledger-row .select-cell { grid-area: select; width: auto; align-self: start; padding-top: .35rem; }
-  .ledger-row .ledger-date-cell { grid-area: date; padding-inline-start: 40px; font-size: .75rem; }
-  .ledger-row .ledger-detail-cell { grid-area: detail; }
-  .ledger-row .amount-cell { grid-area: amount; }
-  .ledger-row .transaction-actions { grid-area: actions; }
-  .ledger-table .row-actions { justify-content: end; }
-  .ledger-table .amount-cell bdi { font-size: .8rem; overflow-wrap: anywhere; }
+  .ledger-table table { min-width: 680px; }
   .ledger-table .ledger-icon-action { width: 36px; min-width: 36px; height: 36px; }
-  .ledger-kind { flex-basis: 27px; width: 27px; height: 27px; }
-  .ledger-detail-content { gap: .45rem; }
   .ledger-description strong { font-size: .85rem; }
-  .ledger-category { font-size: .72rem; }
-  .ledger-table .ledger-empty { display: block; width: 100%; }
+
 }

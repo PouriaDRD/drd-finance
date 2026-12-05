@@ -1,6 +1,6 @@
 {% load finance_format l10n %}
 <figure class="report-figure" data-financial-chart>
-  <div class="report-chart-header"><div class="report-legend"><span><i class="chart-income"></i> درآمد</span><span><i class="chart-expense"></i> هزینه</span><span><i class="chart-future"></i> دوره آینده</span></div><span class="muted">مقیاس مشترک · تومان</span></div>
+  <div class="report-chart-header"><div class="report-legend"><span><i class="chart-income"></i> درآمد</span><span><i class="chart-expense"></i> هزینه</span><span><i class="chart-future"></i> دوره آینده</span></div><span class="muted">مبلغ (تومان)</span></div>
   {% if show_totals %}<dl class="chart-period-totals"><div><dt>درآمد این سال</dt><dd class="income"><bdi>{{ chart.totals.income|toman }}</bdi></dd></div><div><dt>هزینه این سال</dt><dd class="expense"><bdi>{{ chart.totals.expense|toman }}</bdi></dd></div><div><dt>مانده این سال</dt><dd><bdi>{{ chart.totals.balance|toman }}</bdi></dd></div></dl>{% endif %}
   {% if chart.has_data %}
   <div class="report-chart-scroll" tabindex="0" role="region" aria-label="نمودار قابل پیمایش درآمد و هزینه">
@@ -16,8 +16,8 @@
       <text class="chart-axis-label" x="{{ chart.axis|unlocalize }}" y="290" text-anchor="end">{% if chart.daily %}روز ماه{% else %}ماه شمسی{% endif %}</text>
     </svg>
   </div>
-  <p class="chart-scroll-hint">در صفحه‌های باریک، برای دیدن تمام دوره‌ها نمودار را به چپ بکشید.</p>
-  <figcaption class="muted">ستون‌ها از صفر آغاز می‌شوند. برای مبالغ دقیق، جدول زیر را باز کنید؛ مبالغ بسیار کوچک ممکن است فقط یک پیکسل دیده شوند.</figcaption>
-  {% else %}<div class="report-empty"><strong>تراکنشی در این دوره ثبت نشده است.</strong><p class="muted">با ثبت اولین تراکنش، نمودار درآمد و هزینه نمایش داده می‌شود.</p></div>{% endif %}
-  <details class="report-data"><summary>مشاهده اعداد دقیق و مانده هر {% if chart.daily %}روز{% else %}ماه{% endif %}</summary><div class="table-wrap report-table"><table><thead><tr><th scope="col">دوره</th><th scope="col">درآمد</th><th scope="col">هزینه</th><th scope="col">مانده</th></tr></thead><tbody>{% for point in chart.points %}<tr><th scope="row">{{ point.label }}</th>{% if point.future %}<td colspan="3" class="muted">هنوز نرسیده</td>{% else %}<td class="income"><bdi>{{ point.income|toman }}</bdi></td><td class="expense"><bdi>{{ point.expense|toman }}</bdi></td><td><bdi>{{ point.balance|toman }}</bdi></td>{% endif %}</tr>{% endfor %}</tbody></table></div></details>
+  <p class="chart-scroll-hint">برای دیدن همه دوره‌ها، نمودار را اسکرول کنید.</p>
+  <figcaption class="muted">مقادیر دقیق در جدول زیر آمده‌اند.</figcaption>
+  {% else %}<div class="report-empty"><strong>تراکنشی در این دوره ثبت نشده است.</strong></div>{% endif %}
+  <details class="report-data"><summary>جزئیات هر {% if chart.daily %}روز{% else %}ماه{% endif %}</summary><div class="table-wrap report-table exact-report-table" tabindex="0" role="region" aria-label="اعداد دقیق گزارش؛ قابل پیمایش"><table><thead><tr><th scope="col">دوره</th><th scope="col" class="money-column">درآمد (تومان)</th><th scope="col" class="money-column">هزینه (تومان)</th><th scope="col" class="money-column">مانده (تومان)</th></tr></thead><tbody>{% for point in chart.points %}<tr><th scope="row">{{ point.label }}</th>{% if point.future %}<td colspan="3" class="muted">هنوز نرسیده</td>{% else %}<td class="money-column income"><bdi dir="ltr">{{ point.income|toman_number }}</bdi></td><td class="money-column expense"><bdi dir="ltr">{{ point.expense|toman_number }}</bdi></td><td class="money-column"><bdi dir="ltr">{{ point.balance|toman_number }}</bdi></td>{% endif %}</tr>{% endfor %}</tbody></table></div></details>
 </figure>

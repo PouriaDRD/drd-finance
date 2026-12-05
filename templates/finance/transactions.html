@@ -10,7 +10,7 @@
 {% block content %}
 <div class="finance-list transaction-list ledger-page">
   <header class="page-heading">
-    <div><p class="muted list-kicker">مدیریت مالی</p><h1>{% include "components/icon.html" with icon="wallet" only %} تراکنش‌ها</h1><p class="muted">گردش حساب در ماه انتخاب‌شده</p></div>
+    <div><p class="muted list-kicker">مدیریت مالی</p><h1>{% include "components/icon.html" with icon="wallet" only %} تراکنش‌ها</h1><p class="muted">تراکنش‌های ماه انتخاب‌شده</p></div>
     <a class="button" data-modal href="{% url 'transaction_new' %}">{% include "components/icon.html" with icon="plus" only %} تراکنش جدید</a>
   </header>
   {% include "components/period.html" %}
@@ -29,7 +29,7 @@
     <form method="post" action="{% url 'transaction_bulk' %}?year={{ year|unlocalize }}&amp;month={{ month|unlocalize }}" data-bulk-form>
       {% csrf_token %}
       <div class="ledger-toolbar bulk-toolbar">
-        <div class="selection-summary"><span data-selection-count aria-live="polite">۰ مورد انتخاب شده</span><small class="muted">انتخاب همه، فقط همین صفحه</small></div>
+        <div class="selection-summary"><span data-selection-count aria-live="polite">۰ مورد انتخاب شده</span><small class="muted">انتخاب همه ردیف‌های این صفحه</small></div>
         <div class="bulk-controls"><label for="transaction-action">عملیات گروهی</label><select id="transaction-action" name="action" required><option value="">انتخاب عملیات</option><option value="delete">حذف تراکنش‌ها</option></select><button type="submit" class="secondary" data-bulk-submit>ادامه</button></div>
       </div>
       <div class="table-wrap list-table transaction-table ledger-table" tabindex="0" role="region" aria-label="دفتر گردش حساب">
@@ -47,14 +47,14 @@
                     <div class="ledger-description"><strong>{{ row.description|default:"بدون توضیحات" }}</strong><span class="ledger-category">{{ row.category|default:"فاقد دسته‌بندی" }}</span></div>
                   </div>
                 </td>
-                <td class="amount-cell {{ row.type }}"><bdi dir="ltr">{{ row.amount|toman }}</bdi><small class="direction-label">{% if row.type == 'income' %}درآمد{% else %}هزینه{% endif %}</small></td>
+                <td class="amount-cell {{ row.type }}"><bdi dir="ltr">{{ row.amount|toman_number }}</bdi></td>
                 <td class="transaction-actions"><div class="row-actions">
                   <a class="list-action ledger-icon-action" data-modal href="{% url 'transaction_edit' row.pk %}" aria-label="ویرایش تراکنش {{ forloop.counter }}" title="ویرایش">{% include "components/icon.html" with icon="edit" only %}</a>
                   <a class="list-action ledger-icon-action delete-action" data-modal href="{% url 'transaction_delete' row.pk %}" aria-label="حذف تراکنش {{ forloop.counter }}" title="حذف">{% include "components/icon.html" with icon="trash" only %}</a>
                 </div></td>
               </tr>
             {% empty %}
-              <tr><td colspan="5" class="empty-state ledger-empty">{% include "components/icon.html" with icon="wallet" only %}<strong>{% if q %}نتیجه‌ای برای این جست‌وجو پیدا نشد.{% else %}تراکنشی در این دوره وجود ندارد.{% endif %}</strong></td></tr>
+              <tr><td colspan="5" class="empty-state ledger-empty">{% include "components/icon.html" with icon="wallet" only %}<strong>{% if q %}نتیجه‌ای پیدا نشد.{% else %}تراکنشی در این دوره وجود ندارد.{% endif %}</strong></td></tr>
             {% endfor %}
           </tbody>
         </table>

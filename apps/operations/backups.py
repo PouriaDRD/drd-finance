@@ -19,12 +19,14 @@ from cryptography.fernet import Fernet, InvalidToken
 
 from .storage import (
     OperationError,
+    atomic_replace,
     atomic_write,
     identifier,
     private_dir,
     read_json,
     regular,
     require,
+    retry_windows_file_operation,
     safe,
     sync_directory,
     write_json,
@@ -366,7 +368,7 @@ class BackupStore:
                 replace=False,
             )
             try:
-                os.replace(candidate, self.db)
+                atomic_replace(candidate, self.db)
                 sync_directory(self.root)
                 require(inspect_db(self.db) == current, "Restored database verification failed.")
                 require(
@@ -383,7 +385,7 @@ class BackupStore:
                         not safe(self.root, "db.sqlite3" + suffix).exists(),
                         "Recovery blocked by active SQLite sidecar.",
                     )
-                os.replace(rollback, self.db)
+                atomic_replace(rollback, self.db)
                 sync_directory(self.root)
                 inspect_db(self.db)
                 write_json(
@@ -395,6 +397,6 @@ class BackupStore:
                     },
                 )
                 raise
-            journal.unlink()
+            retry_windows_file_operation(journal.unlink)
             sync_directory(self.ops)
         return {"backup_id": backup_id, "recovery_id": recovery["backup_id"], "status": "RESTORED"}

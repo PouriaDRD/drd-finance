@@ -62,5 +62,5 @@ class TransactionLedgerTests(TestCase):
         self.assertEqual(page.context["summary"]["balance"], -12345)
 
     def test_no_search_result_distinct_from_empty_period(self):
-        self.assertContains(self.get(q="no-result-fixture"), "نتیجه‌ای برای این جست‌وجو پیدا نشد.")
+        self.assertContains(self.get(q="no-result-fixture"), "نتیجه‌ای پیدا نشد.")
         self.assertContains(self.get(month=2), "تراکنشی در این دوره وجود ندارد.")

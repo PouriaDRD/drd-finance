@@ -1,0 +1,176 @@
+/* Shared presentation contract: sticky glass navigation and numeric table cells. */
+.compact-header[data-site-header] {
+  flex: 0 0 auto;
+  background: var(--surface);
+  border-block-end: 1px solid var(--line);
+}
+@supports (backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px)) {
+  .compact-header[data-site-header] {
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    backdrop-filter: blur(28px) saturate(125%);
+    -webkit-backdrop-filter: blur(28px) saturate(125%);
+  }
+}
+.compact-header.public-header[data-site-header] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  padding-inline: max(1rem, calc((100vw - 1160px) / 2));
+  gap: .6rem;
+}
+.public-header .header-actions { justify-content: flex-end; }
+.public-nav { justify-content: center; gap: clamp(.35rem, 2vw, 1.4rem); }
+.public-nav a {
+  color: var(--muted);
+  padding: .45rem .7rem;
+  font-size: .88rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.public-nav a:hover { color: var(--text); }
+.public-nav a[aria-current="page"] {
+  color: var(--drd-accent);
+  font-weight: 750;
+}
+.authenticated table :is(th, td).money-column,
+.authenticated table :is(th, td).count-column,
+.authenticated .ledger-table :is(th, td).amount-cell { text-align: center; }
+.authenticated table .money-column,
+.authenticated .ledger-table .amount-cell { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.authenticated .ledger-table .amount-cell bdi { overflow-wrap: normal; }
+.authenticated :is(.category-report-table, .recent-transactions-table, .exact-report-table) {
+  max-height: min(54dvh, 440px);
+  overflow: auto;
+  max-width: 100%;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.authenticated :is(.category-report-table, .recent-transactions-table, .exact-report-table) table {
+  border-collapse: separate;
+  border-spacing: 0;
+  min-width: 480px;
+}
+.authenticated .exact-report-table table { min-width: 560px; }
+.authenticated :is(.category-report-table, .recent-transactions-table, .exact-report-table) thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background: var(--surface);
+}
+.authenticated :is(.category-report-table, .recent-transactions-table, .exact-report-table) thead th {
+  background: var(--surface);
+  box-shadow: 0 1px 0 var(--line);
+}
+.authenticated .category-report-table .money-column { text-align: center; }
+.authenticated .recent-transactions-table :is(th, td):nth-child(2) { text-align: center; }
+/* Product-led landing: a strong editorial headline and a compact app preview. */
+.brand-landing { max-width: 1240px; gap: clamp(2.5rem, 5.5vw, 5rem); }
+.brand-landing .brand-hero {
+  padding: clamp(1.2rem, 4.4vw, 3.5rem);
+  border-radius: 28px;
+  background: linear-gradient(145deg, var(--surface), color-mix(in srgb, var(--primary) 6%, var(--surface)));
+}
+.brand-landing .brand-hero h1 { font-size: clamp(2rem, 4.1vw, 3.55rem); letter-spacing: -.025em; line-height: 1.42; }
+.brand-hero-copy, .brand-demo { min-width: 0; }
+.brand-landing .brand-highlights { margin-block-start: -1.8rem; }
+.brand-feature-grid article { transition: border-color .18s ease; }
+.brand-feature-grid article:hover { border-color: var(--drd-accent); }
+.landing-install, .download-hero {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: clamp(1.2rem, 4vw, 3rem);
+  padding: clamp(1rem, 4vw, 2.5rem);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--surface);
+}
+.landing-install h2, .download-page h2 { margin: 0 0 .55rem; font-size: clamp(1.35rem, 2.6vw, 2rem); line-height: 1.5; }
+.landing-install .muted { line-height: 2; }
+.landing-install-visual {
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  gap: .9rem;
+  padding: 1.4rem .7rem;
+  border-radius: 16px;
+  background: radial-gradient(ellipse at 50% 0, #244f47, #182332 66%);
+  color: #edf6f1;
+}
+.install-device {
+  width: min(168px, 100%);
+  display: grid;
+  justify-items: center;
+  gap: .55rem;
+  padding: 1.8rem .75rem;
+  border: 1px solid #55756b;
+  border-radius: 24px;
+  background: #111b29;
+}
+.install-device span { font-size: .78rem; color: #b6c8c1; }
+.device-meter { display: flex; align-items: flex-end; gap: .35rem; height: 50px; }
+.device-meter i { width: 14px; background: #55dfab; border-radius: 4px; }
+.device-meter i:nth-child(1) { height: 44%; }
+.device-meter i:nth-child(2) { height: 70%; }
+.device-meter i:nth-child(3) { height: 55%; }
+.device-meter i:nth-child(4) { height: 92%; }
+.install-device-caption { font-size: .76rem; text-align: center; color: #d0e7dd; }
+.install-platforms { display: flex; flex-wrap: wrap; gap: .4rem; margin-block: 1rem; direction: ltr; justify-content: flex-end; }
+.install-platforms span { padding: .28rem .6rem; border: 1px solid var(--line); border-radius: 7px; font-size: .76rem; color: var(--muted); }
+/* Download guidance, using local assets and a browser-provided install prompt. */
+.download-page { max-width: 1160px; margin-inline: auto; display: grid; gap: clamp(2rem, 4vw, 3.5rem); padding-block: 1rem 2rem; }
+.download-hero { grid-template-columns: minmax(0, 1.35fr) minmax(0, .65fr); }
+.download-hero h1 { font-size: clamp(1.85rem, 4vw, 3rem); margin-block: .6rem; line-height: 1.45; }
+.download-emblem { background: #182332; color: #edf6f1; border-radius: 18px; min-height: 220px; display: grid; align-content: center; justify-items: center; gap: .65rem; padding: 1rem; }
+.download-emblem span { font-size: .8rem; color: #b6c8c1; direction: ltr; }
+.download-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; margin-block: 1.3rem .4rem; }
+.download-actions [hidden] { display: none !important; }
+.download-actions > a:not(.button) { color: var(--drd-accent); font-weight: 600; }
+#platforms { scroll-margin-top: 110px; }
+.download-platform-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-block-start: 1.3rem; }
+.download-platform-grid article, .download-faq details { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 1.1rem; min-width: 0; }
+.platform-icon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 10px; background: color-mix(in srgb, var(--primary) 9%, var(--surface)); color: var(--drd-accent); }
+.download-platform-grid h3 { margin: .55rem 0 .2rem; }
+.download-platform-grid p { margin: 0; font-size: .82rem; }
+.download-platform-grid ol { padding-inline-start: 1.3rem; margin-block: .8rem 0; font-size: .88rem; }
+.download-platform-grid li + li { margin-top: .5rem; }
+.download-faq details + details { margin-top: .55rem; }
+.download-faq summary { cursor: pointer; font-weight: 600; }
+.download-faq p { color: var(--muted); font-size: .88rem; margin-block-end: 0; }
+/* Shared public footer, deliberately excluded from the private workspace. */
+.site-footer { display: block; text-align: start; padding: 2.5rem max(1rem, calc((100vw - 1160px) / 2)) 1rem; color: var(--text); }
+.footer-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, .75fr) minmax(0, .9fr) minmax(0, 1.15fr); gap: 1.35rem; }
+.footer-grid > * { min-width: 0; }
+.footer-grid h2 { font-size: .95rem; margin: 0 0 .45rem; }
+.footer-grid p { color: var(--muted); font-size: .82rem; margin-block: .55rem; line-height: 1.9; }
+.footer-intro .brand { width: fit-content; }
+.footer-privacy { display: block; font-size: .76rem; color: var(--muted); }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: .5rem; }
+.footer-links a { color: var(--muted); font-size: .84rem; }
+.footer-links a:hover { color: var(--drd-accent); }
+.footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .6rem; border-block-start: 1px solid var(--line); margin-block-start: 1.5rem; padding-block-start: .9rem; color: var(--muted); font-size: .75rem; }
+@media (max-width: 760px) {
+  .compact-header.public-header[data-site-header] {
+    height: auto; min-height: 0;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: minmax(42px, auto) minmax(36px, auto);
+    padding: .25rem .75rem .35rem;
+    gap: .15rem;
+  }
+  .public-header .header-start { grid-row: 1; grid-column: 1; height: auto; }
+  .public-header .header-actions { grid-row: 1; grid-column: 2; height: auto; }
+  .public-nav { grid-column: 1 / -1; grid-row: 2; gap: .65rem; flex-wrap: nowrap; }
+  body:not(.authenticated) main [id] { scroll-margin-top: 100px; }
+  .public-nav a { padding: .25rem .65rem; font-size: .85rem; min-height: 36px; display: inline-flex; align-items: center; }
+  .brand-landing .brand-highlights { margin-block-start: 0; }
+  .landing-install, .download-hero, .download-platform-grid { grid-template-columns: 1fr; }
+  .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .footer-intro, .footer-install { grid-column: 1 / -1; }
+  .authenticated :is(.category-report-table, .recent-transactions-table, .exact-report-table) { scrollbar-gutter: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .brand-feature-grid article { transition: none; } }
+
+/* Pending creation has a native disabled control, not only a visual overlay. */
+form[data-transaction-create] button[type="submit"]:disabled {
+  cursor: not-allowed;
+  opacity: .65;
+}

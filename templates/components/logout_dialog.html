@@ -3,7 +3,7 @@
     <button class="icon-button logout-dismiss" type="button" data-logout-dismiss aria-label="بستن">{% include "components/icon.html" with icon="close" only %}</button>
     <span class="logout-symbol">{% include "components/icon.html" with icon="logout" only %}</span>
     <h2 id="logout-title">خروج از حساب</h2>
-    <p id="logout-description" class="muted">با خروج، اطلاعات مالی شما حفظ می‌شود. برای ادامه کار دوباره وارد حساب شوید.</p>
+    <p id="logout-description" class="muted">برای ادامه کار باید دوباره وارد حساب شوید. اطلاعاتتان حفظ می‌شود.</p>
     <form method="post" action="{% url 'logout' %}" class="form-actions logout-actions">
       {% csrf_token %}
       <button type="button" class="secondary" data-logout-close autofocus>ادامه کار</button>

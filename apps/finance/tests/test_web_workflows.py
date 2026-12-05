@@ -86,3 +86,14 @@ class WebFinanceTests(TestCase):
         self.assertFalse(TransactionModel.objects.filter(pk=pk).exists())
         self.assertEqual(import_transactions(self.owner, upload(), apply=True)["created"], 1)
         self.assertEqual(import_transactions(self.owner, upload(), apply=True)["skipped"], 1)
+
+    def test_transaction_create_feedback_is_scoped_and_validation_is_retryable(self):
+        url = reverse("transaction_new")
+        response = self.client.get(url)
+        self.assertContains(response, "data-transaction-create")
+        self.assertContains(response, "ثبت تراکنش")
+        response = self.client.post(url, {"category": str(self.category.pk), "amount": "0"})
+        self.assertContains(response, "data-transaction-create")
+        self.assertContains(response, "ثبت تراکنش")
+        self.assertEqual(TransactionModel.objects.filter(user=self.owner).count(), 0)
+        self.assertNotContains(self.client.get(reverse("category_new")), "data-transaction-create")

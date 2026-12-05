@@ -10,7 +10,55 @@ from unittest import mock
 
 from apps.operations.full_backup import FullBackupStore, components, validate_media
 from apps.operations.health import readiness
-from apps.operations.storage import OperationError, fence, read_json
+from apps.operations.storage import (
+    WINDOWS_FILE_RETRY_DELAYS,
+    OperationError,
+    atomic_write,
+    fence,
+    read_json,
+    retry_windows_file_operation,
+)
+
+
+def windows_denial(code):
+    error = PermissionError("synthetic Windows sharing violation")
+    error.winerror = code
+    return error
+
+
+class FileOperationRetryTests(unittest.TestCase):
+    def test_transient_windows_errors(self):
+        action = mock.Mock(
+            side_effect=[windows_denial(5), windows_denial(32), windows_denial(33), 42]
+        )
+        with mock.patch("apps.operations.storage.time.sleep") as sleep:
+            self.assertEqual(retry_windows_file_operation(action, "source", "target"), 42)
+        self.assertEqual(action.call_count, 4)
+        self.assertEqual(sleep.call_count, 3)
+
+    def test_persistent_and_unrelated_errors(self):
+        for error, calls in (
+            (windows_denial(5), len(WINDOWS_FILE_RETRY_DELAYS) + 1),
+            (windows_denial(87), 1),
+            (PermissionError("POSIX denial"), 1),
+        ):
+            with self.subTest(error=error):
+                action = mock.Mock(side_effect=error)
+                with mock.patch("apps.operations.storage.time.sleep") as sleep:
+                    with self.assertRaises(PermissionError) as caught:
+                        retry_windows_file_operation(action)
+                self.assertIs(caught.exception, error)
+                self.assertEqual(action.call_count, calls)
+                self.assertEqual(sleep.call_count, calls - 1)
+
+    def test_atomic_publication_preserves_no_clobber(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "record"
+            atomic_write(path, b"old", replace=False)
+            with self.assertRaises(FileExistsError):
+                atomic_write(path, b"new", replace=False)
+            self.assertEqual(path.read_bytes(), b"old")
+            self.assertEqual(list(Path(tmp).iterdir()), [path])
 
 
 class FullBackupTests(unittest.TestCase):
@@ -77,6 +125,63 @@ class FullBackupTests(unittest.TestCase):
         self.assertEqual(self.amount(), 777)
         self.assertEqual(self.file.read_bytes(), b"changed")
 
+    def test_restore_retries_each_atomic_swap_without_losing_data(self):
+        bid = self.create()["backup_id"]
+        self.change()
+        real_replace = os.replace
+        failed = set()
+
+        def transient(src, dst):
+            src, dst = Path(src), Path(dst)
+            if dst.name == "previous-media" or dst in (self.media, self.db):
+                if dst not in failed:
+                    failed.add(dst)
+                    raise windows_denial(5)
+            return real_replace(src, dst)
+
+        with (
+            fence(self.root),
+            mock.patch("apps.operations.storage.os.replace", side_effect=transient),
+            mock.patch("apps.operations.storage.time.sleep"),
+        ):
+            result = self.store.restore_full(bid, offline_confirmed=True, confirmation=bid)
+        self.assertEqual(len(failed), 3)
+        self.assertEqual(self.amount(), 100)
+        self.assertEqual(self.file.read_bytes(), b"synthetic-private-media")
+        self.assertFalse(self.store.journal.exists())
+        self.store.verify_full(result["recovery_id"])
+
+    def test_persistent_media_lock_retains_verified_emergency_and_journal(self):
+        bid = self.create()["backup_id"]
+        self.change()
+        real_replace = os.replace
+        attempts = []
+
+        def locked(src, dst):
+            if Path(dst).name == "previous-media":
+                attempts.append(1)
+                raise windows_denial(5)
+            return real_replace(src, dst)
+
+        with (
+            fence(self.root),
+            mock.patch("apps.operations.storage.os.replace", side_effect=locked),
+            mock.patch("apps.operations.storage.time.sleep"),
+        ):
+            with self.assertRaises(PermissionError):
+                self.store.restore_full(bid, offline_confirmed=True, confirmation=bid)
+        self.assertEqual(len(attempts), len(WINDOWS_FILE_RETRY_DELAYS) + 1)
+        self.assertEqual(self.amount(), 777)
+        self.assertEqual(self.file.read_bytes(), b"changed")
+        self.assertFalse(readiness(self.root))
+        recovery = read_json(self.store.journal)["recovery_id"]
+        self.store.verify_full(recovery)
+        with fence(self.root):
+            self.store.recover_full(recovery, offline_confirmed=True, confirmation=recovery)
+        self.assertEqual(self.amount(), 777)
+        self.assertEqual(self.file.read_bytes(), b"changed")
+        self.assertFalse(self.store.journal.exists())
+
     def test_interrupted_swap_recover_emergency(self):
         bid = self.create()["backup_id"]
         self.change()
@@ -89,7 +194,7 @@ class FullBackupTests(unittest.TestCase):
 
         with (
             fence(self.root),
-            mock.patch("apps.operations.full_backup.os.replace", side_effect=fail_db),
+            mock.patch("apps.operations.storage.os.replace", side_effect=fail_db),
         ):
             with self.assertRaises(OSError):
                 self.store.restore_full(bid, offline_confirmed=True, confirmation=bid)

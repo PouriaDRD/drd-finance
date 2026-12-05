@@ -407,6 +407,14 @@ class WorkspaceBrowserTests(StaticLiveServerTestCase):
             self.assertLessEqual(
                 abs(actions.nth(0).bounding_box()["y"] - actions.nth(1).bounding_box()["y"]), 2
             )
+            if width == 390:
+                region = self.page.locator(".ledger-table")
+                self.assertTrue(region.evaluate("el => el.scrollWidth > el.clientWidth"))
+                self.assertEqual(
+                    row.locator(".amount-cell").evaluate("el => getComputedStyle(el).textAlign"),
+                    "center",
+                )
+            expect(row.locator(".amount-cell")).not_to_contain_text("تومان")
             row.locator('input[name="ids"]').check()
             expect(row).to_have_class("ledger-row is-selected")
             row.locator('input[name="ids"]').uncheck()
@@ -555,6 +563,51 @@ class WorkspaceBrowserTests(StaticLiveServerTestCase):
         self.assert_no_overflow()
         self.assertEqual(self.errors, [])
 
+    def test_p00_public_navigation_and_downloads(self):
+        for route in ("home", "guide", "downloads"):
+            self.go(route)
+            active = self.page.locator('.public-nav a[aria-current="page"]')
+            expect(active).to_have_count(1)
+            expect(active).to_have_attribute("href", reverse(route))
+            expect(self.page.locator("[data-site-footer]")).to_be_visible()
+            for width in (1440, 390, 320):
+                self.page.set_viewport_size({"width": width, "height": 844})
+                self.assert_no_overflow()
+                expect(active).to_be_visible()
+            self.page.set_viewport_size({"width": 1440, "height": 900})
+        expect(self.page.locator(".download-platform-grid article")).to_have_count(4)
+        self.assertEqual(self.errors, [])
+
+    def test_p00_report_scroll_and_amount_alignment(self):
+        from datetime import date
+        from apps.finance.services.transaction import create_transaction
+
+        def seed():
+            for i in range(12):
+                cat = save_category(user=self.owner, name=f"Report fixture {i}", kind="expense")
+                create_transaction(
+                    user=self.owner, category_id=cat.pk, amount=1000 + i, date=date(2023, 3, 21)
+                )
+
+        self.read_db(seed)
+        self.login()
+        self.page.goto(self.live_server_url + reverse("reports") + "?year=1402&month=1")
+        region = self.page.locator('[data-category-kind="expense"] .category-report-table')
+        expect(region).to_be_visible()
+        self.assertTrue(region.evaluate("el => el.scrollHeight > el.clientHeight"))
+        for width in (1440, 390):
+            self.page.set_viewport_size({"width": width, "height": 844})
+            self.assert_no_overflow()
+            if width == 390:
+                self.assertTrue(region.evaluate("el => el.scrollWidth > el.clientWidth"))
+            for selector in ("th.money-column", "td.money-column", "td.count-column"):
+                self.assertEqual(
+                    region.locator(selector).first.evaluate("el => getComputedStyle(el).textAlign"),
+                    "center",
+                )
+            expect(region.locator("td.money-column").first).not_to_contain_text("تومان")
+        self.assertEqual(self.errors, [])
+
     def test_native_admin_palette_light_dark_auto(self):
         self.login()
         for route in (
@@ -604,4 +657,131 @@ class WorkspaceBrowserTests(StaticLiveServerTestCase):
                     self.assertGreater(result["count"], 0)
                     self.assertEqual(result["actual"], result["native"])
             expect(self.page.locator(".drd-admin-brand")).to_be_visible()
+        self.assertEqual(self.errors, [])
+
+    def test_transaction_create_pending_modal_and_duplicate_submit(self):
+        self.login()
+        self.go("transactions")
+        self.page.locator('a[data-modal][href="' + reverse("transaction_new") + '"]').click()
+        form = self.page.locator("#action-dialog form[data-transaction-create]")
+        button = form.locator('button[type="submit"]')
+        expect(button).to_be_enabled()
+        button.click()
+        expect(button).to_be_enabled()  # Empty required fields must not lock the form.
+        form.locator('select[name="category"]').select_option(str(self.category.pk))
+        form.locator('input[name="amount"]').fill("1234")
+        form.locator('textarea[name="description"]').fill("pending guard fixture")
+        seen = []
+
+        def observe(route):
+            if route.request.method != "POST":
+                route.continue_()
+                return
+            seen.append(
+                self.page.evaluate(
+                    """() => {
+                    const f = document.querySelector('#action-dialog form[data-transaction-create]');
+                    const b = f.querySelector('button[type=submit]');
+                    const result = [b.disabled, b.textContent.trim(), f.getAttribute('aria-busy')];
+                    f.requestSubmit();
+                    b.click();
+                    return result;
+                }"""
+                )
+            )
+            route.continue_()
+
+        self.page.route("**" + reverse("transaction_new"), observe)
+        button.click()
+        self.page.wait_for_url("**/transactions/?year=*&month=*")
+        self.assertEqual(seen, [[True, "در حال ثبت تراکنش", "true"]])
+        self.assertEqual(
+            self.read_db(lambda: TransactionModel.objects.filter(user=self.owner).count()), 1
+        )
+        self.assertEqual(self.errors, [])
+
+    def test_transaction_create_native_pending_and_validation_retry(self):
+        self.login()
+        self.go("transaction_new")
+        form = self.page.locator("main form[data-transaction-create]")
+        button = form.locator('button[type="submit"]')
+        button.click()
+        expect(button).to_be_enabled()
+        form.locator('select[name="category"]').select_option(str(self.category.pk))
+        form.locator('input[name="amount"]').fill("1234")
+        self.page.evaluate(
+            """() => {
+                window.addEventListener('submit', (event) => event.preventDefault(), {once: true});
+                document.querySelector('form[data-transaction-create]').requestSubmit();
+            }"""
+        )
+        expect(button).to_be_disabled()
+        expect(button).to_contain_text("در حال ثبت تراکنش")
+        self.assertTrue(
+            form.evaluate(
+                """f => !f.dispatchEvent(new Event('submit', {bubbles: true, cancelable: true}))"""
+            )
+        )
+        self.page.evaluate(
+            "window.dispatchEvent(new PageTransitionEvent('pageshow', {persisted: true}))"
+        )
+        expect(button).to_be_enabled()
+        expect(button).to_have_text("ثبت تراکنش")
+        button.click()
+        self.page.wait_for_url("**/transactions/?year=*&month=*")
+        self.assertEqual(
+            self.read_db(lambda: TransactionModel.objects.filter(user=self.owner).count()), 1
+        )
+        self.assertEqual(self.errors, [])
+
+    def test_transaction_create_modal_unknown_outcome_keeps_button_locked(self):
+        self.login()
+        self.go("transactions")
+        self.page.locator('a[data-modal][href="' + reverse("transaction_new") + '"]').click()
+        form = self.page.locator("#action-dialog form[data-transaction-create]")
+        form.locator('select[name="category"]').select_option(str(self.category.pk))
+        form.locator('input[name="amount"]').fill("1234")
+        self.page.route("**" + reverse("transaction_new"), lambda route: route.abort())
+        button = form.locator('button[type="submit"]')
+        button.click()
+        expect(form.locator('[role="alert"]')).to_contain_text("نتیجه عملیات تأیید نشد")
+        expect(button).to_be_disabled()
+        expect(button).to_have_text("نتیجه ثبت نامشخص است")
+        self.assertEqual(
+            self.read_db(lambda: TransactionModel.objects.filter(user=self.owner).count()), 0
+        )
+        self.assertEqual(self.errors, [])
+
+    def test_rc2_header_geometry_and_minimal_active_state(self):
+        for route in ("home", "guide", "downloads"):
+            self.go(route)
+            for width in (320, 390, 760, 1440):
+                self.page.set_viewport_size({"width": width, "height": 844})
+                for theme in ("light", "dark"):
+                    self.page.locator("html").evaluate(
+                        "(el, theme) => el.dataset.theme = theme", theme
+                    )
+                    self.assert_no_overflow()
+                    header = self.page.locator("[data-site-header]")
+                    self.assertTrue(
+                        header.evaluate("""el => {
+                        const box = el.getBoundingClientRect();
+                        const nav = el.querySelector('.public-nav');
+                        const link = nav.querySelector('[aria-current=page]');
+                        const style = getComputedStyle(link);
+                        return [...nav.children].every(a => {
+                            const b = a.getBoundingClientRect();
+                            return b.top >= box.top && b.bottom <= box.bottom + 1 && b.left >= box.left && b.right <= box.right;
+                        }) && style.backgroundColor === 'rgba(0, 0, 0, 0)' && parseFloat(style.borderBottomWidth) === 0;
+                    }""")
+                    )
+                    self.assertTrue(
+                        header.evaluate(
+                            "el => el.getBoundingClientRect().bottom <= document.querySelector('main').getBoundingClientRect().top + 1"
+                        )
+                    )
+        self.page.set_viewport_size({"width": 390, "height": 844})
+        self.login()
+        self.assert_no_overflow()
+        expect(self.page.locator("[data-site-header] .public-nav")).to_have_count(0)
         self.assertEqual(self.errors, [])

@@ -7,6 +7,7 @@ import json
 import os
 import stat
 import tempfile
+import time
 from pathlib import Path
 from uuid import UUID
 
@@ -101,6 +102,33 @@ def sync_directory(path: Path) -> None:
             os.close(fd)
 
 
+# Windows antivirus/indexers or other processes can temporarily hold a handle
+# without FILE_SHARE_DELETE. Do not delete destinations or weaken atomicity.
+WINDOWS_FILE_RETRY_DELAYS = (0.1, 0.2, 0.4, 0.8, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0)
+
+
+def retry_windows_file_operation(operation, *args, **kwargs):
+    """Retry a bounded Windows access/sharing/lock violation only.
+
+    Callers retain path validation, operation fencing and recovery journals.
+    A persistent denial or any other error propagates unchanged.
+    """
+    for attempt in range(len(WINDOWS_FILE_RETRY_DELAYS) + 1):
+        try:
+            return operation(*args, **kwargs)
+        except OSError as exc:
+            if getattr(exc, "winerror", None) not in {5, 32, 33} or attempt == len(
+                WINDOWS_FILE_RETRY_DELAYS
+            ):
+                raise
+            time.sleep(WINDOWS_FILE_RETRY_DELAYS[attempt])
+
+
+def atomic_replace(source: Path, destination: Path) -> None:
+    """Keep the existing atomic rename contract on the same filesystem."""
+    retry_windows_file_operation(os.replace, source, destination)
+
+
 def atomic_write(path: Path, data: bytes, *, replace: bool = True) -> None:
     """Publish fully flushed bytes without exposing partial output."""
     require(not path.is_symlink() and not path.is_junction(), "Linked destination.")
@@ -112,12 +140,12 @@ def atomic_write(path: Path, data: bytes, *, replace: bool = True) -> None:
             handle.flush()
             os.fsync(handle.fileno())
         if replace:
-            os.replace(temp, path)
+            atomic_replace(temp, path)
         else:
-            os.link(temp, path)  # Atomic no-clobber publication.
+            retry_windows_file_operation(os.link, temp, path)  # Atomic no-clobber publication.
         sync_directory(path.parent)
     finally:
-        temp.unlink(missing_ok=True)
+        retry_windows_file_operation(temp.unlink, missing_ok=True)
 
 
 def write_json(path: Path, value: dict, *, replace: bool = True) -> None:

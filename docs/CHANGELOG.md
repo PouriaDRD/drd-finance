@@ -129,3 +129,13 @@ Full UI, import/export workflows, PWA/SEO and production deployment manager are 
 
 - Fix sidebar browser QA under strict CSP without weakening CSP or skipping assertions.
 - Make actual legacy-data reconciliation and standalone Linux rehearsal optional per operator decision; preserve synthetic migration, restore drills and existing production activation safety checks.
+
+## v1.0.1 — P00 presentation candidate
+
+- Display monetary table cells as exact grouped signed numbers; put toman units in column headings. Keep the units in non-table summaries and confirmation details.
+- Preserve native table structure on mobile with independently scrollable ledger, report and recent-transaction regions. Remove redundant ledger direction labels.
+- Add centered, active public navigation, translucent sticky headers, refreshed landing and footer, and a public device-specific PWA installation guide.
+- Launch installed PWA from the protected dashboard, preserve manifest identity and the private-data-safe network-only navigation contract. No financial schema or production configuration changes.
+- Prevent repeated transaction-create submissions in the modal and full-page form; display pending feedback, restore controls on validation errors and retain the unknown-outcome safety guard. No server-side idempotency or schema change.
+- Fix mobile public navigation row height and sticky glass containment; increase header opacity and blur, simplify active navigation styling, and streamline public/workspace copy with a change report.
+- P00 RC3: bound Windows access/sharing/lock retries for atomic operations storage and database/media swaps; retain verified emergency backups and recovery journals on permanent failure. Add targeted synthetic regression tests.

@@ -34,7 +34,7 @@
     table.replaceChildren();
     preview.classList.remove("secondary");
     showPicker();
-    status.textContent = "برای فایل جدید، دوباره پیش‌نمایش بگیرید.";
+    status.textContent = "فایل جدید را دوباره بررسی کنید.";
   };
   // Native fallback after a full POST preview must retain its proof while the user
   // selects the exact same file again. The server verifies owner, bytes, kind and TTL.
@@ -93,14 +93,14 @@
         approvedFile.hidden = false;
         form.setAttribute("data-preview-ready", "true");
         const help = region.querySelector("[data-preview-help]");
-        if (help) help.textContent = apply ? "فایل آماده ثبت است؛ انتخاب مجدد لازم نیست. پیش‌نمایش تا ۱۵ دقیقه معتبر است." : "فایل بررسی شد؛ همه ردیف‌ها بدون تغییر هستند.";
-        status.textContent = apply ? "پیش‌نمایش آماده است." : "بررسی کامل شد؛ مورد جدیدی برای ثبت وجود ندارد.";
+        if (help) help.textContent = apply ? "فایل آماده ثبت است. اعتبار پیش‌نمایش: ۱۵ دقیقه." : "همه ردیف‌ها قبلاً ثبت شده‌اند.";
+        status.textContent = apply ? "پیش‌نمایش آماده است." : "مورد جدیدی برای ثبت وجود ندارد.";
         replace.disabled = false;
         (apply || replace).focus({preventScroll:true});
       } else {
         approved = null;
         showPicker();
-        status.textContent = "فایل بررسی شد؛ پیام‌های بالا را بخوانید.";
+        status.textContent = "پیام‌های بررسی فایل را بخوانید.";
       }
     } catch {
       approved = null;

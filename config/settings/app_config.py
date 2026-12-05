@@ -98,6 +98,7 @@ class AppConfig:
             "api",
             "__debug__",
             "guide",
+            "downloads",
         }:
             raise ImproperlyConfigured("Reserved DRD_ADMIN_PATH.")
         return cls(

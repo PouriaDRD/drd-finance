@@ -43,7 +43,7 @@ class CurrentMonthTests(TestCase):
             {"income": 400, "expense": 100, "balance": 300, "count": 2},
         )
         self.assertContains(page, 'data-summary-scope="current-month"')
-        self.assertContains(page, "خلاصه ماه جاری")
+        self.assertContains(page, "ماه جاری:")
         self.assertNotContains(page, "Foreign month")
 
     def test_historical_chart_does_not_change_current_month(self):
@@ -59,7 +59,7 @@ class CurrentMonthTests(TestCase):
         self.assertEqual(page.context["today"], date(2023, 4, 22))
         self.assertContains(page, 'datetime="2023-04-22"')
         self.assertContains(page, "year=1402&amp;month=2")
-        self.assertContains(page, "به وقت تهران")
+        self.assertContains(page, "data-dashboard-today")
 
     def test_empty_current_month_does_not_hide_lifetime(self):
         with patch("django.utils.timezone.localdate", return_value=date(2023, 5, 23)):

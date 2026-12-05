@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}دانلود و نصب وب‌اپ | DRD Finance{% endblock %}
+{% block content %}
+<div class="download-page">
+  <section class="download-hero" aria-labelledby="download-title">
+    <div><p class="brand-section-kicker">DRD Finance · PWA</p><h1 id="download-title">نصب DRD Finance</h1><p class="brand-lead">برنامه را از مرورگر نصب کنید و از آیکون آن به داشبورد بروید. نیازی به دانلود فایل نصب نیست.</p><div class="download-actions"><button type="button" data-pwa-install hidden>{% include "components/icon.html" with icon="download" only %} نصب وب‌اپ</button><a class="button secondary" href="#platforms">انتخاب دستگاه</a>{% if user.is_authenticated %}<a href="{% url 'dashboard' %}">ورود به داشبورد</a>{% else %}<a href="{% url 'login' %}">ورود به حساب</a>{% endif %}</div><p class="muted" data-pwa-status role="status" hidden></p></div>
+    <div class="download-emblem"><img src="{% static 'brand/icon.svg' %}" width="112" height="112" alt="نشان DRD Finance"><strong dir="ltr">DRD Finance</strong><span>v{{ app_version }}</span></div>
+  </section>
+  <section id="platforms" aria-labelledby="platform-title"><p class="brand-section-kicker">راهنمای نصب</p><h2 id="platform-title">دستگاه خود را انتخاب کنید</h2><p class="muted">نام گزینه‌ها ممکن است در مرورگر شما متفاوت باشد.</p>
+    <div class="download-platform-grid">
+      <article id="android"><span class="platform-icon">{% include "components/icon.html" with icon="phone" only %}</span><h3>Android</h3><p class="muted">Chrome یا مرورگر سازگار</p><ol><li>وب‌سایت را در Chrome باز کنید.</li><li>منوی سه‌نقطه را باز کنید.</li><li>Install app یا Add to Home screen را انتخاب و تأیید کنید.</li><li>برنامه را از آیکون آن باز کنید.</li></ol></article>
+      <article id="ios"><span class="platform-icon">{% include "components/icon.html" with icon="phone" only %}</span><h3>iPhone و iPad</h3><p class="muted">Safari</p><ol><li>وب‌سایت را با Safari باز کنید.</li><li>Share را بزنید.</li><li>Add to Home Screen را بزنید. اگر Open as Web App وجود دارد، آن را فعال کنید.</li><li>Add را بزنید و آیکون جدید را باز کنید.</li></ol></article>
+      <article id="windows"><span class="platform-icon">{% include "components/icon.html" with icon="dashboard" only %}</span><h3>Windows</h3><p class="muted">Chrome / Edge</p><ol><li>وب‌سایت را در Chrome یا Edge باز کنید.</li><li>از نوار آدرس یا منوی مرورگر گزینه نصب را انتخاب کنید.</li><li>نصب را تأیید کنید.</li><li>از Start یا میان‌بر برنامه را اجرا کنید.</li></ol></article>
+      <article id="macos"><span class="platform-icon">{% include "components/icon.html" with icon="dashboard" only %}</span><h3>macOS</h3><p class="muted">Safari سازگار / Chrome / Edge</p><ol><li>وب‌سایت را در مرورگر باز کنید.</li><li>در Safari سازگار، Add to Dock را از File یا Share انتخاب کنید. در Chrome یا Edge گزینه نصب را بزنید.</li><li>نصب را تأیید کنید.</li><li>از Dock یا فهرست برنامه‌ها آن را باز کنید.</li></ol></article>
+    </div>
+  </section>
+  <section class="download-faq" aria-labelledby="download-faq-title"><h2 id="download-faq-title">پرسش‌های متداول</h2><details><summary>چرا گزینه نصب را نمی‌بینم؟</summary><p>ممکن است برنامه نصب شده باشد یا مرورگر و دستگاه شما اجازه نصب ندهند. همچنان می‌توانید از سایت استفاده کنید.</p></details><details><summary>آیا بدون اینترنت کار می‌کند؟</summary><p>خیر. هنگام قطع اینترنت، فقط صفحه آفلاین نمایش داده می‌شود؛ اطلاعات مالی ذخیره آفلاین نمی‌شوند.</p></details><details><summary>پس از نصب، از کجا شروع می‌شود؟</summary><p>از داشبورد؛ اگر وارد حساب نشده باشید، ابتدا صفحه ورود باز می‌شود.</p></details><details><summary>آیا نصب نیازمند فایل جداگانه است؟</summary><p>خیر. نصب از طریق مرورگر انجام می‌شود.</p></details></section>
+</div>
+{% endblock %}

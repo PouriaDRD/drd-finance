@@ -8,7 +8,7 @@ from django.utils.cache import add_never_cache_headers
 from django.utils.html import escape
 from django.views.decorators.http import require_safe
 
-PUBLIC_ROUTES = frozenset({"home", "guide"})
+PUBLIC_ROUTES = frozenset({"home", "guide", "downloads"})
 
 
 def metadata(request):
@@ -21,6 +21,15 @@ def metadata(request):
         and not settings.DEBUG
     )
     origin = settings.APP_CONFIG.public_origin
+    route = match.view_name if match else "home"
+    titles = {
+        "guide": "راهنمای مدیریت مالی شخصی | DRD Finance",
+        "downloads": "دانلود و نصب وب‌اپ DRD Finance",
+    }
+    descriptions = {
+        "guide": "راهنمای ساخت دسته‌بندی، ثبت تراکنش، گزارش مالی و ورود و خروج فایل در DRD Finance.",
+        "downloads": "راهنمای نصب DRD Finance روی موبایل و کامپیوتر از طریق مرورگر.",
+    }
     return {
         "seo": {
             "public": public,
@@ -28,15 +37,10 @@ def metadata(request):
             + reverse(match.view_name if match and match.view_name in PUBLIC_ROUTES else "home"),
             "image": origin + static("brand/og.png"),
             "registration": settings.APP_CONFIG.registration,
-            "title": (
-                "راهنمای مدیریت مالی شخصی | DRD Finance"
-                if match and match.view_name == "guide"
-                else "DRD Finance | مدیریت مالی شخصی و ثبت درآمد و هزینه"
-            ),
-            "description": (
-                "راهنمای ساخت دسته‌بندی، ثبت تراکنش، گزارش مالی و ورود و خروج فایل در DRD Finance."
-                if match and match.view_name == "guide"
-                else "در DRD Finance درآمد و هزینه را به تومان ثبت کنید، با تقویم شمسی گزارش ماهانه و سالانه بگیرید و اطلاعات خود را با Excel و CSV مدیریت کنید."
+            "title": titles.get(route, "DRD Finance | مدیریت مالی شخصی و ثبت درآمد و هزینه"),
+            "description": descriptions.get(
+                route,
+                "با DRD Finance درآمد و هزینه‌ها را ثبت کنید، گزارش مالی بگیرید و اطلاعاتتان را با Excel و CSV مدیریت کنید.",
             ),
         }
     }
@@ -76,7 +80,7 @@ def robots(request):
     text = (
         "User-agent: *\nDisallow: /\n"
         if settings.DEBUG
-        else "User-agent: *\nAllow: /$\nAllow: /guide/$\nAllow: /static/\nDisallow: /\n"
+        else "User-agent: *\nAllow: /$\nAllow: /guide/$\nAllow: /downloads/$\nAllow: /static/\nDisallow: /\n"
     )
     if not settings.DEBUG:
         text += "Sitemap: " + settings.APP_CONFIG.public_origin + reverse("sitemap") + "\n"
@@ -85,10 +89,10 @@ def robots(request):
 
 @require_safe
 def sitemap(request):
-    """Publish only the canonical public landing page."""
+    """Publish only canonical public pages."""
     urls = "".join(
         f"<url><loc>{escape(settings.APP_CONFIG.public_origin + reverse(route))}</loc></url>"
-        for route in ("home", "guide")
+        for route in ("home", "guide", "downloads")
     )
     return HttpResponse(
         f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>',
@@ -99,14 +103,14 @@ def sitemap(request):
 @require_safe
 def manifest(request):
     """Return install metadata for the public application shell."""
-    return JsonResponse(
+    response = JsonResponse(
         {
             "id": "/",
             "name": "DRD Finance",
             "short_name": "DRD Finance",
             "lang": "fa",
             "dir": "rtl",
-            "start_url": "/",
+            "start_url": reverse("dashboard"),
             "scope": "/",
             "display": "standalone",
             "background_color": "#111418",
@@ -124,6 +128,8 @@ def manifest(request):
         },
         content_type="application/manifest+json",
     )
+    response["Cache-Control"] = "no-cache"
+    return response
 
 
 @require_safe

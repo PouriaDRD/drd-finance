@@ -1,6 +1,6 @@
 {% load static %}
 <aside id="panel-sidebar" class="panel-sidebar" aria-label="منوی اصلی">
-  <a class="sidebar-brand" href="{% url 'home' %}"><img src="{% static 'brand/icon.svg' %}" width="32" height="32" alt=""><span class="sidebar-text"><strong dir="ltr">DRD Finance</strong><small>مدیریت مالی شخصی</small></span></a>
+  <a class="sidebar-brand" href="{% url 'home' %}"><img src="{% static 'brand/icon.svg' %}" width="32" height="32" alt=""><span class="sidebar-text"><strong dir="ltr">DRD Finance</strong></span></a>
   <div class="sidebar-account"><span class="account-avatar">{% include "components/icon.html" with icon="user" only %}</span><span class="sidebar-text"><strong>{{ user.name|default:"حساب کاربری" }}</strong><small dir="ltr">{{ user.email }}</small></span></div>
   <nav class="sidebar-nav" aria-label="مدیریت مالی">
     <span class="sidebar-section sidebar-text">منو</span>
@@ -10,7 +10,7 @@
     <a href="{% url 'categories' %}" title="دسته‌بندی‌ها" {% if route == 'categories' or route == 'category_new' or route == 'category_edit' %}aria-current="page"{% endif %}>{% include "components/icon.html" with icon="layers" only %}<span class="sidebar-text">دسته‌بندی‌ها</span></a>
     <a href="{% url 'reports' %}" title="گزارش‌ها" {% if route == 'reports' %}aria-current="page"{% endif %}>{% include "components/icon.html" with icon="chart" only %}<span class="sidebar-text">گزارش‌ها</span></a>
     <span class="sidebar-section sidebar-text">مدیریت اطلاعات</span>
-    <a href="{% url 'import_file' %}" title="ورود و خروجی اطلاعات" {% if route == 'import_file' or route == 'export_center' %}aria-current="page"{% endif %}>{% include "components/icon.html" with icon="download" only %}<span class="sidebar-text">ورود و خروجی اطلاعات</span></a>
+    <a href="{% url 'import_file' %}" title="ورود و خروج اطلاعات" {% if route == 'import_file' or route == 'export_center' %}aria-current="page"{% endif %}>{% include "components/icon.html" with icon="download" only %}<span class="sidebar-text">ورود و خروج اطلاعات</span></a>
     <a href="{% url 'panel_guide' %}" title="راهنما" {% if route == 'panel_guide' %}aria-current="page"{% endif %}>{% include "components/icon.html" with icon="help" only %}<span class="sidebar-text">راهنما</span></a>
     <a href="{% url 'profile' %}" title="حساب کاربری" {% if route == 'profile' or route == 'password_change' %}aria-current="page"{% endif %}>{% include "components/icon.html" with icon="user" only %}<span class="sidebar-text">حساب کاربری</span></a>
     {% endwith %}
