@@ -2,8 +2,10 @@
 
 from django.contrib.auth import HASH_SESSION_KEY
 from django.contrib.auth.models import AnonymousUser
+from django.contrib.auth.views import redirect_to_login
 from django.db import DatabaseError
 from django.shortcuts import redirect
+from django.urls import reverse
 from django.utils import timezone
 
 from apps.core.views.errors import error_response
@@ -19,6 +21,9 @@ class AccountSessionMiddleware:
     def reject(request):
         request.session.flush()
         request.user = AnonymousUser()
+        # Preserve a safe private navigation, never an interrupted mutation.
+        if request.method in {"GET", "HEAD"} and request.path_info.startswith("/panel/"):
+            return redirect_to_login(request.get_full_path(), reverse("login"))
         return redirect("login")
 
     def __call__(self, request):

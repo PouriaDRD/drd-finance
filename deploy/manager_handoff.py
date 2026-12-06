@@ -54,7 +54,7 @@ def verify_candidate_checkout(commit, root):
         "Candidate checkout is not the approved clean commit.",
     )
     version = tomllib.loads(git("show", f"{commit}:pyproject.toml"))["project"]["version"]
-    require(version in {"1.0.1", "1.0.2"}, "Unsupported handoff version.")
+    require(version in {"1.0.1", "1.0.2", "1.0.3"}, "Unsupported handoff version.")
     tag = "refs/tags/v" + version
     refs = dict(
         (line.split()[1], line.split()[0])

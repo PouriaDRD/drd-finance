@@ -40,7 +40,9 @@ self.addEventListener("fetch", (event) => {
   }
   // Network-only navigation. Never store responses, never intercept POST or admin/auth.
   if (request.mode !== "navigate" || !(url.pathname === "/" || url.pathname === "/guide/" || url.pathname === "/downloads/" || url.pathname.startsWith("/panel/"))) return;
-  event.respondWith(fetch(request, { cache: "no-store" }).catch(async () => {
+  // Preserve the browser's real redirect chain (especially guest -> login).
+  // The navigation remains network-only; no private HTML is cached.
+  event.respondWith(fetch(request, { cache: "no-store", redirect: "manual" }).catch(async () => {
     const cache = await caches.open(cacheName);
     const shell = await cache.match(offline);
     if (!shell) return Response.error();

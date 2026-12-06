@@ -9,28 +9,28 @@
     <title>{% block title %}DRD Finance{% endblock %}</title>
     {% include "components/metadata.html" %}
     <link rel="manifest" href="{% url 'manifest' %}">
-    <script src="{% static 'js/theme.js' %}"></script>
-    <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
-    <link rel="stylesheet" href="{% static 'css/base.css' %}">
-    <link rel="stylesheet" href="{% static 'css/finance.css' %}">
-    <link rel="stylesheet" href="{% static 'css/typography.css' %}">
-    <link rel="stylesheet" href="{% static 'css/home.css' %}">
-    <link rel="stylesheet" href="{% static 'css/panel.css' %}">
-    <link rel="stylesheet" href="{% static 'css/controls.css' %}">
-    <link rel="stylesheet" href="{% static 'css/scrollbars.css' %}">
-    <link rel="stylesheet" href="{% static 'css/auth.css' %}">
-    <link rel="stylesheet" href="{% static 'css/finance-confirm.css' %}">
+    <script src="{% static 'js/theme.js' %}?v={{ app_version }}"></script>
+    <link rel="stylesheet" href="{% static 'css/tokens.css' %}?v={{ app_version }}">
+    <link rel="stylesheet" href="{% static 'css/base.css' %}?v={{ app_version }}">
+    <link rel="stylesheet" href="{% static 'css/finance.css' %}?v={{ app_version }}">
+    <link rel="stylesheet" href="{% static 'css/typography.css' %}?v={{ app_version }}">
+    <link rel="stylesheet" href="{% static 'css/home.css' %}?v={{ app_version }}">
+    <link rel="stylesheet" href="{% static 'css/panel.css' %}?v={{ app_version }}">
+    <link rel="stylesheet" href="{% static 'css/controls.css' %}?v={{ app_version }}">
+    <link rel="stylesheet" href="{% static 'css/scrollbars.css' %}?v={{ app_version }}">
+    <link rel="stylesheet" href="{% static 'css/auth.css' %}?v={{ app_version }}">
+    <link rel="stylesheet" href="{% static 'css/finance-confirm.css' %}?v={{ app_version }}">
     {% include "components/calendar_assets.html" %}
     {% block extrahead %}{% endblock %}
-    <link rel="stylesheet" href="{% static 'css/brand-workspace.css' %}">
+    <link rel="stylesheet" href="{% static 'css/brand-workspace.css' %}?v={{ app_version }}">
     <link rel="stylesheet" href="{% static 'css/p00-presentation.css' %}?v={{ app_version }}">
-    <link rel="stylesheet" href="{% static 'css/navigation.css' %}">
-    <script src="{% static 'js/money.js' %}" defer></script>
-    <script src="{% static 'js/finance.js' %}" defer></script>
-    <script src="{% static 'js/pwa.js' %}" defer></script>
-    <script src="{% static 'js/panel.js' %}" defer></script>
-    <script src="{% static 'js/mobile-navigation.js' %}" defer></script>
-    <script src="{% static 'js/auth.js' %}" defer></script>
+    <link rel="stylesheet" href="{% static 'css/navigation.css' %}?v={{ app_version }}">
+    <script src="{% static 'js/money.js' %}?v={{ app_version }}" defer></script>
+    <script src="{% static 'js/finance.js' %}?v={{ app_version }}" defer></script>
+    <script src="{% static 'js/pwa.js' %}?v={{ app_version }}" defer></script>
+    <script src="{% static 'js/panel.js' %}?v={{ app_version }}" defer></script>
+    <script src="{% static 'js/mobile-navigation.js' %}?v={{ app_version }}" defer></script>
+    <script src="{% static 'js/auth.js' %}?v={{ app_version }}" defer></script>
   </head>
   <body class="{% if panel_workspace %}authenticated{% endif %}">
     <div class="workspace">

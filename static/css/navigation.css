@@ -24,6 +24,10 @@
   position: sticky;
   top: 0;
   z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: nowrap;
   height: 56px;
   min-height: 56px;
   border-block-end: 1px solid var(--line);
@@ -60,13 +64,31 @@
 .compact-header.public-header[data-site-header] {
   display: grid;
   grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  height: 56px;
+  min-height: 56px;
+  padding-block: 0;
   gap: .5rem;
   padding-inline: max(1rem, calc((100% - 1160px) / 2));
   align-items: center;
   direction: rtl;
 }
-.compact-header .header-start { justify-content: flex-start; }
-.compact-header .header-actions { justify-content: flex-end; }
+/* Explicit grid coordinates override the two-row rules in a cached 1.0.1
+   stylesheet. RTL column 1 is the right edge, column 3 the left edge. */
+.compact-header[data-site-header] > .header-start,
+.compact-header[data-site-header] > .header-actions {
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  flex-wrap: nowrap;
+  height: 100%;
+  min-width: 0;
+}
+.compact-header[data-site-header] > .header-start { justify-content: flex-start; }
+.compact-header[data-site-header] > .header-actions { justify-content: flex-end; }
+.compact-header.public-header[data-site-header] > .header-start { grid-area: 1 / 1 / 2 / 2; }
+.compact-header.public-header[data-site-header] > .public-nav { grid-area: 1 / 2 / 2 / 3; }
+.compact-header.public-header[data-site-header] > .header-actions { grid-area: 1 / 3 / 2 / 4; }
 .compact-header .header-brand { flex: 0 0 auto; min-height: 40px; }
 .public-header .public-nav {
   display: flex;
@@ -99,7 +121,11 @@
     padding-inline: max(.5rem, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
   }
   .compact-header.public-header[data-site-header] {
+    height: 54px;
+    min-height: 54px;
+    padding-block: 0;
     grid-template-columns: minmax(40px, 1fr) max-content minmax(40px, 1fr);
+    grid-template-rows: minmax(0, 1fr);
     gap: .2rem;
     padding-inline: .5rem;
     padding-inline: max(.5rem, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
@@ -114,13 +140,14 @@
   }
 }
 /* At unusually narrow widths, keep all actions accessible without overlap. */
-@media (max-width: 300px) {
+@media (max-width: 279px) {
   .compact-header.public-header[data-site-header] {
     height: auto;
+    min-height: 0;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: 44px auto;
   }
-  .public-header .header-start { grid-area: 1 / 1; }
-  .public-header .header-actions { grid-area: 1 / 2; }
-  .public-header .public-nav { grid-area: 2 / 1 / 3 / -1; }
+  .compact-header.public-header[data-site-header] > .header-start { grid-area: 1 / 1 / 2 / 2; }
+  .compact-header.public-header[data-site-header] > .header-actions { grid-area: 1 / 2 / 2 / 3; }
+  .compact-header.public-header[data-site-header] > .public-nav { grid-area: 2 / 1 / 3 / -1; }
 }

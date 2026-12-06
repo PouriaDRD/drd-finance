@@ -10,7 +10,8 @@
         <h1 id="auth-title">خوش آمدید</h1>
         <p class="muted">وارد حساب خود شوید.</p>
       </div>
-      <form method="post" class="finance-form auth-form">
+      {% if csrf_retry %}<p role="status" class="notice">فرم ورود تازه‌سازی شد؛ لطفاً اطلاعات ورود را دوباره وارد کنید.</p>{% endif %}
+      <form method="post" action="{% url 'login' %}" class="finance-form auth-form">
         {% csrf_token %}
         {% include "components/auth_fields.html" %}
         {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}

@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.0.3] — navigation and authentication candidate
+
+- Explicit single-row RTL navigation grid; resilient to mixed-version cached CSS. Version shared assets and revalidate public HTML.
+- Canonical login form target, validated navigation-only return URL, preserve private GET destination on invalid session, and safely restart a stale login token as a fresh GET. No CSRF or permission bypass.
+- Preserve real service-worker navigation redirects. No migration or runtime dependency change.
+
 ## [1.0.2] — navigation and deployment compatibility hotfix
 
 - Center public navigation with equal outer grid tracks, hide the header brand wordmark at mobile widths, preserve accessible branding, and use an independent sticky/fixed glass layer with a solid fallback.

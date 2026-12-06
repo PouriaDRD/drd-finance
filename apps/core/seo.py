@@ -4,7 +4,7 @@ from django.conf import settings
 from django.http import HttpResponse, HttpResponseRedirect, JsonResponse
 from django.templatetags.static import static
 from django.urls import reverse
-from django.utils.cache import add_never_cache_headers
+from django.utils.cache import add_never_cache_headers, patch_cache_control
 from django.utils.html import escape
 from django.views.decorators.http import require_safe
 
@@ -62,7 +62,11 @@ class IndexPolicyMiddleware:
             and not getattr(getattr(request, "user", None), "is_authenticated", False)
             and not settings.DEBUG
         )
-        if not public:
+        if public:
+            # Revalidate public HTML so deployment cannot combine an old shell
+            # with a newer version of the stylesheet.
+            patch_cache_control(response, no_cache=True)
+        else:
             response["X-Robots-Tag"] = "noindex, nofollow, noarchive"
             if not match or match.view_name not in {
                 "robots",

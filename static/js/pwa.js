@@ -2,7 +2,7 @@
 
 if ("serviceWorker" in navigator && window.isSecureContext) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("/service-worker.js").catch(() => {
+    navigator.serviceWorker.register("/service-worker.js", { updateViaCache: "none" }).catch(() => {
       // PWA installation is optional; the normal web app remains usable.
     });
   });

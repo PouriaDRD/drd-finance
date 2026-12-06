@@ -11,6 +11,7 @@ from django.views.decorators.http import require_http_methods
 from apps.core.security.client_info import login_metadata
 
 from .forms import LoginForm, RegisterForm
+from .login_redirects import safe_login_destination
 from .models import LoginHistoryModel
 
 
@@ -20,6 +21,14 @@ class AccountLoginView(LoginView):
     template_name = "auth/login.html"
     authentication_form = LoginForm
     redirect_authenticated_user = True
+
+    def get_redirect_url(self):
+        return safe_login_destination(self.request, super().get_redirect_url())
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["csrf_retry"] = self.request.GET.get("retry") == "csrf"
+        return context
 
     def form_valid(self, form):
         response = super().form_valid(form)

@@ -1,10 +1,13 @@
 """Privacy-safe error pages, independent of the database or logged-in account."""
 
 import logging
+from urllib.parse import urlencode
 
 from django.conf import settings
+from django.http import HttpResponseRedirect
 from django.shortcuts import render
 from django.templatetags.static import static
+from django.urls import reverse
 from django.utils.cache import add_never_cache_headers
 
 from apps.core.logging.events import Event, emit
@@ -84,13 +87,31 @@ def csrf_failure(request, reason=""):
         code = "token"
     else:
         code = "other"
+    # Django has already rejected this POST. Only recover a syntactically valid
+    # but mismatched login token by starting a NEW GET; never replay credentials,
+    # authenticate here, or accept a missing/malformed/cross-origin token.
+    retry = (
+        request.method == "POST"
+        and request.path_info == reverse("login")
+        and reason == "CSRF token from POST incorrect."
+    )
     emit(
         logging.getLogger("drd.security"),
         Event.CSRF_REJECTED,
         logging.WARNING,
-        status=403,
+        status=303 if retry else 403,
         reason_code=code,
     )
+    if retry:
+        from apps.authentication.login_redirects import safe_login_destination
+
+        query = {"retry": "csrf"}
+        target = safe_login_destination(request, request.POST.get("next", ""))
+        if target:
+            query["next"] = target
+        response = HttpResponseRedirect(reverse("login") + "?" + urlencode(query), status=303)
+        add_never_cache_headers(response)
+        return response
     return error_response(request, 403, csrf_rejected=True)
 
 
